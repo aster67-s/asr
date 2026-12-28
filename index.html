@@ -74,405 +74,483 @@
       </div>
     </section>
 
-<!-- قسم القوانين الهندسية -->
-<section class="sections container" id="lessons">
 
-  <div class="section-heading">
-    <span class="eyebrow">GEOMETRY FORMULAS</span>
-    <h2>القوانين الهندسية</h2>
-    <p>القوانين الأساسية مع الرسومات والتوضيحات.</p>
-  </div>
+    <!-- قسم القوانين الهندسية -->
+    <section class="sections container" id="lessons">
 
-  <div class="section-grid">
+      <div class="section-heading">
+        <span class="eyebrow">GEOMETRY FORMULAS</span>
+        <h2>القوانين الهندسية</h2>
+        <p>القوانين الأساسية مع الرسومات والتوضيحات.</p>
+      </div>
 
-
-<article class="section-card" id="angleLesson">
-  <span class="card-icon">∠</span>
-  
-<article class="section-card" id="angleLesson">
-  <span class="card-icon">∠</span>
-  <h3>الزوايا والمستقيمات</h3>
-  <p>اختاري أي زاوية في الرسومات لمعرفة القانون وشرحه.</p>
-
-  <style>
-    #angleLesson .angle-demo {
-      background: #111a2d;
-      border-radius: 14px;
-      padding: 14px;
-      margin: 15px 0;
-      color: #f5f6fa;
-    }
-    #angleLesson .angle-demo h4 {
-      color: #f5c84b;
-      margin: 5px 0 8px;
-    }
-    #angleLesson .angle-demo svg {
-      width: 100%;
-      max-height: 190px;
-      display: block;
-      margin: auto;
-    }
-    #angleLesson .angle-select {
-      background: #1c2940;
-      color: #f5c84b;
-      border: 1px solid #59677f;
-      border-radius: 8px;
-      padding: 8px 12px;
-      margin: 4px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    #angleLesson .angle-select:focus,
-    #angleLesson .angle-select:hover {
-      background: #35445e;
-      outline: 2px solid #f5c84b;
-    }
-    #angleLesson .angle-info {
-      background: #1c2940;
-      border-right: 3px solid #f5c84b;
-      padding: 10px;
-      border-radius: 7px;
-      line-height: 1.8;
-      min-height: 45px;
-      margin-top: 10px;
-    }
-    #angleLesson .angle-label {
-      fill: #f5c84b;
-      font-size: 19px;
-      font-weight: bold;
-      text-anchor: middle;
-    }
-    #angleLesson .angle-line {
-      stroke: #f5c84b;
-      stroke-width: 3;
-      stroke-linecap: round;
-    }
-    #angleLesson .angle-number {
-      fill: #f5c84b;
-      font-size: 18px;
-      font-weight: bold;
-    }
-  </style>
-
-  <!-- الزاوية القائمة -->
-  <div class="angle-demo">
-    <h4>١. الزاوية القائمة</h4>
-    <p>قياسها 90°.</p>
-    <svg viewBox="0 0 260 155" role="img"
-      aria-label="زاوية قائمة قياسها تسعون درجة">
-      <path d="M65 115 H195 M65 115 V25"
-        class="angle-line" fill="none"/>
-      <path d="M65 95 H85 V115"
-        fill="none" stroke="#f5c84b" stroke-width="2"/>
-      <path d="M65 115 L105 115 A40 40 0 0 0 65 75 Z"
-        fill="#f5c84b" opacity=".2"/>
-      <text x="91" y="91" class="angle-label">١</text>
-      <text x="120" y="143" fill="#f5f6fa" font-size="13">90°</text>
-    </svg>
-    <button class="angle-select" data-info="الزاوية القائمة قياسها دائمًا 90 درجة، ويُرمز لها بمربع صغير داخل الزاوية.">اعرفي القانون</button>
-    <div class="angle-info">اضغطي لمعرفة الشرح.</div>
-  </div>
-
-  <!-- الزوايا المتجمعة حول نقطة -->
-  <div class="angle-demo">
-    <h4>٢. الزوايا المتجمعة حول نقطة</h4>
-    <p>مجموع الزوايا حول نقطة واحدة = 360°.</p>
-    <svg viewBox="0 0 260 190" role="img"
-      aria-label="أربع زوايا حول نقطة مرقمة">
-      <path d="M130 95 L130 15 M130 95 L230 95 M130 95 L130 175 M130 95 L30 95"
-        class="angle-line" fill="none"/>
-      <path d="M130 95 L190 35" stroke="#9ba8bd" stroke-width="3"/>
-      <circle cx="130" cy="95" r="4" fill="#f5c84b"/>
-      <text x="145" y="65" class="angle-label">١</text>
-      <text x="183" y="120" class="angle-label">٢</text>
-      <text x="111" y="143" class="angle-label">٣</text>
-      <text x="72" y="75" class="angle-label">٤</text>
-    </svg>
-    <button class="angle-select" data-info="الزوايا التي تتجمع حول نقطة واحدة يكون مجموع قياساتها 360 درجة، مهما كان عددها.">اعرفي القانون</button>
-    <div class="angle-info">اضغطي لمعرفة الشرح.</div>
-  </div>
-
-  <!-- المتتامتان -->
-  <div class="angle-demo">
-    <h4>٣. الزاويتان المتتامتان</h4>
-    <p>مجموعهما 90°.</p>
-    <svg viewBox="0 0 260 160" role="img"
-      aria-label="زاويتان متتامتان مرقمتان">
-      <path d="M65 125 H195 M65 125 V20 M65 125 L150 40"
-        class="angle-line" fill="none"/>
-      <path d="M65 105 H85 V125" fill="none"
-        stroke="#9ba8bd" stroke-width="2"/>
-      <path d="M65 125 L105 125 A40 40 0 0 0 93.3 96.7 Z"
-        fill="#f5c84b" opacity=".3"/>
-      <path d="M65 125 L93.3 96.7 A40 40 0 0 0 65 85 Z"
-        fill="#9ba8bd" opacity=".4"/>
-      <text x="105" y="111" class="angle-label">١</text>
-      <text x="76" y="78" class="angle-label">٢</text>
-    </svg>
-    <button class="angle-select" data-info="الزاويتان المتتامتان مجموعهما 90 درجة. مثال: 30° + 60° = 90°.">اعرفي القانون</button>
-    <div class="angle-info">اضغطي لمعرفة الشرح.</div>
-  </div>
-
-  <!-- المتكاملتان -->
-  <div class="angle-demo">
-    <h4>٤. الزاويتان المتكاملتان</h4>
-    <p>مجموعهما 180°.</p>
-    <svg viewBox="0 0 260 160" role="img"
-      aria-label="زاويتان متكاملتان على خط مستقيم">
-      <path d="M25 115 H235 M130 115 L75 20"
-        class="angle-line" fill="none"/>
-      <path d="M130 115 L75 20 A110 110 0 0 0 20 115 Z"
-        fill="#f5c84b" opacity=".2"/>
-      <path d="M130 115 L75 20 A110 110 0 0 0 240 115 Z"
-        fill="#9ba8bd" opacity=".2"/>
-      <text x="78" y="90" class="angle-label">١</text>
-      <text x="177" y="90" class="angle-label">٢</text>
-    </svg>
-    <button class="angle-select" data-info="الزاويتان المتكاملتان مجموعهما 180 درجة. مثال: 120° + 60° = 180°.">اعرفي القانون</button>
-    <div class="angle-info">اضغطي لمعرفة الشرح.</div>
-  </div>
-
-  <!-- المتقابلة بالرأس -->
-  <div class="angle-demo">
-    <h4>٥. الزوايا المتقابلة بالرأس</h4>
-    <p>كل زاويتين متقابلتين بالرأس متساويتان.</p>
-    <svg viewBox="0 0 260 180" role="img"
-      aria-label="مستقيمان متقاطعان وأربع زوايا">
-      <path d="M35 145 L225 25 M35 25 L225 145"
-        class="angle-line" fill="none"/>
-      <circle cx="130" cy="85" r="3" fill="#f5c84b"/>
-      <text x="130" y="60" class="angle-label">١</text>
-      <text x="165" y="90" class="angle-label">٢</text>
-      <text x="130" y="119" class="angle-label">٣</text>
-      <text x="94" y="90" class="angle-label">٤</text>
-    </svg>
-    <button class="angle-select" data-info="الزاوية ١ تساوي الزاوية ٣، والزاوية ٢ تساوي الزاوية ٤؛ لأن كل زوج متقابل بالرأس.">اعرفي القانون</button>
-    <div class="angle-info">اضغطي لمعرفة الشرح.</div>
-  </div>
-
-  <!-- المتوازيات -->
-  <div class="angle-demo">
-    <h4>٦. الزوايا مع المستقيمات المتوازية</h4>
-    <svg viewBox="0 0 280 205" role="img"
-      aria-label="مستقيمان متوازيان يقطعهما قاطع">
-      <path d="M25 55 H255 M25 155 H255"
-        stroke="#f5c84b" stroke-width="3" fill="none"/>
-      <path d="M75 190 L190 15"
-        stroke="#9ba8bd" stroke-width="3" fill="none"/>
-      <text x="125" y="42" class="angle-label">١</text>
-      <text x="163" y="74" class="angle-label">٢</text>
-      <text x="100" y="130" class="angle-label">٣</text>
-      <text x="145" y="170" class="angle-label">٤</text>
-    </svg>
-    <button class="angle-select" data-info="الزوايا المتناظرة متساوية: تكون في الموضع نفسه عند تقاطع القاطع مع المستقيمين.">المتناظرة</button>
-    <button class="angle-select" data-info="الزوايا المتبادلة داخليًا متساوية: تقع بين المستقيمين وعلى جهتين متقابلتين من القاطع.">المتبادلة داخليًا</button>
-    <button class="angle-select" data-info="الزوايا المتحالفة داخليًا مجموعها 180 درجة: تقع بين المستقيمين وعلى جهة واحدة من القاطع.">المتحالفة داخليًا</button>
-    <div class="angle-info">اختاري نوع الزوايا لعرض قانونه.</div>
-  </div>
-
-  <!-- زوايا المثلث -->
-  <div class="angle-demo">
-    <h4>٧. زوايا المثلث</h4>
-    <p>مجموع الزوايا الداخلية للمثلث = 180°.</p>
-    <svg viewBox="0 0 260 170" role="img"
-      aria-label="مثلث بزوايا مرقمة">
-      <path d="M35 135 L225 135 L145 25 Z"
-        fill="none" stroke="#f5c84b" stroke-width="3"/>
-      <text x="61" y="123" class="angle-label">١</text>
-      <text x="198" y="123" class="angle-label">٢</text>
-      <text x="145" y="65" class="angle-label">٣</text>
-    </svg>
-    <button class="angle-select" data-info="مجموع الزوايا الداخلية الثلاث لأي مثلث يساوي 180 درجة.">اعرف القانون</button>
-    <div class="angle-info">اضغط لمعرفة الشرح.</div>
-  </div>
-
-  <!-- الزاوية الخارجية -->
-  <div class="angle-demo">
-    <h4>٨. الزاوية الخارجية للمثلث</h4>
-    <p>تساوي مجموع الزاويتين الداخليتين البعيدتين.</p>
-    <svg viewBox="0 0 260 175" role="img"
-      aria-label="مثلث مع زاوية خارجية">
-      <path d="M35 135 L185 135 L115 30 Z"
-        fill="none" stroke="#f5c84b" stroke-width="3"/>
-      <path d="M185 135 H250"
-        stroke="#9ba8bd" stroke-width="3"/>
-      <text x="73" y="120" class="angle-label">١</text>
-      <text x="118" y="65" class="angle-label">٢</text>
-      <text x="211" y="120" class="angle-label">٣</text>
-    </svg>
-    <button class="angle-select" data-info="قياس الزاوية الخارجية يساوي مجموع قياسي الزاويتين الداخليتين البعيدتين عنها.">اعرف القانون</button>
-    <div class="angle-info">اضغط لمعرفة الشرح.</div>
-  </div>
-
-</article>
+      <div class="section-grid">
 
 
+        <!-- الزوايا والمستقيمات -->
+        <article class="section-card" id="angleLesson">
+
+          <span class="card-icon">∠</span>
+          <h3>الزوايا والمستقيمات</h3>
+          <p>اضغط على أي زاوية في الرسومات لمعرفة القانون وشرحه.</p>
+
+          <style>
+            #angleLesson .angle-demo {
+              background: #111a2d;
+              border-radius: 14px;
+              padding: 14px;
+              margin: 15px 0;
+              color: #f5f6fa;
+            }
+
+            #angleLesson .angle-demo h4 {
+              color: #f5c84b;
+              margin: 5px 0 8px;
+            }
+
+            #angleLesson .angle-demo svg {
+              width: 100%;
+              max-height: 190px;
+              display: block;
+              margin: auto;
+            }
+
+            #angleLesson .angle-select {
+              background: #1c2940;
+              color: #f5c84b;
+              border: 1px solid #59677f;
+              border-radius: 8px;
+              padding: 8px 12px;
+              margin: 4px;
+              cursor: pointer;
+              font-family: inherit;
+            }
+
+            #angleLesson .angle-select:focus,
+            #angleLesson .angle-select:hover {
+              background: #35445e;
+              outline: 2px solid #f5c84b;
+            }
+
+            #angleLesson .angle-info {
+              background: #1c2940;
+              border-right: 3px solid #f5c84b;
+              padding: 10px;
+              border-radius: 7px;
+              line-height: 1.8;
+              min-height: 45px;
+              margin-top: 10px;
+            }
+
+            #angleLesson .angle-label {
+              fill: #f5c84b;
+              font-size: 19px;
+              font-weight: bold;
+              text-anchor: middle;
+            }
+
+            #angleLesson .angle-line {
+              stroke: #f5c84b;
+              stroke-width: 3;
+              stroke-linecap: round;
+            }
+
+            #angleLesson .angle-number {
+              fill: #f5c84b;
+              font-size: 18px;
+              font-weight: bold;
+            }
+          </style>
 
 
-    <!-- المثلث -->
-    <article class="section-card">
-      <span class="card-icon">△</span>
-      <h3>المثلثات</h3>
+          <!-- الزاوية القائمة -->
+          <div class="angle-demo">
+            <h4>١. الزاوية القائمة</h4>
+            <p>قياسها 90°.</p>
 
-      <svg viewBox="0 0 220 150" width="100%" role="img"
-        aria-label="مثلث مع ارتفاع عمودي على القاعدة">
-        <path d="M30 120 L190 120 L130 20 Z"
-          fill="none" stroke="#f5c84b" stroke-width="3"/>
-        <path d="M130 20 V120"
-          stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
-        <path d="M130 110 H140 V120"
-          fill="none" stroke="#9ba8bd" stroke-width="2"/>
-        <text x="110" y="143" fill="currentColor"
-          text-anchor="middle">القاعدة</text>
-        <text x="143" y="75" fill="currentColor">الارتفاع</text>
-      </svg>
+            <svg viewBox="0 0 260 155" role="img"
+              aria-label="زاوية قائمة قياسها تسعون درجة">
+              <path d="M65 115 H195 M65 115 V25"
+                class="angle-line" fill="none"/>
+              <path d="M65 95 H85 V115"
+                fill="none" stroke="#f5c84b" stroke-width="2"/>
+              <path d="M65 115 L105 115 A40 40 0 0 0 65 75 Z"
+                fill="#f5c84b" opacity=".2"/>
+              <text x="91" y="91" class="angle-label">١</text>
+              <text x="120" y="143" fill="#f5f6fa" font-size="13">90°</text>
+            </svg>
 
-      <p>المساحة = ½ × القاعدة × الارتفاع العمودي.</p>
-      <p>المحيط = مجموع أطوال الأضلاع.</p>
-      <p>مجموع الزوايا الداخلية = 180°.</p>
+            <button class="angle-select"
+              data-info="الزاوية القائمة قياسها دائمًا 90 درجة، ويُرمز لها بمربع صغير داخل الزاوية.">
+              اعرف القانون
+            </button>
 
-      <details>
-        <summary>ثلاثيات فيثاغورس</summary>
-        <p>3 – 4 – 5</p>
-        <p>5 – 12 – 13</p>
-        <p>8 – 15 – 17</p>
-        <p>7 – 24 – 25</p>
-        <p>9 – 40 – 41</p>
-        <p>20 – 21 – 29</p>
-        <p>الوتر² = الضلع الأول² + الضلع الثاني².</p>
-      </details>
-    </article>
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
+          </div>
 
-    <!-- المربع -->
-    <article class="section-card">
-      <span class="card-icon">□</span>
-      <h3>المربع</h3>
 
-      <svg viewBox="0 0 220 140" width="100%" role="img"
-        aria-label="مربع مع قطريه">
-        <rect x="65" y="15" width="90" height="90"
-          fill="none" stroke="#f5c84b" stroke-width="3"/>
-        <path d="M65 15 L155 105 M155 15 L65 105"
-          stroke="#9ba8bd" stroke-width="1.5"
-          stroke-dasharray="5 4"/>
-      </svg>
+          <!-- الزوايا المتجمعة حول نقطة -->
+          <div class="angle-demo">
+            <h4>٢. الزوايا المتجمعة حول نقطة</h4>
+            <p>مجموع الزوايا حول نقطة واحدة = 360°.</p>
 
-      <p>المساحة = الضلع².</p>
-      <p>المحيط = 4 × الضلع.</p>
-      <p>القطر = الضلع × √2.</p>
-    </article>
+            <svg viewBox="0 0 260 190" role="img"
+              aria-label="أربع زوايا حول نقطة مرقمة">
+              <path d="M130 95 L130 15 M130 95 L230 95 M130 95 L130 175 M130 95 L30 95"
+                class="angle-line" fill="none"/>
+              <path d="M130 95 L190 35" stroke="#9ba8bd" stroke-width="3"/>
+              <circle cx="130" cy="95" r="4" fill="#f5c84b"/>
+              <text x="145" y="65" class="angle-label">١</text>
+              <text x="183" y="120" class="angle-label">٢</text>
+              <text x="111" y="143" class="angle-label">٣</text>
+              <text x="72" y="75" class="angle-label">٤</text>
+            </svg>
 
-    <!-- المستطيل -->
-    <article class="section-card">
-      <span class="card-icon">▭</span>
-      <h3>المستطيل</h3>
+            <button class="angle-select"
+              data-info="الزوايا التي تتجمع حول نقطة واحدة يكون مجموع قياساتها 360 درجة، مهما كان عددها.">
+              اعرف القانون
+            </button>
 
-      <svg viewBox="0 0 220 140" width="100%" role="img"
-        aria-label="مستطيل مع قطره">
-        <rect x="30" y="30" width="160" height="75"
-          fill="none" stroke="#f5c84b" stroke-width="3"/>
-        <path d="M30 105 L190 30"
-          stroke="#9ba8bd" stroke-width="2"
-          stroke-dasharray="5 4"/>
-      </svg>
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
+          </div>
 
-      <p>المساحة = الطول × العرض.</p>
-      <p>المحيط = 2 × (الطول + العرض).</p>
-      <p>القطر = √(الطول² + العرض²).</p>
-    </article>
 
-    <!-- المعين ومتوازي الأضلاع -->
-    <article class="section-card">
-      <span class="card-icon">◇</span>
-      <h3>المعين ومتوازي الأضلاع</h3>
+          <!-- المتتامتان -->
+          <div class="angle-demo">
+            <h4>٣. الزاويتان المتتامتان</h4>
+            <p>مجموعهما 90°.</p>
 
-      <p>مساحة المعين = (القطر الأول × القطر الثاني) ÷ 2.</p>
-      <p>مساحة متوازي الأضلاع = القاعدة × الارتفاع العمودي.</p>
-    </article>
+            <svg viewBox="0 0 260 160" role="img"
+              aria-label="زاويتان متتامتان مرقمتان">
+              <path d="M65 125 H195 M65 125 V20 M65 125 L150 40"
+                class="angle-line" fill="none"/>
+              <path d="M65 105 H85 V125" fill="none"
+                stroke="#9ba8bd" stroke-width="2"/>
+              <path d="M65 125 L105 125 A40 40 0 0 0 93.3 96.7 Z"
+                fill="#f5c84b" opacity=".3"/>
+              <path d="M65 125 L93.3 96.7 A40 40 0 0 0 65 85 Z"
+                fill="#9ba8bd" opacity=".4"/>
+              <text x="105" y="111" class="angle-label">١</text>
+              <text x="76" y="78" class="angle-label">٢</text>
+            </svg>
 
-    <!-- شبه المنحرف -->
-    <article class="section-card">
-      <span class="card-icon">▱</span>
-      <h3>شبه المنحرف</h3>
+            <button class="angle-select"
+              data-info="الزاويتان المتتامتان مجموعهما 90 درجة. مثال: 30° + 60° = 90°.">
+              اعرف القانون
+            </button>
 
-      <svg viewBox="0 0 220 140" width="100%" role="img"
-        aria-label="شبه منحرف مع ارتفاعه">
-        <path d="M65 25 H155 L195 110 H25 Z"
-          fill="none" stroke="#f5c84b" stroke-width="3"/>
-        <path d="M65 25 V110"
-          stroke="#9ba8bd" stroke-width="2"
-          stroke-dasharray="5 4"/>
-      </svg>
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
+          </div>
 
-      <p>المساحة = ½ × مجموع القاعدتين المتوازيتين × الارتفاع.</p>
-    </article>
 
-    <!-- الدائرة -->
-    <article class="section-card">
-      <span class="card-icon">◯</span>
-      <h3>الدائرة</h3>
+          <!-- المتكاملتان -->
+          <div class="angle-demo">
+            <h4>٤. الزاويتان المتكاملتان</h4>
+            <p>مجموعهما 180°.</p>
 
-      <svg viewBox="0 0 220 140" width="100%" role="img"
-        aria-label="دائرة موضح فيها نصف القطر">
-        <circle cx="110" cy="65" r="48"
-          fill="none" stroke="#f5c84b" stroke-width="3"/>
-        <path d="M110 65 H158"
-          stroke="#9ba8bd" stroke-width="2"/>
-        <circle cx="110" cy="65" r="3" fill="#f5c84b"/>
-        <text x="133" y="55" fill="currentColor">نق</text>
-      </svg>
+            <svg viewBox="0 0 260 160" role="img"
+              aria-label="زاويتان متكاملتان على خط مستقيم">
+              <path d="M25 115 H235 M130 115 L75 20"
+                class="angle-line" fill="none"/>
+              <path d="M130 115 L75 20 A110 110 0 0 0 20 115 Z"
+                fill="#f5c84b" opacity=".2"/>
+              <path d="M130 115 L75 20 A110 110 0 0 0 240 115 Z"
+                fill="#9ba8bd" opacity=".2"/>
+              <text x="78" y="90" class="angle-label">١</text>
+              <text x="177" y="90" class="angle-label">٢</text>
+            </svg>
 
-      <p>المساحة = π × نق².</p>
-      <p>المحيط = 2 × π × نق.</p>
-      <p>طول القوس = (زاوية المركز ÷ 360) × 2πنق.</p>
-      <p>π ≈ 3.14</p>
-    </article>
+            <button class="angle-select"
+              data-info="الزاويتان المتكاملتان مجموعهما 180 درجة. مثال: 120° + 60° = 180°.">
+              اعرف القانون
+            </button>
 
-    <!-- المجسمات -->
-    <article class="section-card">
-      <span class="card-icon">▣</span>
-      <h3>المجسمات والحجوم</h3>
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
+          </div>
 
-      <p>المكعب: الحجم = الضلع³.</p>
-      <p>متوازي المستطيلات: الحجم = الطول × العرض × الارتفاع.</p>
-      <p>الأسطوانة: الحجم = π × نق² × الارتفاع.</p>
-      <p>الكرة: الحجم = ⁴⁄₃ × π × نق³.</p>
-      <p>مساحة سطح الكرة = 4πنق².</p>
-    </article>
 
-    <!-- الهندسة الإحداثية -->
-    <article class="section-card">
-      <span class="card-icon">⌖</span>
-      <h3>الهندسة الإحداثية</h3>
+          <!-- المتقابلة بالرأس -->
+          <div class="angle-demo">
+            <h4>٥. الزوايا المتقابلة بالرأس</h4>
+            <p>كل زاويتين متقابلتين بالرأس متساويتان.</p>
 
-      <p>الميل = (ص₂ − ص₁) ÷ (س₂ − س₁).</p>
-      <p>نقطة المنتصف = ((س₁ + س₂) ÷ 2 ، (ص₁ + ص₂) ÷ 2).</p>
-      <p>المسافة = √[(س₂ − س₁)² + (ص₂ − ص₁)²].</p>
-    </article>
+            <svg viewBox="0 0 260 180" role="img"
+              aria-label="مستقيمان متقاطعان وأربع زوايا">
+              <path d="M35 145 L225 25 M35 25 L225 145"
+                class="angle-line" fill="none"/>
+              <circle cx="130" cy="85" r="3" fill="#f5c84b"/>
+              <text x="130" y="60" class="angle-label">١</text>
+              <text x="165" y="90" class="angle-label">٢</text>
+              <text x="130" y="119" class="angle-label">٣</text>
+              <text x="94" y="90" class="angle-label">٤</text>
+            </svg>
 
-  </div>
-</section>
+            <button class="angle-select"
+              data-info="الزاوية ١ تساوي الزاوية ٣، والزاوية ٢ تساوي الزاوية ٤؛ لأن كل زوج متقابل بالرأس.">
+              اعرف القانون
+            </button>
 
-<!-- لوحة الاستمرارية -->
-<section class="streak-section container" id="streak">
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
+          </div>
 
-  <div class="streak-card">
-    <div>
-      <span class="eyebrow">YOUR DAILY STREAK</span>
-      <h2>استمراريتك تصنع الفرق</h2>
-      <p>سؤال واحد كل يوم يحافظ على سلسلتك.</p>
-    </div>
 
-    <div class="streak-number">
-      <span>🔥</span>
-      <strong id="streakCount">0</strong>
-      <small>يوم متواصل</small>
-    </div>
-  </div>
+          <!-- المتوازيات -->
+          <div class="angle-demo">
+            <h4>٦. الزوايا مع المستقيمات المتوازية</h4>
 
-  <div class="streak-calendar" id="streakCalendar"></div>
+            <svg viewBox="0 0 280 205" role="img"
+              aria-label="مستقيمان متوازيان يقطعهما قاطع">
+              <path d="M25 55 H255 M25 155 H255"
+                stroke="#f5c84b" stroke-width="3" fill="none"/>
+              <path d="M75 190 L190 15"
+                stroke="#9ba8bd" stroke-width="3" fill="none"/>
+              <text x="125" y="42" class="angle-label">١</text>
+              <text x="163" y="74" class="angle-label">٢</text>
+              <text x="100" y="130" class="angle-label">٣</text>
+              <text x="145" y="170" class="angle-label">٤</text>
+            </svg>
 
-</section>
+            <button class="angle-select"
+              data-info="الزوايا المتناظرة متساوية: تكون في الموضع نفسه عند تقاطع القاطع مع المستقيمين.">
+              المتناظرة
+            </button>
+
+            <button class="angle-select"
+              data-info="الزوايا المتبادلة داخليًا متساوية: تقع بين المستقيمين وعلى جهتين متقابلتين من القاطع.">
+              المتبادلة داخليًا
+            </button>
+
+            <button class="angle-select"
+              data-info="الزوايا المتحالفة داخليًا مجموعها 180 درجة: تقع بين المستقيمين وعلى جهة واحدة من القاطع.">
+              المتحالفة داخليًا
+            </button>
+
+            <div class="angle-info">اختر نوع الزوايا لعرض قانونه.</div>
+          </div>
+
+
+          <!-- زوايا المثلث -->
+          <div class="angle-demo">
+            <h4>٧. زوايا المثلث</h4>
+            <p>مجموع الزوايا الداخلية للمثلث = 180°.</p>
+
+            <svg viewBox="0 0 260 170" role="img"
+              aria-label="مثلث بزوايا مرقمة">
+              <path d="M35 135 L225 135 L145 25 Z"
+                fill="none" stroke="#f5c84b" stroke-width="3"/>
+              <text x="61" y="123" class="angle-label">١</text>
+              <text x="198" y="123" class="angle-label">٢</text>
+              <text x="145" y="65" class="angle-label">٣</text>
+            </svg>
+
+            <button class="angle-select"
+              data-info="مجموع الزوايا الداخلية الثلاث لأي مثلث يساوي 180 درجة.">
+              اعرف القانون
+            </button>
+
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
+          </div>
+
+
+          <!-- الزاوية الخارجية -->
+          <div class="angle-demo">
+            <h4>٨. الزاوية الخارجية للمثلث</h4>
+            <p>تساوي مجموع الزاويتين الداخليتين البعيدتين.</p>
+
+            <svg viewBox="0 0 260 175" role="img"
+              aria-label="مثلث مع زاوية خارجية">
+              <path d="M35 135 L185 135 L115 30 Z"
+                fill="none" stroke="#f5c84b" stroke-width="3"/>
+              <path d="M185 135 H250"
+                stroke="#9ba8bd" stroke-width="3"/>
+              <text x="73" y="120" class="angle-label">١</text>
+              <text x="118" y="65" class="angle-label">٢</text>
+              <text x="211" y="120" class="angle-label">٣</text>
+            </svg>
+
+            <button class="angle-select"
+              data-info="قياس الزاوية الخارجية يساوي مجموع قياسي الزاويتين الداخليتين البعيدتين عنها.">
+              اعرف القانون
+            </button>
+
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
+          </div>
+
+        </article>
+
+
+        <!-- المثلث -->
+        <article class="section-card">
+          <span class="card-icon">△</span>
+          <h3>المثلثات</h3>
+
+          <svg viewBox="0 0 220 150" width="100%" role="img"
+            aria-label="مثلث مع ارتفاع عمودي على القاعدة">
+            <path d="M30 120 L190 120 L130 20 Z"
+              fill="none" stroke="#f5c84b" stroke-width="3"/>
+            <path d="M130 20 V120"
+              stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
+            <path d="M130 110 H140 V120"
+              fill="none" stroke="#9ba8bd" stroke-width="2"/>
+            <text x="110" y="143" fill="currentColor"
+              text-anchor="middle">القاعدة</text>
+            <text x="143" y="75" fill="currentColor">الارتفاع</text>
+          </svg>
+
+          <p>المساحة = ½ × القاعدة × الارتفاع العمودي.</p>
+          <p>المحيط = مجموع أطوال الأضلاع.</p>
+          <p>مجموع الزوايا الداخلية = 180°.</p>
+
+          <details>
+            <summary>ثلاثيات فيثاغورس</summary>
+            <p>3 – 4 – 5</p>
+            <p>5 – 12 – 13</p>
+            <p>8 – 15 – 17</p>
+            <p>7 – 24 – 25</p>
+            <p>9 – 40 – 41</p>
+            <p>20 – 21 – 29</p>
+            <p>الوتر² = الضلع الأول² + الضلع الثاني².</p>
+          </details>
+        </article>
+
+
+        <!-- المربع -->
+        <article class="section-card">
+          <span class="card-icon">□</span>
+          <h3>المربع</h3>
+
+          <svg viewBox="0 0 220 140" width="100%" role="img"
+            aria-label="مربع مع قطريه">
+            <rect x="65" y="15" width="90" height="90"
+              fill="none" stroke="#f5c84b" stroke-width="3"/>
+            <path d="M65 15 L155 105 M155 15 L65 105"
+              stroke="#9ba8bd" stroke-width="1.5"
+              stroke-dasharray="5 4"/>
+          </svg>
+
+          <p>المساحة = الضلع².</p>
+          <p>المحيط = 4 × الضلع.</p>
+          <p>القطر = الضلع × √2.</p>
+        </article>
+
+
+        <!-- المستطيل -->
+        <article class="section-card">
+          <span class="card-icon">▭</span>
+          <h3>المستطيل</h3>
+
+          <svg viewBox="0 0 220 140" width="100%" role="img"
+            aria-label="مستطيل مع قطره">
+            <rect x="30" y="30" width="160" height="75"
+              fill="none" stroke="#f5c84b" stroke-width="3"/>
+            <path d="M30 105 L190 30"
+              stroke="#9ba8bd" stroke-width="2"
+              stroke-dasharray="5 4"/>
+          </svg>
+
+          <p>المساحة = الطول × العرض.</p>
+          <p>المحيط = 2 × (الطول + العرض).</p>
+          <p>القطر = √(الطول² + العرض²).</p>
+        </article>
+
+
+        <!-- المعين ومتوازي الأضلاع -->
+        <article class="section-card">
+          <span class="card-icon">◇</span>
+          <h3>المعين ومتوازي الأضلاع</h3>
+
+          <p>مساحة المعين = (القطر الأول × القطر الثاني) ÷ 2.</p>
+          <p>مساحة متوازي الأضلاع = القاعدة × الارتفاع العمودي.</p>
+        </article>
+
+
+        <!-- شبه المنحرف -->
+        <article class="section-card">
+          <span class="card-icon">▱</span>
+          <h3>شبه المنحرف</h3>
+
+          <svg viewBox="0 0 220 140" width="100%" role="img"
+            aria-label="شبه منحرف مع ارتفاعه">
+            <path d="M65 25 H155 L195 110 H25 Z"
+              fill="none" stroke="#f5c84b" stroke-width="3"/>
+            <path d="M65 25 V110"
+              stroke="#9ba8bd" stroke-width="2"
+              stroke-dasharray="5 4"/>
+          </svg>
+
+          <p>المساحة = ½ × مجموع القاعدتين المتوازيتين × الارتفاع.</p>
+        </article>
+
+
+        <!-- الدائرة -->
+        <article class="section-card">
+          <span class="card-icon">◯</span>
+          <h3>الدائرة</h3>
+
+          <svg viewBox="0 0 220 140" width="100%" role="img"
+            aria-label="دائرة موضح فيها نصف القطر">
+            <circle cx="110" cy="65" r="48"
+              fill="none" stroke="#f5c84b" stroke-width="3"/>
+            <path d="M110 65 H158"
+              stroke="#9ba8bd" stroke-width="2"/>
+            <circle cx="110" cy="65" r="3" fill="#f5c84b"/>
+            <text x="133" y="55" fill="currentColor">نق</text>
+          </svg>
+
+          <p>المساحة = π × نق².</p>
+          <p>المحيط = 2 × π × نق.</p>
+          <p>طول القوس = (زاوية المركز ÷ 360) × 2πنق.</p>
+          <p>π ≈ 3.14</p>
+        </article>
+
+
+        <!-- المجسمات -->
+        <article class="section-card">
+          <span class="card-icon">▣</span>
+          <h3>المجسمات والحجوم</h3>
+
+          <p>المكعب: الحجم = الضلع³.</p>
+          <p>متوازي المستطيلات: الحجم = الطول × العرض × الارتفاع.</p>
+          <p>الأسطوانة: الحجم = π × نق² × الارتفاع.</p>
+          <p>الكرة: الحجم = ⁴⁄₃ × π × نق³.</p>
+          <p>مساحة سطح الكرة = 4πنق².</p>
+        </article>
+
+
+        <!-- الهندسة الإحداثية -->
+        <article class="section-card">
+          <span class="card-icon">⌖</span>
+          <h3>الهندسة الإحداثية</h3>
+
+          <p>الميل = (ص₂ − ص₁) ÷ (س₂ − س₁).</p>
+          <p>نقطة المنتصف = ((س₁ + س₂) ÷ 2 ، (ص₁ + ص₂) ÷ 2).</p>
+          <p>المسافة = √[(س₂ − س₁)² + (ص₂ − ص₁)²].</p>
+        </article>
+
+      </div>
+    </section>
+
+
+    <!-- لوحة الاستمرارية -->
+    <section class="streak-section container" id="streak">
+
+      <div class="streak-card">
+        <div>
+          <span class="eyebrow">YOUR DAILY STREAK</span>
+          <h2>استمراريتك تصنع الفرق</h2>
+          <p>سؤال واحد كل يوم يحافظ على سلسلتك.</p>
+        </div>
+
+        <div class="streak-number">
+          <span>🔥</span>
+          <strong id="streakCount">0</strong>
+          <small>يوم متواصل</small>
+        </div>
+      </div>
+
+      <div class="streak-calendar" id="streakCalendar"></div>
+
+    </section>
 
 
     <!-- الأقسام -->
@@ -486,7 +564,7 @@
 
       <div class="section-grid">
 
-        <a href="#lessons" class="section-card" id="lessons">
+        <a href="#lessons" class="section-card" id="learning-lessons-card">
           <span class="card-icon">∠</span>
           <h3>القوانين الهندسية</h3>
           <p>دروس وقوانين ورسومات توضيحية.</p>
@@ -511,7 +589,7 @@
           <span class="card-icon">✧</span>
           <h3>المساعد الذكي</h3>
           <p>اسأل عن المسائل الهندسية واحصل على شرح.</p>
-          <span class="card-link">اسألي آستر ←</span>
+          <span class="card-link">اسأل آستر ←</span>
         </a>
 
       </div>
