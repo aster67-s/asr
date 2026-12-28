@@ -50,17 +50,17 @@
           </h1>
 
           <p>
-            تعلّمي القوانين، افهمي الرسومات، وتدرّبي على
+            تعلّم القوانين، افهم الرسومات، وتدرّب على
             أسئلة الهندسة في اختبار القدرات خطوة بخطوة.
           </p>
 
           <div class="hero-actions">
             <a href="#lessons" class="btn btn-primary">
-              ابدئي التعلم
+              ابدأ التعلم
             </a>
 
             <a href="#practice" class="btn btn-secondary">
-              تدربي الآن
+              تدرب الآن
             </a>
           </div>
         </div>
@@ -73,6 +73,181 @@
 
       </div>
     </section>
+
+<!-- قسم القوانين الهندسية -->
+<section class="sections container" id="lessons">
+
+  <div class="section-heading">
+    <span class="eyebrow">GEOMETRY FORMULAS</span>
+    <h2>القوانين الهندسية</h2>
+    <p>القوانين الأساسية مع الرسومات والتوضيحات.</p>
+  </div>
+
+  <div class="section-grid">
+
+    <!-- الزوايا -->
+    <article class="section-card">
+      <span class="card-icon">∠</span>
+      <h3>الزوايا والمستقيمات</h3>
+
+      <svg viewBox="0 0 220 130" width="100%" role="img"
+        aria-label="مستقيم يقسمه شعاع إلى زاويتين">
+        <path d="M20 95 H200" stroke="#f5c84b" stroke-width="3"/>
+        <path d="M110 95 L155 20" stroke="#f5c84b" stroke-width="3"/>
+        <path d="M110 95 Q130 95 137 70"
+          fill="none" stroke="#9ba8bd" stroke-width="2"/>
+        <text x="110" y="120" fill="currentColor"
+          text-anchor="middle">مجموعهما 180°</text>
+      </svg>
+
+      <p>الزاويتان على خط مستقيم: مجموعهما 180°.</p>
+      <p>الزوايا المتقابلة بالرأس: متساوية.</p>
+      <p>مجموع زوايا المثلث: 180°.</p>
+    </article>
+
+    <!-- المثلث -->
+    <article class="section-card">
+      <span class="card-icon">△</span>
+      <h3>المثلثات</h3>
+
+      <svg viewBox="0 0 220 150" width="100%" role="img"
+        aria-label="مثلث مع ارتفاع عمودي على القاعدة">
+        <path d="M30 120 L190 120 L130 20 Z"
+          fill="none" stroke="#f5c84b" stroke-width="3"/>
+        <path d="M130 20 V120"
+          stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
+        <path d="M130 110 H140 V120"
+          fill="none" stroke="#9ba8bd" stroke-width="2"/>
+        <text x="110" y="143" fill="currentColor"
+          text-anchor="middle">القاعدة</text>
+        <text x="143" y="75" fill="currentColor">الارتفاع</text>
+      </svg>
+
+      <p>المساحة = ½ × القاعدة × الارتفاع العمودي.</p>
+      <p>المحيط = مجموع أطوال الأضلاع.</p>
+      <p>مجموع الزوايا الداخلية = 180°.</p>
+
+      <details>
+        <summary>ثلاثيات فيثاغورس</summary>
+        <p>3 – 4 – 5</p>
+        <p>5 – 12 – 13</p>
+        <p>8 – 15 – 17</p>
+        <p>7 – 24 – 25</p>
+        <p>9 – 40 – 41</p>
+        <p>20 – 21 – 29</p>
+        <p>الوتر² = الضلع الأول² + الضلع الثاني².</p>
+      </details>
+    </article>
+
+    <!-- المربع -->
+    <article class="section-card">
+      <span class="card-icon">□</span>
+      <h3>المربع</h3>
+
+      <svg viewBox="0 0 220 140" width="100%" role="img"
+        aria-label="مربع مع قطريه">
+        <rect x="65" y="15" width="90" height="90"
+          fill="none" stroke="#f5c84b" stroke-width="3"/>
+        <path d="M65 15 L155 105 M155 15 L65 105"
+          stroke="#9ba8bd" stroke-width="1.5"
+          stroke-dasharray="5 4"/>
+      </svg>
+
+      <p>المساحة = الضلع².</p>
+      <p>المحيط = 4 × الضلع.</p>
+      <p>القطر = الضلع × √2.</p>
+    </article>
+
+    <!-- المستطيل -->
+    <article class="section-card">
+      <span class="card-icon">▭</span>
+      <h3>المستطيل</h3>
+
+      <svg viewBox="0 0 220 140" width="100%" role="img"
+        aria-label="مستطيل مع قطره">
+        <rect x="30" y="30" width="160" height="75"
+          fill="none" stroke="#f5c84b" stroke-width="3"/>
+        <path d="M30 105 L190 30"
+          stroke="#9ba8bd" stroke-width="2"
+          stroke-dasharray="5 4"/>
+      </svg>
+
+      <p>المساحة = الطول × العرض.</p>
+      <p>المحيط = 2 × (الطول + العرض).</p>
+      <p>القطر = √(الطول² + العرض²).</p>
+    </article>
+
+    <!-- المعين ومتوازي الأضلاع -->
+    <article class="section-card">
+      <span class="card-icon">◇</span>
+      <h3>المعين ومتوازي الأضلاع</h3>
+
+      <p>مساحة المعين = (القطر الأول × القطر الثاني) ÷ 2.</p>
+      <p>مساحة متوازي الأضلاع = القاعدة × الارتفاع العمودي.</p>
+    </article>
+
+    <!-- شبه المنحرف -->
+    <article class="section-card">
+      <span class="card-icon">▱</span>
+      <h3>شبه المنحرف</h3>
+
+      <svg viewBox="0 0 220 140" width="100%" role="img"
+        aria-label="شبه منحرف مع ارتفاعه">
+        <path d="M65 25 H155 L195 110 H25 Z"
+          fill="none" stroke="#f5c84b" stroke-width="3"/>
+        <path d="M65 25 V110"
+          stroke="#9ba8bd" stroke-width="2"
+          stroke-dasharray="5 4"/>
+      </svg>
+
+      <p>المساحة = ½ × مجموع القاعدتين المتوازيتين × الارتفاع.</p>
+    </article>
+
+    <!-- الدائرة -->
+    <article class="section-card">
+      <span class="card-icon">◯</span>
+      <h3>الدائرة</h3>
+
+      <svg viewBox="0 0 220 140" width="100%" role="img"
+        aria-label="دائرة موضح فيها نصف القطر">
+        <circle cx="110" cy="65" r="48"
+          fill="none" stroke="#f5c84b" stroke-width="3"/>
+        <path d="M110 65 H158"
+          stroke="#9ba8bd" stroke-width="2"/>
+        <circle cx="110" cy="65" r="3" fill="#f5c84b"/>
+        <text x="133" y="55" fill="currentColor">نق</text>
+      </svg>
+
+      <p>المساحة = π × نق².</p>
+      <p>المحيط = 2 × π × نق.</p>
+      <p>طول القوس = (زاوية المركز ÷ 360) × 2πنق.</p>
+      <p>π ≈ 3.14</p>
+    </article>
+
+    <!-- المجسمات -->
+    <article class="section-card">
+      <span class="card-icon">▣</span>
+      <h3>المجسمات والحجوم</h3>
+
+      <p>المكعب: الحجم = الضلع³.</p>
+      <p>متوازي المستطيلات: الحجم = الطول × العرض × الارتفاع.</p>
+      <p>الأسطوانة: الحجم = π × نق² × الارتفاع.</p>
+      <p>الكرة: الحجم = ⁴⁄₃ × π × نق³.</p>
+      <p>مساحة سطح الكرة = 4πنق².</p>
+    </article>
+
+    <!-- الهندسة الإحداثية -->
+    <article class="section-card">
+      <span class="card-icon">⌖</span>
+      <h3>الهندسة الإحداثية</h3>
+
+      <p>الميل = (ص₂ − ص₁) ÷ (س₂ − س₁).</p>
+      <p>نقطة المنتصف = ((س₁ + س₂) ÷ 2 ، (ص₁ + ص₂) ÷ 2).</p>
+      <p>المسافة = √[(س₂ − س₁)² + (ص₂ − ص₁)²].</p>
+    </article>
+
+  </div>
+</section>
 
 <!-- لوحة الاستمرارية -->
 <section class="streak-section container" id="streak">
@@ -102,7 +277,7 @@
       <div class="section-heading">
         <span class="eyebrow">YOUR LEARNING SPACE</span>
         <h2>مساحة تعلّمك</h2>
-        <p>كل ما تحتاجينه لمراجعة الهندسة في مكان واحد.</p>
+        <p>كل ما تحتاجه لمراجعة الهندسة في مكان واحد.</p>
       </div>
 
       <div class="section-grid">
@@ -111,27 +286,27 @@
           <span class="card-icon">∠</span>
           <h3>القوانين الهندسية</h3>
           <p>دروس وقوانين ورسومات توضيحية.</p>
-          <span class="card-link">استكشفي القوانين ←</span>
+          <span class="card-link">استكشف القوانين ←</span>
         </a>
 
         <a href="#practice" class="section-card" id="practice">
           <span class="card-icon">✎</span>
           <h3>بنك الأسئلة</h3>
-          <p>تدربي على أسئلة متنوعة ومصنفة.</p>
-          <span class="card-link">ابدئي التدريب ←</span>
+          <p>تدرب على أسئلة متنوعة ومصنفة.</p>
+          <span class="card-link">ابدأ التدريب ←</span>
         </a>
 
         <a href="#mistakes" class="section-card" id="mistakes">
           <span class="card-icon">↻</span>
           <h3>سجل الأخطاء</h3>
-          <p>راجعي الأسئلة التي تحتاج إلى مزيد من التركيز.</p>
-          <span class="card-link">راجعي أخطاءك ←</span>
+          <p>راجع الأسئلة التي تحتاج إلى مزيد من التركيز.</p>
+          <span class="card-link">راجع أخطاءك ←</span>
         </a>
 
         <a href="#assistant" class="section-card" id="assistant">
           <span class="card-icon">✧</span>
           <h3>المساعد الذكي</h3>
-          <p>اسألي عن المسائل الهندسية واحصلي على شرح.</p>
+          <p>اسأل عن المسائل الهندسية واحصل على شرح.</p>
           <span class="card-link">اسألي آستر ←</span>
         </a>
 
