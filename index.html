@@ -85,23 +85,71 @@
 
   <div class="section-grid">
 
-    <!-- الزوايا والمستقيمات -->
-<article class="section-card">
+
+<article class="section-card" id="angleLesson">
   <span class="card-icon">∠</span>
   <h3>الزوايا والمستقيمات</h3>
 
-  <svg viewBox="0 0 220 150" width="100%" role="img"
-    aria-label="زوايا حول نقطة">
-    <path d="M110 75 L110 12 M110 75 L195 75
-      M110 75 L110 138 M110 75 L25 75"
-      stroke="#f5c84b" stroke-width="2.5"/>
-    <path d="M110 75 L170 25"
-      stroke="#9ba8bd" stroke-width="2.5"/>
-    <circle cx="110" cy="75" r="4" fill="#f5c84b"/>
-    <text x="110" y="145" text-anchor="middle"
-      fill="currentColor">مجموع الزوايا حول نقطة = 360°</text>
-  </svg>
+  <h4>الزاويتان المتكاملتان</h4>
+  <p>مجموع قياس الزاويتين المتجاورتين على خط مستقيم = 180°.</p>
 
+  <div style="background:#111a2d;border-radius:16px;padding:14px;margin:15px 0;color:#f5f6fa">
+    <svg viewBox="0 0 300 160" width="100%" role="img"
+      aria-label="زاويتان متكاملتان مرقمتان واحد واثنان">
+      <line x1="30" y1="105" x2="270" y2="105"
+        stroke="#f5c84b" stroke-width="3" />
+      <line id="angleRay" x1="150" y1="105" x2="100" y2="18"
+        stroke="#f5c84b" stroke-width="3" />
+
+      <path id="sectorOne" d="M150 105 L65 105 A85 85 0 0 0 107.5 31.4 Z"
+        fill="#f5c84b" opacity=".22" />
+      <path id="sectorTwo" d="M150 105 L107.5 31.4 A85 85 0 0 0 235 105 Z"
+        fill="#7b91b5" opacity=".25" />
+
+      <circle cx="150" cy="105" r="4" fill="#f5c84b"/>
+      <text id="angleNumberOne" x="100" y="82"
+        fill="#f5c84b" font-size="19" font-weight="bold"
+        text-anchor="middle">١</text>
+      <text id="angleNumberTwo" x="192" y="82"
+        fill="#f5c84b" font-size="19" font-weight="bold"
+        text-anchor="middle">٢</text>
+      <text x="150" y="135" fill="currentColor"
+        font-size="12" text-anchor="middle">خط مستقيم</text>
+    </svg>
+
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button type="button" class="angle-select"
+        data-angle="one" style="padding:9px 15px;cursor:pointer">
+        الزاوية ١
+      </button>
+      <button type="button" class="angle-select"
+        data-angle="two" style="padding:9px 15px;cursor:pointer">
+        الزاوية ٢
+      </button>
+    </div>
+
+    <p id="angleExplanation" style="text-align:center;margin:12px 0 0">
+      اضغطي على إحدى الزاويتين لمعرفة العلاقة.
+    </p>
+  </div>
+
+  <label for="angleSlider">غيّري قياس الزاوية ١:</label>
+  <input id="angleSlider" type="range"
+    min="1" max="179" value="60"
+    style="width:100%;accent-color:#f5c84b">
+
+  <div style="display:flex;justify-content:space-between;gap:10px">
+    <p>الزاوية ١: <strong id="angleOneValue">60°</strong></p>
+    <p>الزاوية ٢: <strong id="angleTwoValue">120°</strong></p>
+  </div>
+
+  <p style="text-align:center;color:#f5c84b">
+    60° + 120° = 180°
+  </p>
+
+  <hr>
+
+  <h4>بقية قوانين الدرس</h4>
   <p>على خط مستقيم: 180°.</p>
   <p>حول نقطة: 360°.</p>
   <p>المتقابلة بالرأس: متساوية.</p>
@@ -117,6 +165,7 @@
     <p>المتحالفة داخليًا: مجموعها 180°.</p>
   </details>
 </article>
+
 
 
     <!-- المثلث -->
