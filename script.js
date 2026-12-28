@@ -1,14 +1,13 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-  // حاسبة الزوايا القديمة
+  // حاسبة الزوايا
   const angleButton = document.getElementById("calculateAngle");
   const angleType = document.getElementById("angleType");
   const knownAngle = document.getElementById("knownAngle");
   const angleResult = document.getElementById("angleResult");
 
   if (angleButton && angleType && knownAngle && angleResult) {
-
     angleButton.addEventListener("click", function () {
       const total = Number(angleType.value);
       const inputValue = knownAngle.value.trim();
@@ -29,30 +28,54 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
-  // التفاعل مع رسومات درس الزوايا
-  document.querySelectorAll("#angleLesson .angle-demo")
-    .forEach(function (demo) {
+  // التفاعل مع رسومات الزوايا
+  const demos = document.querySelectorAll(
+    "#angleLesson .angle-demo"
+  );
 
-      const info = demo.querySelector(".angle-info");
-      const buttons = demo.querySelectorAll(".angle-select");
+  demos.forEach(function (demo) {
+    const info = demo.querySelector(".angle-info");
+    const buttons = demo.querySelectorAll(".angle-select");
 
-      buttons.forEach(function (button) {
+    if (!info || buttons.length === 0) return;
 
-        button.addEventListener("click", function () {
+    buttons.forEach(function (button) {
+      button.addEventListener("click", function () {
 
-          buttons.forEach(function (item) {
-            item.style.background = "#1c2940";
-            item.style.borderColor = "#59677f";
-          });
-
-          button.style.background = "#35445e";
-          button.style.borderColor = "#f5c84b";
-
-          info.textContent = button.dataset.info;
+        buttons.forEach(function (item) {
+          item.classList.remove("active");
+          item.setAttribute("aria-pressed", "false");
         });
 
-      });
+        button.classList.add("active");
+        button.setAttribute("aria-pressed", "true");
 
+        info.textContent =
+          button.dataset.info || "لا يوجد شرح مضاف لهذا القانون.";
+      });
+    });
+  });
+
+  // إظهار القوانين عند الضغط عليها
+  document.querySelectorAll("#angleLesson .law-toggle")
+    .forEach(function (button) {
+      button.addEventListener("click", function () {
+        const content = button.nextElementSibling;
+
+        if (!content) return;
+
+        const isHidden = content.hidden;
+        content.hidden = !isHidden;
+
+        button.setAttribute(
+          "aria-expanded",
+          String(isHidden)
+        );
+
+        button.textContent = isHidden
+          ? "إخفاء القانون"
+          : "اضغط لعرض القانون";
+      });
     });
 
 });
