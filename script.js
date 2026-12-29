@@ -78,4 +78,90 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     });
 
+  // ASTER AI ASSISTANT
+
+  const assistantInput = document.getElementById("assistantInput");
+  const assistantSend = document.getElementById("assistantSend");
+  const assistantMessages = document.getElementById("assistantMessages");
+
+  if (assistantInput && assistantSend && assistantMessages) {
+
+    function addAssistantMessage(text, type) {
+      const message = document.createElement("div");
+
+      message.className = "assistant-message " + type;
+      message.textContent = text;
+
+      assistantMessages.appendChild(message);
+      assistantMessages.scrollTop = assistantMessages.scrollHeight;
+    }
+
+    async function sendAssistantMessage() {
+      const message = assistantInput.value.trim();
+
+      if (!message || assistantSend.disabled) return;
+
+      addAssistantMessage(message, "user-message");
+
+      assistantInput.value = "";
+      assistantSend.disabled = true;
+      assistantSend.textContent = "جارٍ الإرسال...";
+
+      const loadingMessage = document.createElement("div");
+      loadingMessage.className = "assistant-message bot-message";
+      loadingMessage.textContent = "آستر يفكر...";
+      assistantMessages.appendChild(loadingMessage);
+
+      assistantMessages.scrollTop = assistantMessages.scrollHeight;
+
+      try {
+        const response = await fetch(
+          "https://aster.charity009p.workers.dev",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: message })
+          }
+        );
+
+        const data = await response.json();
+
+        loadingMessage.remove();
+
+        if (!response.ok || !data.answer) {
+          throw new Error("تعذر الحصول على الرد.");
+        }
+
+        addAssistantMessage(data.answer, "bot-message");
+
+      } catch (error) {
+        loadingMessage.remove();
+
+        addAssistantMessage(
+          "حدث خطأ أثناء الاتصال. حاول مرة أخرى بعد قليل.",
+          "bot-message"
+        );
+
+        console.error("ASTER AI Error:", error);
+
+      } finally {
+        assistantSend.disabled = false;
+        assistantSend.textContent = "إرسال ↑";
+        assistantInput.focus();
+      }
+    }
+
+    assistantSend.addEventListener("click", sendAssistantMessage);
+
+    assistantInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        sendAssistantMessage();
+      }
+    });
+
+  }
+
 });
