@@ -461,3 +461,151 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* ASTER AI ASSISTANT */
+
+.assistant-card {
+  background: var(--surface);
+  border: 1px solid rgba(245, 200, 75, .2);
+  border-radius: var(--radius);
+  padding: 20px;
+  max-width: 850px;
+  margin: 25px auto;
+  min-width: 0;
+}
+
+.assistant-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.assistant-avatar {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  background: rgba(245, 200, 75, .12);
+  color: var(--gold);
+  border-radius: 13px;
+  font-size: 25px;
+}
+
+.assistant-header h3 {
+  color: var(--white);
+  margin: 0 0 4px;
+}
+
+.assistant-header p {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 0;
+}
+
+.assistant-status {
+  margin-right: auto;
+  color: #7bd8a4;
+  font-size: 12px;
+}
+
+.assistant-messages {
+  min-height: 180px;
+  max-height: 420px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 0;
+}
+
+.assistant-message {
+  max-width: 85%;
+  padding: 13px 16px;
+  border-radius: 14px;
+  line-height: 1.9;
+  font-size: 14px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.bot-message {
+  align-self: flex-start;
+  background: var(--surface-light);
+  color: var(--white);
+  border: 1px solid var(--border);
+}
+
+.user-message {
+  align-self: flex-end;
+  background: rgba(245, 200, 75, .13);
+  color: var(--white);
+  border: 1px solid rgba(245, 200, 75, .2);
+}
+
+.assistant-input-area {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+#assistantInput {
+  flex: 1;
+  min-width: 0;
+  resize: vertical;
+  background: #111a2d;
+  color: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  font: inherit;
+  outline: none;
+}
+
+#assistantInput:focus {
+  border-color: var(--gold);
+}
+
+#assistantSend {
+  background: var(--gold);
+  color: #111827;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 18px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#assistantSend:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.assistant-note {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 12px 0 0;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .assistant-card {
+    padding: 14px;
+  }
+
+  .assistant-message {
+    max-width: 95%;
+  }
+
+  .assistant-input-area {
+    gap: 7px;
+  }
+
+  #assistantSend {
+    padding: 12px;
+  }
+}
