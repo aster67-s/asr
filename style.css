@@ -345,3 +345,119 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+/* GEOMETRY LESSONS */
+
+.geometry-card {
+  min-width: 0;
+}
+
+.geometry-drawing {
+  background: #111a2d;
+  border: 1px solid rgba(245,200,75,.13);
+  border-radius: 14px;
+  padding: 12px;
+  margin: 16px 0;
+}
+
+.geometry-drawing svg {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  margin: auto;
+}
+
+.geo-label {
+  fill: #f5c84b;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.law-box {
+  background: #111a2d;
+  border-right: 3px solid var(--gold);
+  border-radius: 10px;
+  padding: 15px;
+  margin: 14px 0;
+}
+
+.law-box h4,
+.solid-item h4 {
+  color: var(--gold);
+  margin-bottom: 9px;
+}
+
+.formula {
+  color: var(--white);
+  font-weight: 600;
+  margin: 8px 0;
+}
+
+.sub-heading {
+  color: var(--gold);
+  margin: 20px 0 10px;
+}
+
+.pythagoras-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+
+.pythagoras-item {
+  background: #111a2d;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pythagoras-item strong {
+  color: var(--gold);
+  font-size: 17px;
+}
+
+.pythagoras-item span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.solid-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  margin-top: 18px;
+}
+
+.solid-item {
+  background: #111a2d;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+}
+
+.solid-item svg {
+  width: 100%;
+  display: block;
+  max-height: 165px;
+  margin: 8px auto;
+}
+
+.solid-item p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+
+@media (max-width: 480px) {
+  .pythagoras-list,
+  .solid-grid {
+    grid-template-columns: 1fr;
+  }
+}
