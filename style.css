@@ -609,3 +609,56 @@ a {
     padding: 12px;
   }
 }
+
+/* ASTER AI GEOMETRY DRAWING */
+
+.assistant-message .geometry-drawing {
+  width: 100%;
+  max-width: 100%;
+  margin-top: 14px;
+  padding: 14px;
+  background: #111a2d;
+  border: 1px solid rgba(245, 200, 75, .2);
+  border-radius: 14px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.assistant-message .geometry-drawing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  overflow: visible;
+}
+
+.assistant-message .geometry-drawing .geo-label {
+  color: #f5c84b;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.assistant-message .geometry-point-label {
+  fill: #ffffff;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.assistant-message .geometry-edge-label {
+  fill: #f5c84b;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.assistant-message .geometry-angle-label {
+  fill: #ffffff;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.assistant-message .assistant-text {
+  white-space: pre-wrap;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
