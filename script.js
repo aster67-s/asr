@@ -1,3 +1,4 @@
+
 document.addEventListener("DOMContentLoaded", function () {
 
   // =========================
@@ -94,6 +95,59 @@ document.addEventListener("DOMContentLoaded", function () {
 
   const SVG_NS = "http://www.w3.org/2000/svg";
 
+  // =========================
+  // تعريب أسماء الرسومات
+  // =========================
+
+  function getArabicDiagramTitle(title, type, solidKind) {
+    const names = {
+      triangle: "مثلث",
+      right_triangle: "مثلث قائم الزاوية",
+      polygon: "مضلع هندسي",
+      square: "مربع",
+      rectangle: "مستطيل",
+      rhombus: "معين",
+      trapezoid: "شبه منحرف",
+      parallelogram: "متوازي الأضلاع",
+      circle: "دائرة",
+      sector: "قطاع دائري",
+      line: "المستوى الإحداثي",
+      coordinate_plane: "المستوى الإحداثي",
+      cylinder: "أسطوانة",
+      cube: "مكعب",
+      cuboid: "متوازي المستطيلات",
+      sphere: "كرة",
+      cone: "مخروط",
+      pyramid: "هرم",
+      prism: "منشور",
+      solid: "مجسم هندسي"
+    };
+
+    const solidNames = {
+      cube: "مكعب",
+      cuboid: "متوازي المستطيلات",
+      cylinder: "أسطوانة",
+      sphere: "كرة",
+      cone: "مخروط",
+      pyramid: "هرم",
+      prism: "منشور"
+    };
+
+    const original = String(title || "").trim();
+
+    // إذا كان العنوان عربيًا، نحتفظ به كما هو
+    if (original && !/^[a-z_]+$/i.test(original)) {
+      return original;
+    }
+
+    const key = original.toLowerCase();
+
+    return names[key] ||
+      names[type] ||
+      solidNames[solidKind] ||
+      "الرسم الهندسي التوضيحي";
+  }
+
   // إنشاء عناصر SVG
   function createSVGElement(tag, attributes = {}) {
     const element = document.createElementNS(SVG_NS, tag);
@@ -121,14 +175,22 @@ document.addEventListener("DOMContentLoaded", function () {
     return element;
   }
 
+  // =========================
   // إنشاء مساحة الرسم
-  function createDrawing(title) {
+  // =========================
+
+  function createDrawing(title, type, solidKind) {
     const drawing = document.createElement("div");
     drawing.className = "geometry-drawing";
 
     const heading = document.createElement("div");
     heading.className = "geo-label";
-    heading.textContent = title || "الرسم الهندسي التوضيحي";
+
+    heading.textContent = getArabicDiagramTitle(
+      title,
+      type,
+      solidKind
+    );
 
     drawing.appendChild(heading);
 
@@ -324,7 +386,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function renderPolygon(diagram) {
     const { drawing, svg } = createDrawing(
-      diagram.shape || "الشكل الهندسي"
+      diagram.shape || "الشكل الهندسي",
+      diagram.type
     );
 
     const points = mapPoints(diagram.points);
@@ -420,7 +483,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function renderCircle(diagram) {
     const { drawing, svg } = createDrawing(
-      diagram.shape || "الدائرة"
+      diagram.shape || "الدائرة",
+      diagram.type
     );
 
     const cx = 30 + diagram.centerX * 3;
@@ -508,7 +572,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function renderCoordinatePlane(diagram) {
     const { drawing, svg } = createDrawing(
-      diagram.shape || "المستوى الإحداثي"
+      diagram.shape || "المستوى الإحداثي",
+      diagram.type
     );
 
     const left = 40;
@@ -650,7 +715,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function renderSolid(diagram) {
     const { drawing, svg } = createDrawing(
-      diagram.shape || "المجسم الهندسي"
+      diagram.shape || "المجسم الهندسي",
+      diagram.type,
+      diagram.solidKind
     );
 
     const gold = "#f5c84b";
