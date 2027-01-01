@@ -990,18 +990,29 @@
             <h3>آستر AI</h3>
             <p>مساعدك في الهندسة الرياضية</p>
           </div>
-          <span class="assistant-status">متصل</span>
+          <span class="assistant-status">آستر</span>
+          <button id="assistantReset" class="assistant-tool" type="button" aria-label="بدء محادثة جديدة">محادثة جديدة</button>
         </div>
 
-        <div class="assistant-messages" id="assistantMessages">
+        <div class="assistant-messages" id="assistantMessages" role="log" aria-live="polite">
           <div class="assistant-message bot-message">
             أهلًا بك في ASTER!
             <br>
-            اكتب مسألتك الهندسية وسأساعدك على فهمها وحلها خطوة بخطوة.
+            اكتب مسألتك أو أرسل صورتها، ونفهمها سوا خطوة بخطوة.
           </div>
         </div>
 
+        <div id="assistantImagePreview" class="assistant-image-preview" hidden>
+          <img id="assistantPreviewImg" alt="معاينة صورة السؤال">
+          <span>صورة السؤال</span>
+          <button id="assistantRemoveImage" class="assistant-tool" type="button" aria-label="حذف الصورة">إزالة</button>
+        </div>
+        <div id="assistantInputStatus" class="assistant-input-status" role="status"></div>
         <div class="assistant-input-area">
+          <input id="assistantImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          <button id="assistantAttach" class="assistant-tool assistant-attach" type="button" title="إرفاق صورة" aria-label="إرفاق صورة السؤال">
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-6 5 6"/></svg>
+          </button>
           <textarea
             id="assistantInput"
             placeholder="اكتب سؤالك الهندسي هنا..."
@@ -1016,7 +1027,7 @@
         </div>
 
         <p class="assistant-note">
-          ASTER AI متخصص في الهندسة الرياضية واختبار القدرات.
+          ASTER AI متخصص في الهندسة الرياضية واختبار القدرات. الصور والأسئلة تُرسل إلى خدمة الذكاء الاصطناعي؛ لا ترفق معلومات شخصية. راجع الحل بنفسك.
         </p>
 
       </div>
