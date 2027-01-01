@@ -154,7 +154,13 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const img = new Image();
       await new Promise((resolve,reject) => {img.onload = resolve; img.onerror = () => reject(new Error("تعذّر فتح الصورة.")); img.src = url;});
-      let scale = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+      // Preserve small originals, avoiding unnecessary lossy recompression.
+      const maxSide=Math.max(img.naturalWidth,img.naturalHeight);
+      if(maxSide<=1600&&file.size<=800000){
+        const original=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(new Error("تعذّر تجهيز الصورة."));reader.readAsDataURL(file);});
+        if(original&&original.length<=1800000)return {mimeType:file.type,data:original};
+      }
+      let scale = Math.min(1, 1600 / maxSide);
       const canvas = document.createElement("canvas");
       let encoded;
       for (let attempt = 0; attempt < 5; attempt++) {
@@ -163,9 +169,9 @@ document.addEventListener("DOMContentLoaded", function () {
         const ctx = canvas.getContext("2d");
         ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
         ctx.drawImage(img,0,0,canvas.width,canvas.height);
-        encoded = canvas.toDataURL("image/jpeg", 0.88 - attempt * 0.08);
+        encoded = canvas.toDataURL("image/jpeg", Math.max(0.66,0.84 - attempt * 0.05));
         const data = encoded.split(",")[1];
-        if (data && data.length <= 2_800_000) return {mimeType: "image/jpeg", data};
+        if (data && data.length <= 1_800_000) return {mimeType: "image/jpeg", data};
         scale *= 0.82;
       }
       throw new Error("تعذّر ضغط الصورة. يمكن قص الجزء الخاص بالسؤال وإعادة المحاولة.");
@@ -179,7 +185,7 @@ document.addEventListener("DOMContentLoaded", function () {
     preparingImage = true; showStatus("جارٍ تجهيز الصورة…"); updateControls();
     try {
       const image = await prepareImage(file);
-      if (version === imageVersion) { showImage(image); showStatus(""); }
+      if (version === imageVersion) { showImage(image); showStatus("الصورة جاهزة للإرسال."); }
     } catch (err) { if (version === imageVersion) showStatus(err.message); }
     finally { if (version === imageVersion) { preparingImage = false; updateControls(); } assistantImage.value = ""; }
   });
@@ -1141,13 +1147,26 @@ document.addEventListener("DOMContentLoaded", function () {
       const outgoingHistory=history.map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
       if(window.ASTER_PREVIEW) throw new Error("هذه معاينة خاصة؛ المساعد غير متصل بالخدمة.");
       const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,...(image?{image}:{})}),signal:abort.signal});
-      const data=await response.json();
-      if(!response.ok||typeof data.answer!=="string"||!data.answer.trim()) throw new Error(response.status===429?"وصلت الخدمة للحد المؤقت للرسائل. يمكن المحاولة لاحقًا.":response.status===400||response.status===413?(data.error||"تعذر إرسال السؤال."):"تعذّر الحصول على رد. يمكن إعادة المحاولة.");
+      let data=null;
+      try{data=await response.json();}catch{}
+      if(!response.ok){
+        const c=data?.code;
+        let message="تعذّر الحصول على رد. يمكن إعادة المحاولة.";
+        if(response.status===429)message="وصلت الخدمة للحد المؤقت للرسائل. يمكن المحاولة لاحقًا.";
+        else if(response.status===413)message="الصورة أو الطلب أكبر من المسموح. يمكن قص جزء السؤال وإعادة المحاولة.";
+        else if(response.status===400)message=c==="INVALID_IMAGE"?"الصورة غير صالحة. يمكن اختيار صورة أخرى.":(typeof data?.error==="string"?data.error:"تعذّر إرسال السؤال.");
+        else if(response.status===503)message="خدمة آستر غير جاهزة الآن. يمكن المحاولة لاحقًا.";
+        else if(c==="AI_EMPTY_RESPONSE"||c==="AI_INCOMPLETE_RESPONSE"||(response.status===502&&typeof data?.error==="string"&&data.error.includes("رد مكتمل")))message="لم يصل رد مكتمل من آستر. يمكن إعادة المحاولة.";
+        else if(response.status===502)message="لم تتمكن خدمة الذكاء الاصطناعي من إكمال الطلب. يمكن إعادة المحاولة.";
+        throw new Error(message);
+      }
+      if(typeof data?.answer!=="string"||!data.answer.trim())throw new Error("لم يصل نص إجابة من آستر. يمكن إعادة المحاولة.");
       loading.remove();
       const priorQuestion=history.filter(h=>h.role==="user").at(-1)?.content||"";
       const context=/^[أابجدABCD]$/i.test(user.content.trim())?priorQuestion:user.content;
       const prepared=prepareDiagram(data.diagram,context);
-      remember(user,data.answer,prepared);addAssistantMessage(data.answer,"bot-message",prepared);
+      remember(user,data.answer,prepared);const replyNode=addAssistantMessage(data.answer,"bot-message",prepared);
+      if(data.partial===true){const note=document.createElement("p");note.className="drawing-note";note.textContent="قد يكون الرد غير مكتمل.";replyNode.appendChild(note);}
     }catch(error){
       loading.remove();lastFailed=user;
       addAssistantMessage(cancelled?"تم إلغاء الانتظار. يمكن إعادة المحاولة.":error.name==="AbortError"?"استغرق الرد وقتًا طويلًا. يمكن إعادة المحاولة.":error.message==="Failed to fetch"?"تعذّر الاتصال. يرجى التحقق من الإنترنت ثم إعادة المحاولة.":error.message,"bot-message",null,null,{error:true,retry:user});
