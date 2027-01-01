@@ -837,7 +837,7 @@
     question.append(options);
     if(record){
       const good=record.choice===q.correctChoiceId;
-      const feedback=add(el("div","bank-feedback"+(good?"":" bad"),null,{id:"bankDailyFeedback",role:"status",tabindex:"-1"}),el("strong","",good?"إجابة صحيحة ✦":"إجابة غير صحيحة"),mathText("p","","الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId)),mathText("p","",q.explanation),add(el("div","bank-feedback-actions"),lawLink(q)));
+      const feedback=add(el("div","bank-feedback"+(good?"":" bad"),null,{id:"bankDailyFeedback",role:"status",tabindex:"-1"}),el("strong","",good?"إجابة صحيحة ✦":"إجابة غير صحيحة"),mathText("p","","الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId)),mathText("p","",q.explanation),add(el("div","bank-feedback-actions"),lawLink(q),bankExplainAction(q,()=>!!dailyRead(day))));
       question.append(feedback);
       question.append(el("p","bank-daily-footnote",record.memoryOnly?"تعذّر الحفظ في المتصفح؛ تبقى الإجابة متاحة في هذه الصفحة فقط.":"حُفظت الإجابة الأولى لهذا اليوم في هذا المتصفح. عرض الحل لا يُسجّل محاولة إضافية."));
     }else{
@@ -1155,7 +1155,7 @@
     root.append(add(el("div","bank-qheader"),info,button("حفظ والعودة إلى البنك","bank-secondary",()=>transition("landing"))));
     const card=add(el("article","bank-panel question"),el("div","q-meta",lessonNames.get(q.lessonId)+" • "+difficultyNames[q.difficulty]),mathText("h2","q-title",q.prompt));
     const figure=diagram(q);if(figure)card.append(figure);
-    card.append(add(el("div","bank-scratch-entry"),scratchAction(q,diag)));
+    card.append(add(el("div","bank-scratch-entry bank-question-tools"),scratchAction(q,diag),bankExplainEntry(q,()=>diag?.done===true,"يُتاح الشرح بعد عرض نتيجة التشخيص.")));
     const opts=el("div","q-options",null,{role:"group","aria-label":"خيارات الإجابة"});
     q.choices.forEach((c,i)=>{
       const selected=chosen===c.id;
@@ -1208,7 +1208,7 @@
       row.append(el("span","diag-state "+(d.errors.length?"diag-needs-review":d.absent.length?"diag-unknown":"diag-positive"),flag));
       for(const q of [...d.errors,...d.absent]){
         const hasError=d.errors.includes(q), siblings=data.verified.filter(x=>groupedIdeaId(x)===groupedIdeaId(q)&&x.id!==q.id);
-        const item=add(el("div","diag-topic"),el("p","",q.topic+" • "+(hasError?"إجابة غير صحيحة":"بلا إجابة")),add(el("div","diag-actions"),lawLink(q),button(siblings.length?"تدريب الفكرة":"إعادة سؤال العينة","bank-secondary",()=>diagPractice(siblings.length?siblings:[q],"تدريب "+q.topic,!siblings.length))));
+        const item=add(el("div","diag-topic"),el("p","",q.topic+" • "+(hasError?"إجابة غير صحيحة":"بلا إجابة")),add(el("div","diag-actions"),lawLink(q),bankExplainAction(q,()=>diag?.done===true),button(siblings.length?"تدريب الفكرة":"إعادة سؤال العينة","bank-secondary",()=>diagPractice(siblings.length?siblings:[q],"تدريب "+q.topic,!siblings.length))));
         row.append(item);
       }
       const other=data.verified.filter(q=>q.lessonId===d.id&&!d.sample.some(s=>groupedIdeaId(s)===groupedIdeaId(q)));
@@ -1265,6 +1265,111 @@
     }else if(d.type==="geometry")svg.append(...d.primitives.map(primitiveNode));
     return add(el("div","q-diagram"),svg);
   }
+  // Verified-bank explanation: local stored question/diagram/answer, never model output.
+  // A separate modal and mini-exercise deliberately do not write practice or streak state.
+  let closeBankExplanation=null;
+  function pendingAssessmentIds(){
+    const ids=new Set(),seen=new Set();
+    for(let s=session;s&&!seen.has(s);s=s.previous){
+      seen.add(s);
+      if(!s.finished)for(const id of s.ids||[])if(!Object.hasOwn(s.answers||{},id))ids.add(id);
+    }
+    if(diag&&!diag.done)for(const id of diag.ids)ids.add(id);
+    return ids;
+  }
+  function bankExplanationAllowed(q,permission){
+    return mode==="verified"&&permission()===true&&q.source?.kind==="original-reviewed"&&
+      typeof q.explanation==="string"&&q.explanation.trim().length>0&&!pendingAssessmentIds().has(q.id);
+  }
+  function bankExplainAction(q,permission,lockText="يُتاح الشرح بعد التحقق من الإجابة."){
+    const allowed=bankExplanationAllowed(q,permission);
+    const action=button("اشرح السؤال","bank-secondary bank-explain-open",e=>{
+      if(bankExplanationAllowed(q,permission))openBankExplanation(q,e.currentTarget,permission);
+    },!allowed,{"aria-haspopup":"dialog","title":allowed?"عرض شرح بنك آستر":lockText,"data-explain-question":q.id});
+    return action;
+  }
+  function bankExplainEntry(q,permission,lockText){
+    const action=bankExplainAction(q,permission,lockText);
+    const row=add(el("div","bank-explain-entry"),action);
+    if(action.disabled)row.append(el("span","bank-explain-lock",lockText||"يُتاح الشرح بعد التحقق من الإجابة."));
+    return row;
+  }
+  function bankSimilar(q){
+    if(!q.ideaId)return null;
+    const pending=pendingAssessmentIds(),day=dailyToday();
+    if(day.question&&!dailyRead(day))pending.add(day.question.id);
+    const related=data.verified.filter(x=>x.id!==q.id&&x.lessonId===q.lessonId&&x.ideaId===q.ideaId&&
+      x.source?.kind==="original-reviewed"&&!pending.has(x.id));
+    return related.find(x=>!Object.hasOwn(saved.verified.stats,x.id)&&!Object.hasOwn(saved.verified.mistakes,x.id))||related[0]||null;
+  }
+  function bankExplainSimilar(q,host){
+    const sibling=bankSimilar(q);
+    const intro=add(el("div","bank-explain-similar-head"),el("h3","","جرّب سؤالًا مشابهًا"),el("span","q-pill","نفس الفكرة"));
+    host.append(intro);
+    if(!sibling){
+      host.append(el("p","bank-count","لا يتوفر الآن سؤال آخر من الفكرة نفسها خارج الأسئلة التي لم تُصحح بعد."));return;
+    }
+    const prompt=add(el("div","bank-explain-mini-question",null,{"data-similar-question":sibling.id}),el("p","bank-count",lessonNames.get(sibling.lessonId)+" • "+sibling.topic),mathText("p","bank-explain-prompt",sibling.prompt));
+    const fig=diagram(sibling);if(fig)prompt.append(fig);
+    host.append(prompt);
+    const body=el("div","bank-explain-mini-body");host.append(body);
+    let selected=null,checked=false;
+    function draw(focus){
+      body.replaceChildren();
+      // Recheck the active assessment gate before displaying any mini-exercise solution.
+      const pending=pendingAssessmentIds(),day=dailyToday();if(day.question&&!dailyRead(day))pending.add(day.question.id);
+      if(pending.has(sibling.id)){
+        body.append(el("p","bank-count","هذا السؤال جزء من تدريب لم يُصحح بعد؛ لا يظهر حلّه هنا."));return;
+      }
+      const options=el("div","q-options bank-explain-mini-options",null,{role:"group","aria-label":"خيارات السؤال المشابه"});
+      for(const [i,c] of sibling.choices.entries()){
+        const chosen=selected===c.id,good=checked&&c.id===sibling.correctChoiceId,bad=checked&&chosen&&!good;
+        const b=button("","q-option"+(chosen?" selected":"")+(good?" correct":"")+(bad?" incorrect":""),()=>{
+          selected=c.id;draw("bankExplainChoice-"+i);
+        },checked,{id:"bankExplainChoice-"+i,"aria-pressed":chosen,"aria-label":letters[i]+": "+c.text});
+        b.append(el("span","letter",letters[i]),mathText("b","",c.text));
+        if(good||bad)b.append(el("small","option-mark",good?"✓ صحيحة":"× غير صحيحة"));options.append(b);
+      }
+      body.append(options);
+      if(checked){
+        const good=selected===sibling.correctChoiceId;
+        body.append(add(el("div","bank-feedback"+(good?"":" bad"),null,{id:"bankExplainMiniFeedback",role:"status",tabindex:"-1"}),el("strong","",good?"إجابة صحيحة":"إجابة غير صحيحة"),mathText("p","","الإجابة الصحيحة: "+choiceText(sibling,sibling.correctChoiceId)),mathText("p","",sibling.explanation)));
+      }else body.append(add(el("div","bank-explain-mini-actions"),button("تحقق من الإجابة","bank-action",()=>{
+        if(!selected||checked)return;checked=true;draw("bankExplainMiniFeedback");
+      },!selected,{id:"bankExplainMiniCheck"})));
+      body.append(el("p","bank-count bank-explain-note","تجربة إضافية لا تغيّر نتيجة تدريبك أو سجل أخطائك أو تقدّمك."));
+      if(focus)requestAnimationFrame(()=>{const target=document.getElementById(focus);target?.focus({preventScroll:true});if(focus==="bankExplainMiniFeedback")target?.scrollIntoView({block:"nearest",behavior:"instant"});});
+    }
+    draw();
+  }
+  function openBankExplanation(q,trigger,permission){
+    if(!bankExplanationAllowed(q,permission))return;
+    if(closeBankExplanation)closeBankExplanation(false);
+    if(closeFolder)closeFolder();
+    const dialog=el("dialog","bank-explain-dialog",null,{id:"bankExplainDialog","aria-labelledby":"bankExplainTitle"});
+    const close=button("إغلاق ×","bank-secondary bank-explain-close",()=>dialog.close(),false,{"aria-label":"إغلاق شرح السؤال"});
+    const title=add(el("div","bank-explain-title"),el("div","bank-explain-avatar","✦",{"aria-hidden":"true"}),add(el("div",""),el("h2","","اشرح السؤال",{id:"bankExplainTitle"}),el("p","","شرح محفوظ من بنك آستر")));
+    dialog.append(add(el("header","bank-explain-header"),title,close));
+    const content=el("div","bank-explain-content");
+    content.append(add(el("div","bank-explain-provenance"),el("span","bank-explain-badge","بنك آستر • شرح مُراجع"),el("p","","يُعرض الشرح المحفوظ في بنك الأسئلة، وليس ردًا مولّدًا من المساعد الذكي.")));
+    const original=add(el("section","bank-explain-original",null,{"data-bank-question":q.id}),el("p","bank-count",lessonNames.get(q.lessonId)+" • "+q.topic),mathText("p","bank-explain-prompt",q.prompt));
+    const fig=diagram(q);if(fig)original.append(fig);
+    const choices=add(el("details","bank-explain-original-choices"),el("summary","","خيارات السؤال الأصلية"));
+    const choiceList=el("ol","bank-explain-choice-list");
+    q.choices.forEach((c,i)=>choiceList.append(add(el("li",""),el("span","",letters[i]+"."),mathText("span","",c.text))));
+    choices.append(choiceList);original.append(choices);
+    content.append(original);
+    const explain=add(el("section","bank-explain-answer"),el("h3","","الإجابة والشرح"),mathText("p","bank-explain-correct","✓ الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId)),mathText("p","bank-explain-text",q.explanation),lawLink(q));
+    content.append(explain);
+    const similar=el("section","bank-explain-similar");bankExplainSimilar(q,similar);content.append(similar);
+    dialog.append(content);root.append(dialog);
+    let closed=false;
+    function cleanup(restore=true){if(closed)return;closed=true;closeBankExplanation=null;if(dialog.open)dialog.close();dialog.remove();if(restore&&trigger.isConnected)trigger.focus({preventScroll:true});}
+    closeBankExplanation=cleanup;dialog.addEventListener("close",()=>cleanup());
+    if(typeof dialog.showModal==="function"){dialog.showModal();close.focus({preventScroll:true});}
+    else cleanup();
+  }
+
   function sameIdeaAction(q){
     const sibling=currentQuestions().find(candidate=>candidate.id!==q.id&&groupedIdeaId(candidate)===groupedIdeaId(q)&&!Object.hasOwn(saved[mode].stats,candidate.id)&&!Object.hasOwn(saved[mode].mistakes,candidate.id)&&(!session||!Object.hasOwn(session.answers,candidate.id)));
     if(!sibling)return el("p","bank-count bank-no-sibling","لا يوجد سؤال جديد غير مُجاب عنه من هذه الفكرة حاليًا.");
@@ -1294,7 +1399,7 @@
     const question=add(el("article","bank-panel question"),add(el("div","q-meta"),el("span","q-pill",difficultyNames[q.difficulty]),el("span","",lessonNames.get(q.lessonId)+" • "+q.topic)),mathText("h2","q-title",q.prompt));
     if(mode==="verified")question.querySelector(".q-meta").append(bookmarkButton(q));
     const figure=diagram(q);if(figure)question.append(figure);
-    if(mode==="verified")question.append(add(el("div","bank-scratch-entry"),scratchAction(q,session)));
+    if(mode==="verified")question.append(add(el("div","bank-scratch-entry bank-question-tools"),scratchAction(q,session),bankExplainEntry(q,()=>!!session&&Object.hasOwn(session.answers,q.id),"يُتاح الشرح بعد التحقق من الإجابة أو عرض النتيجة.")));
     const options=el("div","q-options",null,{role:"group","aria-label":"خيارات الإجابة"});
     q.choices.forEach((c,i)=>{
       const isSelected=selected===c.id, correct=checked&&c.id===q.correctChoiceId, wrong=checked&&isSelected&&!correct;
@@ -1362,6 +1467,7 @@
     const fig=diagram(q);if(fig)detail.append(fig);
     const detailActions=add(el("div","bank-feedback-actions"),lawLink(q));if(!good&&!pending)detailActions.append(sameIdeaAction(q));
     detail.append(mathText("p","","الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId)),mathText("p","",q.explanation),detailActions);item.append(detail);
+    if(mode==="verified")item.append(add(el("div","bank-review-explain"),bankExplainEntry(q,()=>view==="result"&&session?.finished===true||view==="mistakes"&&Object.hasOwn(saved[mode].mistakes,q.id)||view==="diagnostic-result"&&diag?.done===true,"يُتاح الشرح بعد إنهاء التدريب الذي يتضمن هذا السؤال.")));
     return item;
   }
   function result(){
@@ -1423,6 +1529,7 @@
     });
   }
   function render(focusId){
+    if(closeBankExplanation)closeBankExplanation(false);
     stopTimer();
     const reopen=activeScratch;
     if(closeScratch)closeScratch(false);
@@ -1439,6 +1546,7 @@
     }
   }
   async function route(){
+    if(closeBankExplanation)closeBankExplanation(false);
     stopTimer();
     if(closeScratch)closeScratch(false);
     if(closeFolder)closeFolder();
