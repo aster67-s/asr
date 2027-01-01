@@ -102,7 +102,22 @@ document.addEventListener("DOMContentLoaded", function () {
   const resetChat = document.getElementById("assistantReset");
   const inputStatus = document.getElementById("assistantInputStatus");
   const history = [];
-  const storageKey="aster_ai_chat_v2";
+  const legacyStorageKey="aster_ai_chat_v2";
+  const storageKey="aster_ai_chats_v3";
+  const newChatBtn=document.getElementById("assistantNewChat");
+  const historyBtn=document.getElementById("assistantHistoryToggle");
+  const historyPanel=document.getElementById("assistantChatHistory");
+  const chatLayout=document.getElementById("assistantChatLayout");
+  const closeHistory=document.getElementById("assistantHistoryClose");
+  const historyBackdrop=document.getElementById("assistantHistoryBackdrop");
+  const chatMain=document.getElementById("assistantChatMain");
+  const mobileHistory=window.matchMedia("(max-width: 760px)");
+  const historyList=document.getElementById("assistantHistoryList");
+  const historyCount=document.getElementById("assistantHistoryCount");
+  const chatTitle=document.getElementById("assistantChatTitle");
+  const saveStatus=document.getElementById("assistantSaveStatus");
+  let chats=[], activeId=null, activeTitle="", activeCreated=0, activeSaved=false;
+  let storageReady=true;
   let pendingImage = null;
   let lastFailed = null;
   let preparingImage = false;
@@ -127,7 +142,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (assistantAttach) assistantAttach.disabled = busy || preparingImage;
     if (assistantImage) assistantImage.disabled = busy || preparingImage;
     if (removeImage) removeImage.disabled = busy;
-    if (resetChat) resetChat.disabled = busy;
+    if (resetChat) resetChat.disabled = busy || preparingImage;
+    if (newChatBtn) newChatBtn.disabled=busy||preparingImage;
+    if (historyList) historyList.querySelectorAll("button").forEach(btn=>btn.disabled=busy||preparingImage);
     assistantSend.textContent = busy ? "جارٍ الإرسال…" : "إرسال ↑";
   }
   function showStatus(text) { if (inputStatus) inputStatus.textContent = text || ""; }
@@ -191,13 +208,22 @@ document.addEventListener("DOMContentLoaded", function () {
   });
   removeImage?.addEventListener("click", clearImage);
   assistantInput.addEventListener("input", updateControls);
-  resetChat?.addEventListener("click", () => {
-    if (busy) return;
-    if (history.length && !window.confirm("مسح سجل المحادثة الحالية؟")) return;
-    history.length = 0; try{localStorage.removeItem(storageKey);}catch{} lastFailed = null; clearImage(); assistantInput.value = "";
-
-    assistantMessages.replaceChildren(...(initialContent ? [initialContent.cloneNode(true)] : []));
-    updateControls(); assistantInput.focus();
+  resetChat?.addEventListener("click",()=>{if(!busy&&!preparingImage&&activeId)deleteConversation(activeId);});
+  newChatBtn?.addEventListener("click",()=>{if(!busy&&!preparingImage)openConversation(null);});
+  historyBtn?.addEventListener("click",()=>{const opening=historyPanel.hidden;setHistoryOpen(opening,true);if(opening)renderChatList();});
+  closeHistory?.addEventListener("click",()=>setHistoryOpen(false,true));
+  historyBackdrop?.addEventListener("click",()=>setHistoryOpen(false,true));
+  mobileHistory.addEventListener?.("change",()=>{if(!historyPanel.hidden)setHistoryOpen(true);});
+  document.addEventListener("keydown",event=>{
+    if(historyPanel.hidden)return;
+    if(event.key==="Escape"){event.preventDefault();setHistoryOpen(false,true);}
+    if(event.key==="Tab"&&mobileHistory.matches){
+      const controls=[...historyPanel.querySelectorAll("button:not(:disabled)")];
+      if(!controls.length)return;
+      const first=controls[0],last=controls[controls.length-1];
+      if(event.shiftKey&&(document.activeElement===first||!historyPanel.contains(document.activeElement))){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&(document.activeElement===last||!historyPanel.contains(document.activeElement))){event.preventDefault();first.focus();}
+    }
   });
   updateControls();
 
@@ -1124,12 +1150,96 @@ document.addEventListener("DOMContentLoaded", function () {
     return message;
   }
 
-  // Keep at most six exchanges and one latest image while this page is open.
-  function remember(user, response, diagram) {
+  // Save completed text exchanges locally. Keep photos in memory only.
+  function cleanMessages(items){
+    return Array.isArray(items)?items.filter(m=>m&&["model","user"].includes(m.role)&&typeof m.content==="string").map(m=>({role:m.role,content:m.content.slice(0,4000),...(m.role==="model"&&m.diagram?{diagram:m.diagram}:{})})):[];
+  }
+  function titleFor(items){const text=items.find(m=>m.role==="user")?.content||"محادثة هندسية";return text.replace(/\s+/g," ").trim().slice(0,70)||"محادثة هندسية";}
+  function chatId(){return typeof crypto.randomUUID==="function"?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
+  function readChatStore(){
+    const raw=localStorage.getItem(storageKey);
+    if(!raw)return {activeId:null,chats:[]};
+    const parsed=JSON.parse(raw);
+    if(!parsed||!Array.isArray(parsed.chats))throw new Error("Invalid chat store");
+    return {activeId:typeof parsed.activeId==="string"?parsed.activeId:null,chats:parsed.chats.filter(c=>c&&typeof c.id==="string"&&typeof c.title==="string"&&Array.isArray(c.messages)).map(c=>({...c,messages:cleanMessages(c.messages)}))};
+  }
+  function notifySave(text){if(saveStatus)saveStatus.textContent=text||"";}
+  function persist(store){
+    try{readChatStore();localStorage.setItem(storageKey,JSON.stringify(store));storageReady=true;notifySave("");return true;}
+    catch{storageReady=false;notifySave("تعذّر الحفظ في المتصفح. قد تكون مساحة التخزين ممتلئة أو غير متاحة.");return false;}
+  }
+  function setHistoryOpen(open,focus=false){
+    if(historyPanel)historyPanel.hidden=!open;
+    if(chatLayout)chatLayout.classList.toggle("history-open",open);
+    if(historyBtn)historyBtn.setAttribute("aria-expanded",String(open));
+    if(historyBackdrop)historyBackdrop.hidden=!(open&&mobileHistory.matches);
+    if(chatMain)chatMain.inert=!!(open&&mobileHistory.matches);
+    if(historyPanel){if(open&&mobileHistory.matches){historyPanel.setAttribute("role","dialog");historyPanel.setAttribute("aria-modal","true");}else{historyPanel.removeAttribute("role");historyPanel.removeAttribute("aria-modal");}}
+    if(focus){if(open)closeHistory?.focus();else historyBtn?.focus();}
+  }
+  function renderChatList(){
+    if(!historyList)return;
+    historyCount.textContent=arabicMath(chats.length);
+    historyList.replaceChildren();
+    if(!chats.length){const empty=document.createElement("div");empty.className="assistant-history-empty";empty.textContent="لا توجد محادثات محفوظة بعد.";historyList.append(empty);return;}
+    for(const c of [...chats].sort((a,b)=>b.updated-a.updated)){
+      const row=document.createElement("div");row.className="assistant-history-row"+(c.id===activeId?" is-current":"");
+      const open=document.createElement("button");open.type="button";open.className="assistant-history-open";open.setAttribute("aria-label","فتح محادثة: "+c.title);if(c.id===activeId)open.setAttribute("aria-current","true");
+      const title=document.createElement("strong");title.textContent=c.title;const date=document.createElement("small");date.textContent=new Date(c.updated||c.created||Date.now()).toLocaleDateString("ar-SA",{calendar:"gregory",day:"numeric",month:"short",year:"numeric"})+(c.id===activeId?" · المحادثة الحالية":"");
+      open.append(title,date);open.onclick=()=>{if(!busy&&!preparingImage)openConversation(c.id);};
+      const del=document.createElement("button");del.type="button";del.className="assistant-tool assistant-delete-chat";del.textContent="حذف";del.setAttribute("aria-label","حذف محادثة: "+c.title);del.onclick=()=>{if(!busy&&!preparingImage)deleteConversation(c.id);};
+      open.disabled=del.disabled=busy||preparingImage;row.append(open,del);historyList.append(row);
+    }
+  }
+  function refreshChatTitle(){if(chatTitle)chatTitle.textContent=activeTitle||"محادثة جديدة";}
+  function openConversation(id,record=true){
+    if(busy||preparingImage)return;
+    if(record&&storageReady){try{chats=readChatStore().chats;}catch{storageReady=false;}}
+    const target=chats.find(c=>c.id===id)||null;
+    activeId=target?.id||null;activeTitle=target?.title||"";activeCreated=target?.created||0;activeSaved=!!target;
+    history.splice(0,history.length,...(target?cleanMessages(target.messages):[]));
+    lastFailed=null;assistantInput.value="";clearImage();
+    assistantMessages.replaceChildren(...(!history.length&&initialContent?[initialContent.cloneNode(true)]:[]));
+    for(const m of history)addAssistantMessage(m.content,m.role==="model"?"bot-message":"user-message",m.role==="model"?m.diagram:null);
+    refreshChatTitle();renderChatList();setHistoryOpen(false);
+    if(record&&storageReady)persist({activeId,chats});
+    if(record)assistantInput.focus();
+  }
+  function deleteConversation(id){
+    if(!id||busy||preparingImage)return;
+    const target=chats.find(c=>c.id===id);
+    if(!target)return;
+    if(!window.confirm("حذف هذه المحادثة نهائيًا من هذا الجهاز؟"))return;
+    let latest;
+    try{latest=readChatStore().chats;}catch{notifySave("تعذّر الوصول إلى السجل؛ لم يتم حذف المحادثة.");return;}
+    const remaining=latest.filter(c=>c.id!==id);
+    const nextActive=activeId===id?null:activeId;
+    if(!persist({activeId:nextActive,chats:remaining}))return;
+    chats=remaining;
+    if(activeId===id)openConversation(null,false);else renderChatList();
+  }
+  function restoreChats(){
+    try{
+      const existing=localStorage.getItem(storageKey);
+      const state=readChatStore();chats=state.chats;
+      if(!existing){
+        const old=cleanMessages(JSON.parse(localStorage.getItem(legacyStorageKey)||"[]"));
+        if(old.length){const id=chatId(),now=Date.now();chats=[{id,title:titleFor(old),created:now,updated:now,messages:old}];state.activeId=id;
+          if(persist({activeId:id,chats})){try{localStorage.removeItem(legacyStorageKey);}catch{}}}
+      }
+      openConversation(state.activeId,false);
+    }catch{storageReady=false;notifySave("تعذّر فتح المحادثات المحفوظة في هذا المتصفح.");renderChatList();}
+  }
+  function remember(user,response,diagram){
     if(user.image)history.forEach(item=>delete item.image);
     history.push(user,{role:"model",content:response.slice(0,4000),diagram});
-    if(history.length>12)history.splice(0,history.length-12);
-    try{localStorage.setItem(storageKey,JSON.stringify(history.map(({role,content,diagram})=>({role,content,...(role==="model"&&diagram?{diagram}:{})}))));}catch{}
+    if(!activeId){activeId=chatId();activeCreated=Date.now();activeTitle=titleFor(history);activeSaved=false;}
+    let latest=chats;try{if(storageReady)latest=readChatStore().chats;}catch{storageReady=false;}
+    // Another tab may have deleted the open conversation. Never recreate that deleted ID.
+    if(activeSaved&&!latest.some(c=>c.id===activeId)&&storageReady){chats=latest;activeSaved=false;activeId=null;activeTitle="";history.length=0;notifySave("حُذفت هذه المحادثة في نافذة أخرى؛ لم تُحفظ الإجابة الجديدة.");refreshChatTitle();renderChatList();return;}
+    const entry={id:activeId,title:activeTitle,created:activeCreated,updated:Date.now(),messages:cleanMessages(history)};
+    chats=[entry,...latest.filter(c=>c.id!==activeId)];
+    activeSaved=persist({activeId,chats});refreshChatTitle();renderChatList();
   }
   async function sendAssistantMessage(retry=null) {
     const message=retry?retry.content:assistantInput.value.trim();
@@ -1144,7 +1254,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const delayed=setTimeout(()=>{loadingText.textContent="تأخر الرد. يمكن إلغاء الانتظار.";},8000);
     const cancel=document.createElement("button");cancel.type="button";cancel.className="assistant-tool";cancel.textContent="إلغاء الانتظار";cancel.addEventListener("click",()=>{cancelled=true;abort.abort();});loading.appendChild(document.createElement("br"));loading.appendChild(cancel);
     try{
-      const outgoingHistory=history.map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
+      const outgoingHistory=history.slice(-12).map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
       if(window.ASTER_PREVIEW) throw new Error("هذه معاينة خاصة؛ المساعد غير متصل بالخدمة.");
       const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,...(image?{image}:{})}),signal:abort.signal});
       let data=null;
@@ -1172,14 +1282,11 @@ document.addEventListener("DOMContentLoaded", function () {
       addAssistantMessage(cancelled?"تم إلغاء الانتظار. يمكن إعادة المحاولة.":error.name==="AbortError"?"استغرق الرد وقتًا طويلًا. يمكن إعادة المحاولة.":error.message==="Failed to fetch"?"تعذّر الاتصال. يرجى التحقق من الإنترنت ثم إعادة المحاولة.":error.message,"bot-message",null,null,{error:true,retry:user});
     }finally{clearTimeout(timer);clearTimeout(delayed);busy=false;updateControls();assistantInput.focus();}
   }
-  try{
-    const saved=JSON.parse(localStorage.getItem(storageKey)||"[]");
-    if(Array.isArray(saved))for(const item of saved.slice(-12)){
-      if(!item||!["model","user"].includes(item.role)||typeof item.content!=="string")continue;
-      history.push({role:item.role,content:item.content.slice(0,4000),...(item.role==="model"&&item.diagram?{diagram:item.diagram}:{})});
-      addAssistantMessage(item.content,item.role==="model"?"bot-message":"user-message",item.role==="model"?item.diagram:null);
-    }
-  }catch{}
+  restoreChats();
+  window.addEventListener("storage",event=>{
+    if(event.key!==storageKey||busy||preparingImage)return;
+    try{const state=readChatStore();chats=state.chats;if(activeId&&activeSaved&&!chats.some(c=>c.id===activeId))openConversation(null,false);else renderChatList();}catch{}
+  });
   assistantSend.addEventListener("click",()=>sendAssistantMessage());
   assistantInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendAssistantMessage();}});
 });
