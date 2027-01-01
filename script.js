@@ -1241,6 +1241,23 @@ document.addEventListener("DOMContentLoaded", function () {
     chats=[entry,...latest.filter(c=>c.id!==activeId)];
     activeSaved=persist({activeId,chats});refreshChatTitle();renderChatList();
   }
+  async function readProgressiveReply(response,onText){
+    const reader=response.body?.getReader();
+    if(!reader)throw new Error("تعذّر قراءة الرد. يمكن إعادة المحاولة.");
+    const decoder=new TextDecoder();let buffer="",final=null;
+    const parseLine=line=>{
+      if(!line.trim())return;
+      let event;try{event=JSON.parse(line);}catch{throw new Error("وصل رد غير مكتمل. يمكن إعادة المحاولة.");}
+      if(event.type==="text"&&typeof event.text==="string"&&!final)onText(event.text);
+      else if(event.type==="final"&&typeof event.answer==="string")final=event;
+      else if(event.type==="error")throw new Error(typeof event.error==="string"?event.error:"انقطع الرد قبل اكتماله.");
+    };
+    try{while(true){const {value,done}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});if(buffer.length>190000)throw new Error("الرد أكبر من المسموح.");let i;while((i=buffer.indexOf("\n"))>=0){parseLine(buffer.slice(0,i));buffer=buffer.slice(i+1);}}
+      buffer+=decoder.decode();if(buffer.trim())parseLine(buffer);
+      if(!final)throw new Error("انقطع الرد قبل اكتماله. يمكن إعادة المحاولة.");
+      return final;
+    }finally{try{await reader.cancel();}catch{}try{reader.releaseLock();}catch{}}
+  }
   async function sendAssistantMessage(retry=null) {
     const message=retry?retry.content:assistantInput.value.trim();
     const image=retry?retry.image:pendingImage;
@@ -1249,16 +1266,22 @@ document.addEventListener("DOMContentLoaded", function () {
     if(!retry)addAssistantMessage(user.content,"user-message",null,image);
     lastFailed=null;assistantInput.value="";busy=true;clearImage();updateControls();
     const loading=document.createElement("div");loading.className="assistant-message bot-message";const loadingText=document.createElement("span");loadingText.setAttribute("role","status");loadingText.textContent=image?"آستر يقرأ الصورة…":"آستر يراجع المسألة…";loading.appendChild(loadingText);assistantMessages.appendChild(loading);assistantMessages.scrollTop=assistantMessages.scrollHeight;
-    let cancelled=false;
+    let cancelled=false,progressText="";
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90000);
-    const delayed=setTimeout(()=>{loadingText.textContent="تأخر الرد. يمكن إلغاء الانتظار.";},8000);
+    const delayed=setTimeout(()=>{if(!progressText)loadingText.textContent="آستر يجهّز الشرح…";},8000);
     const cancel=document.createElement("button");cancel.type="button";cancel.className="assistant-tool";cancel.textContent="إلغاء الانتظار";cancel.addEventListener("click",()=>{cancelled=true;abort.abort();});loading.appendChild(document.createElement("br"));loading.appendChild(cancel);
     try{
       const outgoingHistory=history.slice(-12).map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
       if(window.ASTER_PREVIEW) throw new Error("هذه معاينة خاصة؛ المساعد غير متصل بالخدمة.");
-      const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,...(image?{image}:{})}),signal:abort.signal});
+      const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,progressive:true,...(image?{image}:{})}),signal:abort.signal});
       let data=null;
-      try{data=await response.json();}catch{}
+      if(response.ok&&response.headers.get("content-type")?.includes("application/x-ndjson")){
+        data=await readProgressiveReply(response,chunk=>{
+          progressText+=chunk;
+          loadingText.textContent=formatMathText(progressText);
+          assistantMessages.scrollTop=assistantMessages.scrollHeight;
+        });
+      }else{try{data=await response.json();}catch{}}
       if(!response.ok){
         const c=data?.code;
         let message="تعذّر الحصول على رد. يمكن إعادة المحاولة.";
