@@ -19,7 +19,7 @@
   let data = {verified:[],demo:[]}, ready = false, pending = null, loadError = false;
   let mode = "verified", view = "landing", session = null;
   const rejected={verified:[],demo:[]};
-  let filters = {query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"10"};
+  let filters = {query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"10",folder:"all"};
   let saved = {verified:{mistakes:{},stats:{}},demo:{mistakes:{},stats:{}}};
   try {
     const old = JSON.parse(localStorage.getItem(storageKey)||"null");
@@ -79,27 +79,104 @@
     const status=document.getElementById("streakStatus");
     if(status)status.textContent=active?"تم تسجيل تدريب اليوم.":run?"سؤال اليوم يحافظ على السلسلة.":"ابدأ سلسلتك بالإجابة عن سؤال.";
   }
-  const bookmarkKey="aster.bank.bookmarks.v1";
-  function readBookmarks(){
+  const bookmarkKey="aster.bank.bookmarks.v1", folderKey="aster.bank.folders.v1";
+  const validQuestionId=id=>typeof id==="string"&&/^[a-z0-9-]+$/.test(id);
+  function readLegacyBookmarks(){
     try{
       const raw=JSON.parse(localStorage.getItem(bookmarkKey)||"null");
-      if(raw&&raw.version===1&&Array.isArray(raw.ids))return new Set(raw.ids.filter(id=>typeof id==="string"&&/^[a-z0-9-]+$/.test(id)));
+      if(raw&&raw.version===1&&Array.isArray(raw.ids))return raw.ids.filter(validQuestionId);
     }catch(_){}
-    return new Set();
+    return [];
   }
-  let bookmarks=readBookmarks();
+  function readFolders(){
+    try{
+      const raw=JSON.parse(localStorage.getItem(folderKey)||"null");
+      if(raw?.version===1&&Array.isArray(raw.folders)){
+        const seen=new Set(), clean=[];
+        for(const f of raw.folders)if(f&&typeof f.id==="string"&&/^(default|f-[a-z0-9-]+)$/.test(f.id)&&!seen.has(f.id)&&typeof f.name==="string"&&f.name.trim()&&f.name.length<=40&&Array.isArray(f.ids)){
+          seen.add(f.id);clean.push({id:f.id,name:f.id==="default"?"المحفوظات":f.name,ids:[...new Set(f.ids.filter(validQuestionId))]});
+        }
+        if(!seen.has("default"))clean.unshift({id:"default",name:"المحفوظات",ids:[]});
+        return clean;
+      }
+    }catch(_){}
+    // Lossless migration: legacy bookmarks become the default folder.
+    return [{id:"default",name:"المحفوظات",ids:[...new Set(readLegacyBookmarks())]}];
+  }
+  const unionBookmarks=fs=>new Set(fs.flatMap(f=>f.ids));
+  let folders=readFolders(),bookmarks=unionBookmarks(folders),closeFolder=null;
+  function saveFolders(next){
+    folders=next;bookmarks=unionBookmarks(next);
+    try{localStorage.setItem(folderKey,JSON.stringify({version:1,folders}));localStorage.setItem(bookmarkKey,JSON.stringify({version:1,ids:[...bookmarks]}));return true;}catch(_){return false;}
+  }
+  function folderContains(id){
+    const chosen=filters.folder||"all";
+    return chosen==="errors"?Object.hasOwn(saved.verified.mistakes,id):chosen==="all"?bookmarks.has(id):!!folders.find(f=>f.id===chosen)?.ids.includes(id);
+  }
+  function folderName(id){return id==="errors"?"أخطائي":id==="all"?"كل المحفوظات":folders.find(f=>f.id===id)?.name||"المحفوظات";}
+  function validateFolderName(name,fs,except){
+    const n=name.trim().replace(/\s+/g," ");
+    if(!n||n.length>40)return {error:"اكتب اسمًا من حرف واحد إلى ٤٠ حرفًا."};
+    if(["أخطائي","كل المحفوظات",...fs.filter(f=>f.id!==except).map(f=>f.name)].some(v=>normalize(v)===normalize(n)))return {error:"يوجد مجلد بهذا الاسم."};
+    return {name:n};
+  }
+  function createFolder(fs,name,ids=[]){
+    let id="f-"+Date.now().toString(36);let suffix=0;
+    while(fs.some(f=>f.id===id))id="f-"+Date.now().toString(36)+"-"+(++suffix).toString(36);
+    const f={id,name,ids};fs.push(f);return f;
+  }
+  function folderForm(parent,label,value,onSubmit){
+    const form=el("form","bank-folder-form"), input=el("input","",null,{type:"text",maxlength:"40",id:"bankFolderName",placeholder:"اسم المجلد"});
+    input.value=value||"";
+    const msg=el("p","bank-count",null,{role:"status"});
+    const submit=el("button","bank-action",label,{type:"submit"});
+    form.append(el("label","","اسم المجلد",{for:"bankFolderName"}),input,submit,msg);parent.append(form);
+    form.addEventListener("submit",e=>{e.preventDefault();const message=onSubmit(input.value);msg.textContent=message||"";});
+    return input;
+  }
+  function folderDialog(title,trigger,build){
+    if(closeFolder)closeFolder();
+    const dialog=el("dialog","bank-folder-dialog",null,{"aria-labelledby":"bankFolderTitle"});
+    const content=el("div","bank-folder-content");
+    dialog.append(add(el("div","bank-scratch-header"),el("h2","",title,{id:"bankFolderTitle"}),button("إغلاق ×","bank-secondary",()=>dialog.close(),false,{"aria-label":"إغلاق المجلدات"})),content);
+    root.append(dialog);
+    let closed=false;
+    function cleanup(restore=true){if(closed)return;closed=true;closeFolder=null;if(dialog.open)dialog.close();dialog.remove();if(restore&&trigger.isConnected)trigger.focus({preventScroll:true});}
+    closeFolder=()=>cleanup(false);dialog.addEventListener("close",()=>cleanup());
+    build(content,()=>cleanup());
+    dialog.showModal();dialog.querySelector("button")?.focus({preventScroll:true});
+  }
   function bookmarkButton(q){
-    const toggle=button("","bank-secondary bank-bookmark",()=>{
-      const next=readBookmarks();if(bookmarks.has(q.id))next.delete(q.id);else next.add(q.id);
-      bookmarks=next;
-      try{localStorage.setItem(bookmarkKey,JSON.stringify({version:1,ids:[...bookmarks]}));}catch(_){}
-      sync();
-    },false,{id:"bankBookmark"});
+    const toggle=button("","bank-secondary bank-bookmark",()=>folderDialog("حفظ في مجلد",toggle,(content)=>{
+      const list=el("div","bank-folder-list"),message=el("p","bank-count",null,{role:"status"});
+      content.append(el("p","bank-count","اختر مجلدًا لحفظ السؤال أو إزالته منه."),list,message);
+      function draw(){
+        list.replaceChildren();
+        for(const f of folders){
+          const marked=f.ids.includes(q.id);
+          list.append(button((marked?"✓ ":"")+f.name+" · "+(marked?"إزالة من المجلد":"حفظ هنا"),"bank-secondary bank-folder-row"+(marked?" is-saved":""),()=>{
+            const next=readFolders(),entry=next.find(x=>x.id===f.id);if(!entry)return;
+            entry.ids=entry.ids.includes(q.id)?entry.ids.filter(id=>id!==q.id):[...entry.ids,q.id];
+            const ok=saveFolders(next);sync();draw();
+            list.querySelector('[data-folder-id="'+f.id+'"]')?.focus({preventScroll:true});
+            message.textContent=ok?"تم تحديث المجلد.":"تعذر الحفظ الدائم في هذا المتصفح.";
+          },false,{"aria-pressed":marked,"data-folder-id":f.id}));
+        }
+        list.append(el("div","bank-folder-auto","أخطائي • تُحفظ الأخطاء تلقائيًا"));
+      }
+      draw();
+      folderForm(content,"إنشاء وحفظ","",value=>{
+        const next=readFolders(),result=validateFolderName(value,next);if(result.error)return result.error;
+        createFolder(next,result.name,[q.id]);const ok=saveFolders(next);sync();draw();
+        content.querySelector("input").value="";
+        return ok?"تم إنشاء المجلد وحفظ السؤال.":"تعذر الحفظ الدائم في هذا المتصفح.";
+      });
+    }),false,{id:"bankBookmark","aria-haspopup":"dialog"});
     function sync(){
       const marked=bookmarks.has(q.id);
-      toggle.textContent=marked?"إزالة الحفظ":"احفظ السؤال";
+      toggle.textContent=marked?"✓ محفوظ في مجلد":"احفظ السؤال";
+      toggle.setAttribute("aria-label",marked?"إدارة مجلدات السؤال":"احفظ السؤال في مجلد");
       toggle.setAttribute("aria-pressed",String(marked));
-      toggle.setAttribute("aria-label",marked?"إزالة السؤال من المحفوظات":"احفظ السؤال");
       toggle.classList.toggle("is-saved",marked);
     }
     sync();return toggle;
@@ -237,7 +314,7 @@
   function scrollTop(){window.scrollTo({top:0,behavior:"instant"});}
   function transition(next){view=next;render();scrollTop();focusHeading();}
   function setMode(next){
-    mode=next;session=null;filters={query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"10"};transition(location.hash==="#mistakes"?"mistakes":"landing");
+    mode=next;session=null;filters={query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"10",folder:"all"};transition(location.hash==="#mistakes"?"mistakes":"landing");
   }
   function crumb(){
     return add(el("div","bank-crumb"),document.documentElement.dataset.bankStandalone==="true"?button("بنك الأسئلة","bank-heading-link",()=>transition("landing")):link("الرئيسية","#home"),el("span","","‹"),button("التدريب","bank-heading-link",()=>{if(location.hash!=="#practice")location.hash="practice";else transition("landing");}),el("span","sample-tag",mode==="demo"?"معاينة تجريبية • أسئلة أصلية محدودة":data.verified.length?"تدريب هندسي":"بنك الأسئلة • قيد الإعداد"));
@@ -256,7 +333,7 @@
       (ignoreIdea||filters.idea==="all"||ideaKey(q)===filters.idea)&&
       (!query||normalize(lessonNames.get(q.lessonId)).includes(query)||normalize(q.topic).includes(query)||normalize(q.prompt).includes(query))&&
       (ignoreKind||filters.kind!=="mistakes"||Object.hasOwn(errors,q.id))&&
-      (ignoreKind||filters.kind!=="saved"||bookmarks.has(q.id)));
+      (ignoreKind||filters.kind!=="saved"||folderContains(q.id)));
   }
   function groupByIdea(qs){
     const groups=new Map();
@@ -351,7 +428,7 @@
     inp.addEventListener("input",()=>{filters.query=inp.value;drawLessonGrid();});
     bar.append(add(box,el("label","","ابحث عن درس",{for:"bankSearch"}),inp));
     bar.append(makeSelect("مستوى الصعوبة",[["all","جميع المستويات"],...Object.entries(difficultyNames)],filters.difficulty,v=>{filters.difficulty=v;drawLessonGrid();},"bankDifficulty"));
-    bar.append(makeSelect("نوع التدريب",[["lesson","حسب الدرس"],["mixed","اختبار مختلط"],["mistakes","مراجعة الأخطاء"],...(mode==="verified"?[["saved","الأسئلة المحفوظة"]]:[])],filters.kind,v=>{filters.kind=v;filters.lesson="all";filters.idea="all";drawLessonGrid();},"bankKind"));
+    bar.append(makeSelect("نوع التدريب",[["lesson","حسب الدرس"],["mixed","اختبار مختلط"],["mistakes","مراجعة الأخطاء"],...(mode==="verified"?[["saved","المجلدات"]]:[])],filters.kind,v=>{filters.kind=v;filters.lesson="all";filters.idea="all";filters.folder="all";drawLessonGrid();},"bankKind"));
     return bar;
   }
   function chooseLesson(id){
@@ -372,11 +449,31 @@
     }
     if(filters.kind==="saved"){
       ideaHost.hidden=false;
-      const pool=matching({ignoreLesson:true}),panel=add(el("div","bank-panel bank-idea-panel"),el("h3","","الأسئلة المحفوظة"),el("p","bank-count","أسئلة اخترت حفظها في هذا المتصفح."));
+      const pool=matching({ignoreLesson:true}),panel=add(el("div","bank-panel bank-idea-panel"),el("h3","","المجلدات"),el("p","bank-count","محفوظاتك وأخطاؤك في هذا المتصفح."));
+      const counts=id=>id==="all"?bookmarks.size:id==="errors"?Object.keys(saved.verified.mistakes).length:folders.find(f=>f.id===id)?.ids.length||0;
+      const names=[["all","كل المحفوظات"],...folders.map(f=>[f.id,f.name]),["errors","أخطائي"]];
+      panel.append(makeSelect("المجلد",names.map(([id,name])=>[id,name+" ("+arab(counts(id))+")"]),filters.folder||"all",v=>{filters.folder=v;filters.lesson="all";drawLessonGrid();requestAnimationFrame(()=>document.getElementById("bankFolderSelect")?.focus({preventScroll:true}));},"bankFolderSelect"));
+      const actions=el("div","bank-folder-actions");
+      const manage=(title,edit)=>folderDialog(title,document.activeElement,(content,done)=>{
+        folderForm(content,edit?"حفظ الاسم":"إنشاء المجلد",edit?.name||"",value=>{
+          const next=readFolders(),result=validateFolderName(value,next,edit?.id);if(result.error)return result.error;
+          const target=edit?next.find(f=>f.id===edit.id):createFolder(next,result.name);
+          if(!target)return "لم يعد المجلد متاحًا.";
+          target.name=result.name;
+          if(!saveFolders(next))return "تعذر الحفظ الدائم في هذا المتصفح.";
+          filters.folder=target.id;filters.lesson="all";done();drawLessonGrid();requestAnimationFrame(()=>document.getElementById("bankFolderSelect")?.focus({preventScroll:true}));
+        });
+      });
+      actions.append(button("+ مجلد جديد","bank-secondary",()=>manage("إنشاء مجلد")));
+      const selectedFolder=folders.find(f=>f.id===filters.folder&&f.id!=="default");
+      if(selectedFolder)actions.append(button("تعديل الاسم","bank-secondary",()=>manage("تعديل اسم المجلد",selectedFolder)));
+      panel.append(actions);
+      if(filters.folder==="errors")panel.append(el("p","bank-count","تُضاف الإجابات الخاطئة تلقائيًا وتُزال عند تصحيحها."));
       const lessons=LESSONS.filter(([id])=>pool.some(q=>q.lessonId===id));
       panel.append(makeSelect("الدرس",[["all","كل الدروس"],...LESSONS.filter(([id])=>lessons.some(x=>x[0]===id)||id===filters.lesson).map(([id,name])=>[id,name+" ("+arab(pool.filter(q=>q.lessonId===id).length)+")"])],filters.lesson,v=>{filters.lesson=v;drawLessonGrid();requestAnimationFrame(()=>document.getElementById("bankSavedLesson")?.focus({preventScroll:true}));},"bankSavedLesson"));
-      if(!pool.length)panel.append(el("p","bank-count",bookmarks.size?"لا توجد أسئلة محفوظة تطابق البحث والصعوبة.":"لا توجد أسئلة محفوظة بعد. يمكن حفظ أي سؤال أثناء التدريب."));
-      panel.append(countPicker(match,filters.lesson==="all"?"تدريب الأسئلة المحفوظة":"المحفوظات • "+lessonNames.get(filters.lesson),{startId:"bankStartSaved"}));
+      if(!pool.length)panel.append(el("p","bank-count",counts(filters.folder||"all")?"لا توجد أسئلة في هذا المجلد تطابق البحث والصعوبة.":"لا توجد أسئلة في هذا المجلد بعد."));
+      const title=folderName(filters.folder||"all");
+      panel.append(countPicker(match,filters.lesson==="all"?title:title+" • "+lessonNames.get(filters.lesson),{startId:"bankStartSaved"}));
       ideaHost.append(panel);return;
     }
     if(filters.kind==="mistakes"){
@@ -498,6 +595,123 @@
     if(missing&&!window.confirm("تبقّى "+arab(missing)+" سؤالًا بلا إجابة. هل تريد عرض نتيجة جزئية؟"))return;
     diag.done=true;diagPersist();if(diagAnswered()>0)recordStreak();transition("diagnostic-result");
   }
+  // Scratch work is ephemeral, isolated from answer records and each practice/diagnostic session.
+  const scratchSessions=new WeakMap();
+  let closeScratch=null,activeScratch=null;
+  const scratchPrefs={color:"ink",weight:"medium",penOnly:false};
+  function scratchAction(q,owner){
+    return button("سبورة الحل","bank-secondary bank-scratch-open",e=>{if(activeScratch?.q.id===q.id&&activeScratch.owner===owner)closeScratch?.(true);else openScratch(q,owner,e.currentTarget);},false,{"aria-expanded":"false","aria-controls":"bankScratchPanel","data-scratch-id":q.id});
+  }
+  function openScratch(q,owner,trigger,focus=true){
+    if(closeScratch)closeScratch(false);
+    const card=trigger.closest(".question");if(!card)return;
+    let boards=scratchSessions.get(owner);
+    if(!boards){boards=new Map();scratchSessions.set(owner,boards);}
+    let history=boards.get(q.id);
+    if(!history){history=[];boards.set(q.id,history);}
+    const dialog=el("section","bank-scratch-panel",null,{"aria-labelledby":"scratchTitle",id:"bankScratchPanel"});
+    const title=el("h2","","سبورة الحل",{id:"scratchTitle"});
+    const close=button("إغلاق ×","bank-secondary",()=>cleanup(true),false,{"aria-label":"إغلاق سبورة الحل"});
+    const header=add(el("div","bank-scratch-header"),title,close);
+    const pen=button("قلم","bank-secondary",()=>selectTool("pen"),false,{"aria-pressed":"true"});
+    const erase=button("ممحاة","bank-secondary",()=>selectTool("erase"),false,{"aria-pressed":"false"});
+    const undo=button("تراجع","bank-secondary",()=>{endStroke();history.pop();redraw();},true);
+    const clear=button("مسح الكل","bank-secondary",()=>{endStroke();history.push({kind:"clear"});redraw();},true);
+    const tools=add(el("div","bank-scratch-tools",null,{role:"group","aria-label":"أدوات الرسم"}),pen,erase,undo,clear);
+    const colors=el("div","bank-scratch-colors",null,{role:"group","aria-label":"لون القلم"});
+    const names={ink:"افتراضي",gold:"ذهبي",blue:"أزرق",red:"أحمر",green:"أخضر"};
+    for(const [id,name] of Object.entries(names)){
+      const swatch=button("","bank-scratch-swatch",()=>{endStroke();scratchPrefs.color=id;selectTool("pen");syncPrefs();},false,{"aria-label":name,title:name,"aria-pressed":String(scratchPrefs.color===id),"data-color":id});
+      swatch.append(el("i","",null,{"aria-hidden":"true"}));colors.append(swatch);
+    }
+    const weights=el("div","bank-scratch-weights",null,{role:"group","aria-label":"سمك القلم"});
+    for(const [id,name] of [["thin","رفيع"],["medium","متوسط"],["thick","عريض"]])weights.append(button(name,"bank-secondary",()=>{endStroke();scratchPrefs.weight=id;selectTool("pen");syncPrefs();},false,{"aria-pressed":String(scratchPrefs.weight===id),"data-weight":id}));
+    const penOnly=button("قلم فقط","bank-secondary bank-scratch-penonly",()=>{endStroke();scratchPrefs.penOnly=!scratchPrefs.penOnly;syncPrefs();},false,{"aria-pressed":String(scratchPrefs.penOnly),title:"عند التفعيل لا يرسم اللمس أو الفأرة؛ يلزم قلم يتعرف عليه المتصفح."});
+    const options=add(el("div","bank-scratch-options"),colors,add(el("div","bank-scratch-prefrow"),weights,penOnly));
+    const canvas=el("canvas","bank-scratch-canvas",null,{"aria-label":"مساحة الرسم الحر"});
+    const area=add(el("div","bank-scratch-area"),canvas);
+    const tip=el("p","bank-scratch-tip","ارسم بالقلم أو بالإصبع. تبقى رسوماتك خلال جلسة التدريب فقط.");
+    dialog.append(header,tools,options,area,tip);
+    const main=el("div","bank-scratch-main");
+    while(card.firstChild)main.append(card.firstChild);
+    card.append(main,dialog);card.classList.add("bank-scratch-expanded");
+    trigger.setAttribute("aria-expanded","true");activeScratch={q,owner};
+    const wide=window.matchMedia("(min-width: 900px)");
+    function place(){
+      if(wide.matches)card.append(dialog);
+      else trigger.closest(".bank-scratch-entry").after(dialog);
+    }
+    place();wide.addEventListener("change",place);
+    const ctx=canvas.getContext("2d");
+    let tool="pen", stroke=null, pointer=null, disposed=false;
+    const thickness={thin:0.0035,medium:0.0055,thick:0.010};
+    function syncPrefs(){
+      for(const b of colors.children)b.setAttribute("aria-pressed",String(b.dataset.color===scratchPrefs.color));
+      for(const b of weights.children)b.setAttribute("aria-pressed",String(b.dataset.weight===scratchPrefs.weight));
+      penOnly.setAttribute("aria-pressed",String(scratchPrefs.penOnly));
+      tip.textContent=scratchPrefs.penOnly?"قلم فقط: اللمس والفأرة لا يرسمان. يعتمد على تعرف المتصفح على القلم.":"ارسم بالقلم أو بالإصبع. تبقى رسوماتك خلال جلسة التدريب فقط.";
+    }
+    function selectTool(next){endStroke();tool=next;pen.setAttribute("aria-pressed",String(next==="pen"));erase.setAttribute("aria-pressed",String(next==="erase"));canvas.dataset.tool=next;}
+    function point(e){
+      const r=canvas.getBoundingClientRect();
+      return [Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))];
+    }
+    function paint(op,w,h){
+      if(op.kind==="clear"){ctx.clearRect(0,0,w,h);return;}
+      if(!op.points.length)return;
+      ctx.globalCompositeOperation=op.kind==="erase"?"destination-out":"source-over";
+      ctx.strokeStyle=ctx.fillStyle=op.kind==="erase"?"#000":getComputedStyle(canvas).getPropertyValue("--scratch-"+(op.color||"ink")).trim();
+      ctx.lineWidth=w*(op.kind==="erase"?0.045:(thickness[op.weight]||thickness.medium));ctx.lineCap=ctx.lineJoin="round";
+      const [x,y]=op.points[0];ctx.beginPath();ctx.arc(x*w,y*h,ctx.lineWidth/2,0,Math.PI*2);ctx.fill();
+      if(op.points.length>1){ctx.beginPath();ctx.moveTo(x*w,y*h);for(let i=1;i<op.points.length;i++)ctx.lineTo(op.points[i][0]*w,op.points[i][1]*h);ctx.stroke();}
+      ctx.globalCompositeOperation="source-over";
+    }
+    function redraw(){
+      if(disposed||!ctx)return;
+      const r=canvas.getBoundingClientRect(), dpr=Math.min(3,window.devicePixelRatio||1);
+      if(!r.width||!r.height)return;
+      const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+      ctx.clearRect(0,0,w,h);
+      let first=0;
+      for(let i=history.length-1;i>=0;i--)if(history[i].kind==="clear"){first=i+1;break;}
+      for(let i=first;i<history.length;i++)paint(history[i],w,h);
+      if(stroke)paint(stroke,w,h);
+      undo.disabled=!history.length&&!stroke;
+      clear.disabled=history.length===first&&!stroke;
+    }
+    function endStroke(){
+      if(!stroke)return;
+      const old=pointer;history.push(stroke);stroke=null;pointer=null;
+      if(old!==null&&canvas.hasPointerCapture(old))canvas.releasePointerCapture(old);
+      redraw();
+    }
+    canvas.addEventListener("pointerdown",e=>{
+      if(pointer!==null||(scratchPrefs.penOnly&&e.pointerType!=="pen")||(e.pointerType==="mouse"&&e.button!==0))return;
+      e.preventDefault();pointer=e.pointerId;stroke={kind:tool,color:scratchPrefs.color,weight:scratchPrefs.weight,points:[point(e)]};canvas.setPointerCapture(pointer);redraw();
+    });
+    canvas.addEventListener("pointermove",e=>{
+      if(pointer!==e.pointerId||!stroke)return;
+      const events=e.getCoalescedEvents?.()||[];
+      for(const event of events.length?events:[e])stroke.points.push(point(event));
+      redraw();
+    });
+    canvas.addEventListener("pointerup",e=>{if(pointer===e.pointerId){stroke.points.push(point(e));endStroke();}});
+    canvas.addEventListener("pointercancel",e=>{if(pointer===e.pointerId)endStroke();});
+    canvas.addEventListener("lostpointercapture",e=>{if(pointer===e.pointerId)endStroke();});
+    const observer=new ResizeObserver(redraw);observer.observe(canvas);
+    function onKey(e){if(e.key==="Escape"&&!closeFolder){e.preventDefault();cleanup(true);}}
+    document.addEventListener("keydown",onKey);
+    function cleanup(restore=true){
+      if(disposed)return;
+      endStroke();disposed=true;observer.disconnect();wide.removeEventListener("change",place);document.removeEventListener("keydown",onKey);
+      closeScratch=null;activeScratch=null;trigger.setAttribute("aria-expanded","false");
+      dialog.remove();while(main.firstChild)card.append(main.firstChild);main.remove();card.classList.remove("bank-scratch-expanded");
+      if(restore&&trigger.isConnected)trigger.focus({preventScroll:true});
+    }
+    closeScratch=cleanup;
+    syncPrefs();if(focus)close.focus({preventScroll:true});redraw();
+  }
   function diagnosticSolve(focusId){
     if(!diag||diag.done||mode!=="verified"){view="landing";landing();return;}
     const q=diagQuestions()[diag.index];if(!q){view="landing";landing();return;}
@@ -507,6 +721,7 @@
     root.append(add(el("div","bank-qheader"),info,button("حفظ والعودة إلى البنك","bank-secondary",()=>transition("landing"))));
     const card=add(el("article","bank-panel question"),el("div","q-meta",lessonNames.get(q.lessonId)+" • "+difficultyNames[q.difficulty]),mathText("h2","q-title",q.prompt));
     const figure=diagram(q);if(figure)card.append(figure);
+    card.append(add(el("div","bank-scratch-entry"),scratchAction(q,diag)));
     const opts=el("div","q-options",null,{role:"group","aria-label":"خيارات الإجابة"});
     q.choices.forEach((c,i)=>{
       const selected=chosen===c.id;
@@ -643,6 +858,7 @@
     const question=add(el("article","bank-panel question"),add(el("div","q-meta"),el("span","q-pill",difficultyNames[q.difficulty]),el("span","",lessonNames.get(q.lessonId)+" • "+q.topic)),mathText("h2","q-title",q.prompt));
     if(mode==="verified")question.querySelector(".q-meta").append(bookmarkButton(q));
     const figure=diagram(q);if(figure)question.append(figure);
+    if(mode==="verified")question.append(add(el("div","bank-scratch-entry"),scratchAction(q,session)));
     const options=el("div","q-options",null,{role:"group","aria-label":"خيارات الإجابة"});
     q.choices.forEach((c,i)=>{
       const isSelected=selected===c.id, correct=checked&&c.id===q.correctChoiceId, wrong=checked&&isSelected&&!correct;
@@ -749,14 +965,23 @@
     });
   }
   function render(focusId){
+    const reopen=activeScratch;
+    if(closeScratch)closeScratch(false);
+    if(closeFolder)closeFolder();
     if(root.hidden)return;
     root.replaceChildren(crumb());
     if(!ready){root.append(el("h1","","جارٍ تحميل بنك الأسئلة…",{role:"status"}));return;}
     if(loadError){root.append(add(el("div","bank-empty"),el("p","","تعذر قراءة ملفات الأسئلة. لا توجد أسئلة متاحة."),button("إعادة تحميل الصفحة","bank-secondary",()=>location.reload())));return;}
     if(rejected[mode].length)root.append(add(el("div","bank-validation-warning",null,{role:"status"}),el("strong","","أسئلة غير متاحة"),el("p","","تم استبعاد "+arab(rejected[mode].length)+" من الأسئلة التي لم تجتز التحقق من الصيغة. الأسئلة السليمة ما زالت متاحة.")));
     if(view==="count-setup")countSetupView();else if(view==="diagnostic-solve")diagnosticSolve(focusId);else if(view==="diagnostic-result")diagnosticResult();else if(view==="solve")solve(focusId);else if(view==="result")result();else if(view==="mistakes")mistakes();else landing();
+    if(reopen&&((view==="solve"&&session===reopen.owner)||(view==="diagnostic-solve"&&diag===reopen.owner))){
+      const trigger=root.querySelector('[data-scratch-id="'+reopen.q.id+'"]');
+      if(trigger)openScratch(reopen.q,reopen.owner,trigger,false);
+    }
   }
   async function route(){
+    if(closeScratch)closeScratch(false);
+    if(closeFolder)closeFolder();
     renderStreak();
     const bank=["#practice","#mistakes"].includes(location.hash);
     root.hidden=!bank;document.body.classList.toggle("bank-open",bank);updateNav();
@@ -769,7 +994,7 @@
   }));
   window.addEventListener("hashchange",route);
   window.addEventListener("focus",renderStreak);
-  window.addEventListener("storage",e=>{if(e.key===streakKey||e.key===null){streakDays=new Set();renderStreak();}if(e.key===bookmarkKey||e.key===null){bookmarks=readBookmarks();if(!root.hidden)render();}});
+  window.addEventListener("storage",e=>{if(e.key===streakKey||e.key===null){streakDays=new Set();renderStreak();}if(e.key===bookmarkKey||e.key===folderKey||e.key===null){folders=readFolders();bookmarks=unionBookmarks(folders);if(!root.hidden)render();}});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderStreak();});
   setInterval(()=>{if(!document.hidden)renderStreak();},60000);
   route();
