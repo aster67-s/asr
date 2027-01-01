@@ -201,3 +201,54 @@ html[data-theme="light"] #bankPrototype .bank-idea-chip.active{background:#D8EAF
 #bankPrototype .diag-result-stats .result-stat:nth-child(1) strong{color:var(--bank-positive)}
 #bankPrototype .diag-result-stats .result-stat:nth-child(2) strong{color:var(--bank-negative)}
 #bankPrototype .diag-result-stats .result-stat:nth-child(3) strong{color:var(--muted)}
+
+/* Question-count input: exact user selection, matched pool validation. */
+#bankPrototype .bank-count-picker{align-items:flex-end;flex-wrap:wrap;gap:12px}
+#bankPrototype .bank-count-field{display:grid;gap:5px;min-width:0;flex:1 1 180px}
+#bankPrototype .bank-count-input{display:block;width:min(160px,100%);border:1px solid var(--border);border-radius:10px;background:var(--bank-panel);color:var(--white);font:600 16px inherit;padding:9px 12px;text-align:center}
+#bankPrototype .bank-count-input:focus{outline:2px solid var(--gold);outline-offset:2px}
+#bankPrototype .bank-count-input[aria-invalid="true"]{border-color:var(--bank-negative)}
+#bankPrototype .bank-count-invalid{color:var(--bank-negative)}
+#bankPrototype .bank-count-presets{display:flex;flex-wrap:wrap;gap:6px}
+#bankPrototype .bank-count-preset{padding:5px 11px;font-size:13px;min-width:44px}
+#bankPrototype .bank-count-picker .bank-action{max-width:100%;white-space:normal}
+#bankPrototype .bank-nav-window{display:flex;justify-content:space-between;align-items:center;gap:7px;margin:8px 0}
+#bankPrototype .bank-nav-window button{font-size:11px;padding:6px 9px}
+#bankPrototype .bank-review-more{margin-top:12px}
+@media(max-width:750px){
+ #bankPrototype .bank-count-field{flex-basis:100%}
+ #bankPrototype .bank-count-picker .bank-action{width:100%}
+}
+
+/* The existing home streak card, now driven by verified local calendar dates. */
+#streak{margin-top:28px;margin-bottom:14px;scroll-margin-top:110px}
+#streak .streak-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 27px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface)}
+#streak .streak-card h2{font-size:24px;line-height:1.5;margin:4px 0}
+#streak .streak-card p,#streak .streak-status{font-size:13px;color:var(--muted)}
+#streak .streak-number{display:grid;grid-template-columns:auto auto;align-items:center;column-gap:7px;justify-content:center;text-align:center;flex:0 0 auto}
+#streak .streak-number span{font-size:25px}
+#streak .streak-number strong{font-size:36px;font-weight:700;color:var(--gold);line-height:1.2}
+#streak .streak-number small{grid-column:1/-1;font-size:12px;color:var(--muted)}
+#streak .streak-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:12px}
+#streak .streak-day{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;min-height:90px;padding:9px 4px;border:1px solid var(--border);border-radius:13px;background:var(--surface);text-align:center}
+#streak .streak-weekday{font-size:12px;color:var(--muted)}
+#streak .streak-day time{font-size:18px;font-weight:700}
+#streak .streak-mark{font-size:13px;line-height:1.4;color:var(--muted)}
+#streak .streak-today{border-color:var(--gold)}
+#streak .streak-done{background:var(--bank-shade);border-color:var(--gold)}
+#streak .streak-done .streak-mark{font-weight:700;color:var(--bank-positive)}
+#streak .streak-status{margin-top:9px;text-align:center}
+@media(max-width:550px){
+ #streak .streak-card{padding:16px;gap:12px}
+ #streak .streak-card h2{font-size:20px}
+ #streak .streak-number strong{font-size:30px}
+ #streak .streak-calendar{gap:4px}
+ #streak .streak-day{border-radius:9px;min-height:72px;padding:7px 1px}
+ #streak .streak-weekday{font-size:9px;white-space:nowrap}
+ #streak .streak-day time{font-size:15px}
+}
+#bankPrototype .q-meta{flex-wrap:wrap}
+#bankPrototype .bank-bookmark{margin-inline-start:auto;font-size:12px;padding:6px 10px;white-space:normal}
+#bankPrototype .bank-bookmark.is-saved{color:var(--gold);border-color:var(--gold);background:var(--bank-shade)}
+#bankPrototype #bankSavedLesson{display:block;width:100%;max-width:340px;padding:9px 12px;border:1px solid var(--border);border-radius:10px;color:var(--white);background:var(--bank-panel);font:inherit}
+#bankPrototype .bank-count-input{font-family:inherit;font-size:16px;font-weight:600}
