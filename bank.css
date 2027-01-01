@@ -337,3 +337,40 @@ html[data-theme="light"] #bankPrototype .bank-idea-chip.active{background:#D8EAF
 #bankPrototype .bank-result-encouragement h3{color:var(--gold);font-size:16px;margin:0 0 5px}
 #bankPrototype .bank-result-encouragement p{margin:0;line-height:1.7}
 html[data-theme="light"] #bankPrototype .bank-result-encouragement h3{color:#1A4E87}
+
+/* Daily geometry challenge: an independent, single-question view. */
+#bankPrototype .bank-daily-card{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:15px;align-items:center;margin:0 0 16px;padding:17px 20px;border-color:rgba(245,200,75,.35);background:linear-gradient(112deg,var(--surface) 48%,var(--bank-shade));}
+#bankPrototype .bank-daily-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:15px;border:1px solid var(--gold);background:var(--bank-shade);color:var(--gold);font-size:32px;line-height:1}
+#bankPrototype .bank-daily-copy h2{font-size:20px;line-height:1.5;margin:3px 0}
+#bankPrototype .bank-daily-copy p{font-size:13px;color:var(--muted);line-height:1.7}
+#bankPrototype .bank-daily-eyebrow{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+#bankPrototype .bank-daily-tag{font-size:11px;font-weight:700;color:var(--gold);background:var(--bank-shade);border-radius:7px;padding:3px 8px}
+#bankPrototype .bank-daily-date{color:var(--muted);font-size:11px}
+#bankPrototype .bank-daily-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:flex-end}
+#bankPrototype .bank-daily-actions .bank-action{white-space:nowrap;min-height:44px}
+#bankPrototype .bank-daily-status{font-size:12px;font-weight:600;color:var(--white)}
+#bankPrototype .bank-daily-status.good{color:var(--bank-positive)}
+#bankPrototype .bank-daily-question{width:min(850px,100%);margin:auto;}
+#bankPrototype .bank-daily-question .q-meta{flex-wrap:wrap;}
+#bankPrototype .bank-daily-single{margin-inline-start:auto;font-size:11px;color:var(--muted)}
+#bankPrototype .bank-daily-footnote{color:var(--muted);font-size:12px;margin-top:12px;line-height:1.7}
+#bankPrototype .bank-daily-submit{align-items:center}
+[data-theme=light] #bankPrototype .bank-daily-card{border-color:#9ebee3;background:linear-gradient(115deg,#fff 40%,#eaf4ff)}
+[data-theme=light] #bankPrototype .bank-daily-icon{border-color:#83b2e3;color:#1a4e87;background:#e0efff}
+[data-theme=light] #bankPrototype .bank-daily-tag{color:#1a4e87;background:#e0efff}
+@media(max-width:750px){
+ #bankPrototype .bank-daily-card{grid-template-columns:44px minmax(0,1fr);padding:14px;gap:10px}
+ #bankPrototype .bank-daily-icon{width:44px;height:44px;font-size:25px;align-self:start}
+ #bankPrototype .bank-daily-copy h2{font-size:18px}
+ #bankPrototype .bank-daily-actions{grid-column:1/-1;justify-content:stretch}
+ #bankPrototype .bank-daily-actions .bank-action{flex:1}
+ #bankPrototype .bank-daily-single{margin-inline-start:0}
+ #bankPrototype .bank-daily-submit{flex-wrap:wrap}
+}
+/* Keep the answer text and explicit correctness labels legible on narrow phones. */
+@media(max-width:480px){
+ #bankPrototype .bank-daily-question .q-options:has(.q-option.correct){grid-template-columns:1fr}
+ #bankPrototype .bank-daily-question .q-option .option-mark{white-space:nowrap}
+}
+
+#bankPrototype #bankDailyFeedback{scroll-margin-top:140px;scroll-margin-bottom:12px}

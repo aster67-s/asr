@@ -525,10 +525,345 @@
     }
     if(!selected.length)host.append(add(el("div","bank-panel"),el("p","","لم نجد درسًا مطابقًا للبحث."),button("مسح البحث","bank-secondary",()=>{filters.query="";root.querySelector("#bankSearch").value="";drawLessonGrid();})));
   }
+  // Daily challenge uses a pinned rotation of reviewed existing question IDs, independent
+  // of ordinary practice sessions, statistics, mistakes, bookmarks, and diagnostic data.
+  const dailyRotation=Object.freeze([
+    "aster-shaded-20","aster-circle-38","aster-triangle-side-classification-07","aster-angle-angle-classify-04","aster-polygon-pair-counting-07-r2",
+    "aster-quad-014","aster-trapezoid-67","aster-square-030","aster-rect-024","aster-rhombus-29",
+    "aster-solids-40","aster-coordinate-42","aster-circle-30","aster-triangle-coverage-hypotenuse","aster-angle-vertical-algebra-04",
+    "aster-polygon-triangle-fan-02","aster-quad-025","aster-trapezoid-76","aster-square-002","aster-shaded-74",
+    "aster-rect-049","aster-rhombus-25","aster-solids-70","aster-coordinate-12","aster-circle-20",
+    "aster-triangle-side-classification-06","aster-angle-bent-parallel-08","aster-polygon-regular-angles-04","aster-quad-012","aster-trapezoid-68",
+    "aster-square-034","aster-shaded-14","aster-rect-015","aster-rhombus-69","aster-solids-30",
+    "aster-coordinate-49","aster-circle-32","aster-triangle-midline-altitude-03","aster-angle-linear-complement-01","aster-polygon-rectangle-grid-02",
+    "aster-quad-081","aster-trapezoid-23","aster-square-073","aster-shaded-73","aster-rect-078",
+    "aster-rhombus-07","aster-circle-95","aster-solids-83","aster-coordinate-53","aster-triangle-triangle-areas-07",
+    "aster-angle-vertical-04","aster-polygon-pair-counting-01","aster-quad-017","aster-trapezoid-34","aster-square-047",
+    "aster-shaded-64","aster-rect-042","aster-circle-59","aster-rhombus-36","aster-solids-37",
+    "aster-triangle-triangle-inequality-02","aster-coordinate-04","aster-angle-parallel-cointerior-04","aster-polygon-ray-count-07","aster-circle-28",
+    "aster-quad-079","aster-trapezoid-26","aster-square-075","aster-shaded-ext-06","aster-rect-011",
+    "aster-rhombus-44","aster-triangle-coverage-axis-by-side","aster-solids-63","aster-coordinate-23","aster-circle-78",
+    "aster-angle-parallel-proof-02","aster-polygon-regular-angles-03","aster-quad-extra-001","aster-trapezoid-04","aster-square-extra-005",
+    "aster-shaded-72","aster-rect-041","aster-rhombus-50","aster-triangle-coverage-right","aster-solids-29",
+    "aster-coordinate-10","aster-circle-09","aster-angle-vertical-algebra-02","aster-polygon-coverage-consecutive-pairs-r2","aster-quad-019",
+    "aster-trapezoid-81","aster-triangle-coverage-scalene-axis","aster-square-076","aster-shaded-52","aster-rect-064",
+    "aster-rhombus-42","aster-circle-54","aster-solids-08","aster-coordinate-16","aster-angle-parallel-01",
+    "aster-polygon-rod-chains-02","aster-triangle-midline-altitude-07","aster-quad-023","aster-trapezoid-17","aster-square-054",
+    "aster-shaded-18","aster-rect-073","aster-rhombus-65","aster-circle-103","aster-solids-18",
+    "aster-coordinate-68","aster-angle-angle-pairs-02","aster-triangle-triangle-inequality-06","aster-polygon-rectangle-grid-05","aster-quad-001",
+    "aster-circle-10","aster-trapezoid-ext-06","aster-square-024","aster-shaded-54","aster-rect-065",
+    "aster-rhombus-15","aster-solids-57","aster-triangle-equilateral-05","aster-angle-parallel-cointerior-02","aster-coordinate-25",
+    "aster-polygon-square-grid-03","aster-circle-04","aster-quad-021","aster-trapezoid-60","aster-square-078",
+    "aster-shaded-39","aster-rect-082","aster-rhombus-63","aster-triangle-interior-angles-01","aster-solids-38",
+    "aster-angle-bent-parallel-01","aster-circle-88","aster-polygon-hexagon-area-05","aster-coordinate-50","aster-quad-040",
+    "aster-trapezoid-21","aster-square-032","aster-shaded-05","aster-rect-061","aster-rhombus-02",
+    "aster-triangle-special-right-01","aster-circle-73","aster-angle-angle-pairs-04","aster-solids-02","aster-polygon-polygon-properties-02",
+    "aster-coordinate-74","aster-quad-007","aster-trapezoid-63","aster-square-072","aster-shaded-26",
+    "aster-rect-005","aster-rhombus-79","aster-circle-57","aster-triangle-isosceles-03","aster-angle-parallel-proof-08",
+    "aster-polygon-regular-angles-02","aster-solids-49","aster-quad-extra-002","aster-coordinate-62","aster-trapezoid-46",
+    "aster-square-026","aster-shaded-ext-04","aster-rect-025","aster-rhombus-53","aster-circle-51",
+    "aster-triangle-exterior-angle-07","aster-angle-angle-classify-01","aster-polygon-coverage-diagonal-square-triangles","aster-solids-16","aster-quad-065",
+    "aster-circle-74","aster-coordinate-55","aster-trapezoid-08","aster-square-057","aster-shaded-78",
+    "aster-rect-057","aster-rhombus-39","aster-triangle-triangle-inequality-07","aster-angle-parallel-external-02","aster-polygon-rectangle-grid-04",
+    "aster-circle-06","aster-quad-034","aster-solids-72","aster-triangle-equilateral-02","aster-trapezoid-75",
+    "aster-square-083","aster-shaded-32","aster-rect-074","aster-rhombus-58","aster-coordinate-34",
+    "aster-angle-bent-parallel-07","aster-circle-35","aster-polygon-rod-chains-07","aster-triangle-triangle-inequality-01","aster-quad-059",
+    "aster-solids-04","aster-trapezoid-71","aster-square-028","aster-shaded-79","aster-rect-062",
+    "aster-rhombus-46","aster-coordinate-08","aster-circle-86","aster-angle-full-turn-04","aster-polygon-regular-angles-07",
+    "aster-triangle-coverage-right-isosceles","aster-quad-015","aster-solids-62","aster-trapezoid-61","aster-square-018",
+    "aster-shaded-60","aster-rect-002","aster-rhombus-67","aster-circle-52","aster-coordinate-75",
+    "aster-angle-angle-classify-06","aster-triangle-isosceles-06","aster-polygon-hexagon-diagonals-07","aster-quad-061","aster-trapezoid-31",
+    "aster-square-031","aster-shaded-24","aster-rect-014","aster-rhombus-59","aster-circle-31",
+    "aster-solids-15","aster-coordinate-70","aster-angle-parallel-external-06","aster-triangle-special-right-02","aster-polygon-interior-sum-02",
+    "aster-quad-058","aster-circle-96","aster-trapezoid-55","aster-square-038","aster-shaded-66",
+    "aster-rect-081","aster-rhombus-47","aster-solids-35","aster-triangle-congruence-similarity-07","aster-angle-full-turn-02",
+    "aster-coordinate-29","aster-polygon-hexagon-area-02","aster-circle-42","aster-quad-073","aster-trapezoid-03",
+    "aster-square-055","aster-shaded-06","aster-rect-029","aster-rhombus-09","aster-solids-50",
+    "aster-triangle-exterior-angle-04","aster-angle-parallel-proof-06","aster-coordinate-17","aster-circle-07","aster-polygon-square-grid-07",
+    "aster-quad-extra-003","aster-trapezoid-45","aster-square-074","aster-shaded-81","aster-rect-068",
+    "aster-rhombus-03","aster-triangle-congruence-similarity-01","aster-solids-71","aster-angle-definitions-01","aster-circle-29",
+    "aster-coordinate-59","aster-polygon-hexagon-area-03","aster-quad-047","aster-triangle-interior-angles-05","aster-trapezoid-ext-05",
+    "aster-square-022","aster-shaded-46","aster-rect-072","aster-rhombus-41","aster-circle-23",
+    "aster-angle-parallel-external-03","aster-solids-19","aster-polygon-triangle-fan-05","aster-coordinate-77","aster-quad-022",
+    "aster-triangle-coverage-obtuse","aster-trapezoid-11","aster-circle-80","aster-square-044","aster-shaded-61",
+    "aster-rect-extra-002","aster-rhombus-83","aster-angle-vertical-algebra-01","aster-solids-59","aster-polygon-ray-count-02",
+    "aster-coordinate-41","aster-quad-005","aster-triangle-similarity-05","aster-circle-64","aster-trapezoid-79",
+    "aster-square-016","aster-shaded-11","aster-rect-054","aster-rhombus-56","aster-angle-parallel-proof-03",
+    "aster-solids-25","aster-polygon-triangle-fan-07","aster-triangle-coverage-scalene","aster-circle-43","aster-coordinate-27",
+    "aster-quad-070","aster-trapezoid-37","aster-square-046","aster-shaded-69","aster-rect-079",
+    "aster-rhombus-34","aster-angle-parallel-cointerior-06","aster-polygon-regular-angles-06","aster-solids-07","aster-circle-79",
+    "aster-triangle-congruence-similarity-03","aster-quad-020","aster-coordinate-03","aster-trapezoid-72","aster-square-066",
+    "aster-shaded-17","aster-rect-006","aster-rhombus-43","aster-angle-parallel-proof-01","aster-circle-45",
+    "aster-triangle-midline-altitude-04","aster-polygon-pair-counting-04","aster-solids-74","aster-quad-026","aster-coordinate-21",
+    "aster-trapezoid-28","aster-square-007","aster-shaded-42","aster-rect-010","aster-rhombus-24",
+    "aster-angle-angle-sums-05","aster-circle-14","aster-triangle-pythagoras-07","aster-polygon-regular-angles-05","aster-solids-58",
+    "aster-quad-035","aster-coordinate-51","aster-circle-87","aster-trapezoid-14","aster-square-037",
+    "aster-shaded-59","aster-rect-052","aster-rhombus-ext-03","aster-angle-vertical-03","aster-triangle-midline-altitude-02",
+    "aster-polygon-interior-sum-06","aster-solids-23","aster-quad-067","aster-circle-39","aster-coordinate-13",
+    "aster-trapezoid-83","aster-square-025","aster-shaded-51","aster-rect-066","aster-triangle-similarity-06",
+    "aster-angle-vertical-algebra-08","aster-rhombus-17","aster-polygon-rod-chains-03","aster-circle-94","aster-quad-075",
+    "aster-solids-20","aster-triangle-isosceles-07","aster-angle-angle-sums-06","aster-trapezoid-ext-01","aster-square-040",
+    "aster-shaded-16","aster-rect-001","aster-rhombus-68","aster-coordinate-28","aster-polygon-coverage-pentagon",
+    "aster-circle-77","aster-quad-064","aster-solids-64","aster-triangle-equilateral-06","aster-angle-coverage-straight-angle",
+    "aster-trapezoid-64","aster-square-019","aster-shaded-28","aster-rect-extra-001","aster-rhombus-38",
+    "aster-coordinate-58","aster-circle-03","aster-polygon-rod-chains-04","aster-quad-072","aster-triangle-triangle-areas-06",
+    "aster-solids-43","aster-angle-parallel-02","aster-trapezoid-42","aster-square-006","aster-shaded-12",
+    "aster-rect-047","aster-rhombus-06","aster-circle-44","aster-coordinate-83","aster-polygon-coverage-transfer-shared-boundary",
+    "aster-triangle-coverage-opposite-side","aster-quad-066","aster-solids-14","aster-angle-coverage-angle-definition","aster-circle-75",
+    "aster-trapezoid-10","aster-square-003","aster-shaded-63","aster-rect-019","aster-rhombus-80",
+    "aster-polygon-hexagon-diagonals-04","aster-coordinate-66","aster-triangle-interior-angles-04","aster-quad-extra-004","aster-circle-65",
+    "aster-angle-vertical-02","aster-solids-56","aster-trapezoid-74","aster-square-036","aster-shaded-29",
+    "aster-rect-extra-006","aster-rhombus-33","aster-polygon-rod-chains-01","aster-triangle-coverage-pythagoras-triplet","aster-coordinate-48",
+    "aster-circle-17","aster-quad-056","aster-angle-parallel-cointerior-05","aster-solids-10","aster-trapezoid-29",
+    "aster-square-069","aster-shaded-ext-01","aster-rect-043","aster-rhombus-54","aster-triangle-triangle-areas-01",
+    "aster-polygon-square-grid-06","aster-circle-66","aster-coordinate-65","aster-quad-016","aster-angle-parallel-external-04",
+    "aster-trapezoid-77","aster-square-065","aster-shaded-40","aster-rect-051","aster-rhombus-31",
+    "aster-triangle-side-classification-04","aster-solids-34","aster-circle-72","aster-polygon-ray-count-05","aster-coordinate-31",
+    "aster-quad-071","aster-angle-parallel-proof-07","aster-triangle-coverage-pythagoras-extra","aster-trapezoid-ext-04","aster-square-021",
+    "aster-circle-19","aster-shaded-27","aster-rect-083","aster-rhombus-ext-01","aster-solids-39",
+    "aster-polygon-coverage-octagon","aster-coordinate-80","aster-quad-extra-006","aster-angle-parallel-external-08","aster-circle-83",
+    "aster-triangle-equilateral-01","aster-trapezoid-30","aster-square-064","aster-shaded-45","aster-rect-045",
+    "aster-rhombus-55","aster-polygon-polygon-properties-04","aster-solids-05","aster-quad-050","aster-coordinate-32",
+    "aster-circle-37","aster-angle-bent-parallel-03","aster-triangle-midline-altitude-05","aster-trapezoid-22","aster-square-080",
+    "aster-shaded-76","aster-rect-070","aster-rhombus-62","aster-polygon-diagonals-07","aster-solids-26",
+    "aster-circle-92","aster-quad-002","aster-triangle-similarity-04","aster-angle-definitions-03","aster-coordinate-39",
+    "aster-trapezoid-01","aster-square-071","aster-shaded-65","aster-rect-026","aster-rhombus-81",
+    "aster-polygon-ray-count-03","aster-circle-55","aster-solids-31","aster-triangle-pythagoras-02","aster-quad-053",
+    "aster-angle-angle-classify-02","aster-coordinate-52","aster-trapezoid-51","aster-square-039","aster-shaded-ext-03",
+    "aster-rect-050","aster-rhombus-52","aster-polygon-rod-chains-06","aster-circle-70","aster-triangle-exterior-angle-03",
+    "aster-solids-45","aster-quad-080","aster-angle-angle-pairs-06","aster-coordinate-63","aster-circle-40",
+    "aster-trapezoid-62","aster-square-067","aster-shaded-10","aster-rect-007","aster-rhombus-01",
+    "aster-polygon-ray-count-06","aster-triangle-isosceles-05","aster-solids-75","aster-quad-024","aster-angle-vertical-algebra-06",
+    "aster-circle-27","aster-coordinate-35","aster-trapezoid-44","aster-square-079","aster-shaded-23",
+    "aster-rect-023","aster-rhombus-23","aster-polygon-polygon-properties-06","aster-triangle-pythagoras-05","aster-solids-65",
+    "aster-quad-052","aster-angle-angle-classify-05","aster-circle-33","aster-coordinate-76","aster-trapezoid-18",
+    "aster-square-extra-004","aster-triangle-similarity-01","aster-polygon-interior-sum-01","aster-shaded-47","aster-rect-017",
+    "aster-rhombus-64","aster-circle-100","aster-angle-full-turn-03","aster-quad-076","aster-solids-53",
+    "aster-triangle-exterior-angle-02","aster-polygon-ray-count-04","aster-trapezoid-82","aster-square-005","aster-shaded-03",
+    "aster-rect-060-r2","aster-rhombus-11","aster-coordinate-60","aster-circle-34","aster-angle-coverage-transfer-intersections",
+    "aster-quad-078","aster-solids-60","aster-triangle-side-classification-02","aster-polygon-polygon-properties-01","aster-trapezoid-50",
+    "aster-square-062","aster-shaded-19","aster-rect-037","aster-rhombus-ext-06","aster-circle-85",
+    "aster-coordinate-56","aster-angle-angle-pairs-03","aster-quad-051","aster-solids-21","aster-triangle-exterior-angle-05",
+    "aster-circle-16","aster-polygon-triangle-fan-06","aster-trapezoid-80","aster-square-027","aster-shaded-62",
+    "aster-rect-077","aster-rhombus-19","aster-coordinate-46","aster-angle-coverage-ray-notation","aster-quad-069",
+    "aster-triangle-congruence-similarity-04","aster-solids-33","aster-circle-107","aster-polygon-coverage-decagon","aster-trapezoid-70",
+    "aster-square-extra-003","aster-shaded-67","aster-rect-059-r2","aster-rhombus-61","aster-coordinate-02",
+    "aster-angle-parallel-cointerior-08","aster-triangle-coverage-congruent-properties","aster-quad-029","aster-circle-50","aster-solids-66",
+    "aster-polygon-rod-chains-05","aster-trapezoid-32","aster-square-029","aster-shaded-53","aster-rect-080",
+    "aster-rhombus-14","aster-triangle-interior-angles-06","aster-angle-parallel-03","aster-circle-67","aster-coordinate-30",
+    "aster-quad-018","aster-solids-52","aster-polygon-hexagon-area-04","aster-trapezoid-78","aster-square-011",
+    "aster-shaded-33","aster-rect-055","aster-rhombus-21","aster-triangle-pythagoras-01","aster-circle-48",
+    "aster-angle-definitions-04","aster-quad-011","aster-coordinate-19","aster-polygon-square-grid-05","aster-solids-27",
+    "aster-trapezoid-59","aster-square-070","aster-shaded-02","aster-circle-101","aster-rect-069",
+    "aster-rhombus-49","aster-triangle-coverage-transfer-area-height","aster-angle-coverage-segment","aster-quad-043","aster-coordinate-37",
+    "aster-polygon-hexagon-area-07","aster-circle-84","aster-solids-12","aster-triangle-coverage-isosceles-symmetry","aster-trapezoid-53",
+    "aster-square-058","aster-shaded-43","aster-rect-048","aster-rhombus-12","aster-angle-angle-sums-07",
+    "aster-quad-055","aster-coordinate-72","aster-circle-62","aster-polygon-polygon-properties-03","aster-triangle-triangle-inequality-05",
+    "aster-solids-84","aster-trapezoid-57","aster-square-012","aster-shaded-ext-02","aster-rect-053",
+    "aster-rhombus-30","aster-angle-bent-parallel-02","aster-quad-084","aster-circle-01","aster-coordinate-26",
+    "aster-triangle-pythagoras-04","aster-polygon-triangle-fan-01","aster-trapezoid-13","aster-square-042","aster-shaded-58",
+    "aster-rect-075","aster-rhombus-72","aster-solids-68","aster-angle-linear-complement-04","aster-circle-68",
+    "aster-quad-004","aster-triangle-triangle-inequality-03","aster-coordinate-71","aster-polygon-hexagon-diagonals-02","aster-trapezoid-02",
+    "aster-square-extra-001","aster-shaded-44","aster-rect-040","aster-rhombus-ext-05","aster-circle-47",
+    "aster-angle-parallel-cointerior-07","aster-solids-28","aster-quad-057","aster-triangle-triangle-areas-02","aster-polygon-rectangle-grid-01",
+    "aster-coordinate-44","aster-circle-71","aster-trapezoid-20","aster-square-001","aster-shaded-50",
+    "aster-rect-071","aster-rhombus-22","aster-angle-angle-pairs-01","aster-solids-11","aster-triangle-triangle-inequality-04",
+    "aster-quad-074","aster-polygon-interior-sum-04","aster-circle-105","aster-coordinate-33","aster-trapezoid-15",
+    "aster-square-033","aster-shaded-04","aster-rect-058","aster-rhombus-28","aster-angle-bent-parallel-05",
+    "aster-triangle-pythagoras-06","aster-solids-22","aster-quad-028","aster-circle-08","aster-polygon-triangle-fan-04",
+    "aster-coordinate-64","aster-trapezoid-25","aster-square-013","aster-shaded-71","aster-rect-extra-003",
+    "aster-rhombus-73","aster-angle-parallel-external-07","aster-triangle-isosceles-02","aster-solids-55","aster-quad-042",
+    "aster-circle-46","aster-polygon-diagonals-04","aster-coordinate-09","aster-trapezoid-56","aster-triangle-triangle-areas-03",
+    "aster-angle-coverage-line","aster-square-060","aster-shaded-08","aster-rect-013","aster-rhombus-76",
+    "aster-circle-102","aster-quad-077","aster-solids-61","aster-polygon-polygon-properties-07","aster-triangle-special-right-06",
+    "aster-angle-definitions-02","aster-trapezoid-65","aster-square-035","aster-shaded-09","aster-rect-067",
+    "aster-rhombus-82","aster-circle-12","aster-coordinate-20","aster-quad-036","aster-solids-03",
+    "aster-polygon-diagonals-03","aster-triangle-side-classification-03","aster-circle-26","aster-angle-vertical-algebra-03","aster-trapezoid-09",
+    "aster-square-010","aster-shaded-34","aster-rect-018","aster-rhombus-27","aster-coordinate-79",
+    "aster-quad-010","aster-solids-81","aster-polygon-rectangle-grid-06","aster-triangle-isosceles-04","aster-circle-97",
+    "aster-angle-angle-sums-02","aster-trapezoid-73","aster-square-049","aster-shaded-75","aster-rect-076",
+    "aster-rhombus-66","aster-coordinate-45","aster-quad-044","aster-triangle-midline-altitude-01","aster-circle-13",
+    "aster-solids-76","aster-polygon-diagonals-05","aster-angle-full-turn-01","aster-trapezoid-52","aster-square-009",
+    "aster-shaded-48","aster-rect-003","aster-rhombus-57","aster-quad-003","aster-coordinate-18",
+    "aster-circle-25","aster-triangle-coverage-transfer-similar-height","aster-polygon-hexagon-diagonals-05","aster-solids-69","aster-angle-angle-sums-03",
+    "aster-trapezoid-24","aster-square-053","aster-shaded-22","aster-rect-035","aster-rhombus-04",
+    "aster-circle-82","aster-triangle-exterior-angle-01","aster-quad-054","aster-coordinate-81","aster-polygon-diagonals-01",
+    "aster-solids-46","aster-angle-coverage-transfer-clock","aster-trapezoid-36","aster-square-004","aster-shaded-77",
+    "aster-rect-056","aster-circle-21","aster-rhombus-35","aster-triangle-side-classification-01","aster-quad-083",
+    "aster-coordinate-38","aster-polygon-pair-counting-06-r2","aster-solids-24","aster-angle-angle-classify-07","aster-circle-76",
+    "aster-trapezoid-39","aster-square-056","aster-shaded-25","aster-rect-032","aster-rhombus-48",
+    "aster-triangle-pythagoras-03","aster-quad-068","aster-polygon-interior-sum-05","aster-coordinate-57","aster-circle-81",
+    "aster-angle-angle-sums-08","aster-solids-54","aster-triangle-interior-angles-03","aster-trapezoid-58","aster-square-extra-006",
+    "aster-shaded-ext-05","aster-rect-022","aster-rhombus-16","aster-quad-027","aster-polygon-coverage-transfer-square-grid",
+    "aster-circle-90","aster-coordinate-11","aster-angle-parallel-proof-04","aster-triangle-similarity-02","aster-solids-36",
+    "aster-trapezoid-49","aster-square-008","aster-shaded-55","aster-rect-030","aster-rhombus-18",
+    "aster-quad-082","aster-circle-99","aster-polygon-square-grid-02","aster-coordinate-01","aster-angle-parallel-cointerior-01",
+    "aster-triangle-exterior-angle-06","aster-solids-48","aster-trapezoid-66","aster-square-014","aster-shaded-49",
+    "aster-rect-extra-004","aster-rhombus-74","aster-circle-63","aster-quad-039","aster-polygon-hexagon-diagonals-01",
+    "aster-triangle-coverage-acute","aster-angle-parallel-proof-05","aster-coordinate-82","aster-solids-82","aster-circle-53",
+    "aster-trapezoid-06","aster-square-077","aster-shaded-31","aster-rect-004","aster-rhombus-ext-02",
+    "aster-quad-048","aster-polygon-diagonals-02","aster-triangle-triangle-areas-05","aster-angle-angle-pairs-05","aster-coordinate-06",
+    "aster-circle-58","aster-trapezoid-ext-03","aster-square-043","aster-shaded-21","aster-rect-046",
+    "aster-rhombus-10","aster-solids-17","aster-quad-037","aster-triangle-coverage-perimeter","aster-polygon-interior-sum-07",
+    "aster-angle-parallel-external-01","aster-circle-24","aster-coordinate-43","aster-trapezoid-54","aster-square-050",
+    "aster-shaded-38","aster-rect-028","aster-rhombus-20","aster-solids-42","aster-quad-032",
+    "aster-triangle-equilateral-07","aster-polygon-square-grid-04","aster-circle-36","aster-angle-linear-complement-02","aster-coordinate-40",
+    "aster-trapezoid-ext-02","aster-square-017","aster-shaded-82","aster-rect-012","aster-rhombus-45",
+    "aster-triangle-midline-altitude-06","aster-solids-13","aster-quad-046","aster-circle-15","aster-polygon-ray-count-01",
+    "aster-angle-bent-parallel-06","aster-triangle-special-right-03","aster-trapezoid-33","aster-square-068","aster-shaded-57",
+    "aster-rect-020","aster-rhombus-60","aster-coordinate-15","aster-circle-91","aster-quad-038",
+    "aster-solids-80","aster-polygon-square-grid-01","aster-angle-parallel-external-05","aster-triangle-similarity-03","aster-circle-56",
+    "aster-trapezoid-43","aster-square-051","aster-shaded-83","aster-rect-063","aster-rhombus-70",
+    "aster-coordinate-22","aster-quad-060","aster-solids-44","aster-polygon-hexagon-area-06","aster-angle-angle-sums-04",
+    "aster-triangle-isosceles-01","aster-circle-89","aster-trapezoid-05","aster-square-015","aster-shaded-07",
+    "aster-rect-044","aster-rhombus-40","aster-quad-041","aster-coordinate-61","aster-polygon-regular-angles-01",
+    "aster-solids-79","aster-angle-linear-complement-03","aster-circle-69","aster-triangle-special-right-07","aster-trapezoid-07",
+    "aster-square-048","aster-shaded-80","aster-rect-027","aster-rhombus-05","aster-quad-008",
+    "aster-coordinate-78","aster-polygon-triangle-fan-03","aster-circle-106","aster-angle-vertical-algebra-05","aster-solids-06",
+    "aster-triangle-side-classification-05","aster-trapezoid-41","aster-square-023","aster-shaded-35","aster-rect-036",
+    "aster-rhombus-08","aster-quad-030","aster-circle-49","aster-polygon-pair-counting-05-r2","aster-coordinate-05",
+    "aster-angle-angle-classify-03","aster-triangle-special-right-04","aster-solids-41","aster-trapezoid-69","aster-square-extra-002",
+    "aster-shaded-30","aster-rect-038","aster-rhombus-ext-04","aster-circle-05","aster-quad-006",
+    "aster-polygon-diagonals-06","aster-triangle-equilateral-03","aster-angle-coverage-parallel-definition","aster-coordinate-36","aster-solids-47",
+    "aster-circle-104","aster-trapezoid-35","aster-square-059","aster-shaded-01","aster-rect-009",
+    "aster-rhombus-77","aster-quad-013","aster-triangle-congruence-similarity-06","aster-polygon-pair-counting-03","aster-angle-angle-sums-01",
+    "aster-coordinate-24","aster-solids-67","aster-circle-22","aster-trapezoid-40","aster-square-041",
+    "aster-shaded-41","aster-rect-021","aster-triangle-special-right-05","aster-rhombus-37","aster-quad-062",
+    "aster-polygon-hexagon-area-01","aster-angle-angle-pairs-07","aster-circle-41","aster-coordinate-07","aster-solids-32",
+    "aster-triangle-congruence-similarity-05","aster-trapezoid-48","aster-square-081","aster-shaded-56","aster-rect-016",
+    "aster-rhombus-13","aster-quad-extra-005","aster-polygon-hexagon-diagonals-03","aster-angle-vertical-algebra-07","aster-circle-18",
+    "aster-coordinate-67","aster-solids-01","aster-triangle-equilateral-04","aster-trapezoid-12","aster-square-063",
+    "aster-shaded-15","aster-rect-031","aster-rhombus-71","aster-quad-063","aster-circle-61",
+    "aster-polygon-rectangle-grid-03","aster-angle-parallel-cointerior-03","aster-coordinate-54","aster-triangle-interior-angles-02","aster-solids-77",
+    "aster-trapezoid-27","aster-circle-98","aster-square-082","aster-shaded-68-r2","aster-rect-039",
+    "aster-rhombus-75","aster-quad-033","aster-polygon-polygon-properties-05","aster-angle-vertical-01","aster-triangle-congruence-similarity-02",
+    "aster-coordinate-47","aster-solids-51","aster-circle-11","aster-trapezoid-47","aster-square-061",
+    "aster-shaded-13","aster-rect-extra-005","aster-rhombus-32","aster-quad-009","aster-polygon-hexagon-diagonals-06",
+    "aster-angle-angle-pairs-08","aster-triangle-interior-angles-07","aster-circle-60","aster-coordinate-14","aster-solids-78",
+    "aster-trapezoid-19","aster-square-052","aster-shaded-36","aster-rect-033","aster-rhombus-26",
+    "aster-quad-045","aster-polygon-pair-counting-02","aster-angle-angle-classify-08","aster-triangle-coverage-equilateral-properties","aster-circle-93",
+    "aster-coordinate-69","aster-solids-73","aster-trapezoid-16","aster-square-020","aster-shaded-70",
+    "aster-rect-034","aster-rhombus-78","aster-quad-031","aster-polygon-rectangle-grid-07","aster-angle-parallel-04",
+    "aster-triangle-triangle-areas-04","aster-circle-02","aster-coordinate-73","aster-solids-09","aster-trapezoid-38",
+    "aster-square-045","aster-shaded-37","aster-rect-008","aster-rhombus-51","aster-quad-049",
+    "aster-polygon-interior-sum-03","aster-angle-bent-parallel-04","aster-triangle-similarity-07","aster-circle-108"
+  ]);
+  const dailyEpoch=Date.UTC(2027,0,2)/86400000;
+  const dailyStoragePrefix="aster.daily.challenge.v1.";
+  let dailySelection=null,dailyDisplayedDay=null,dailySubmitting=false;
+  const dailyMemory=new Map();
+  const dailyDateFormat=new Intl.DateTimeFormat("ar-SA-u-ca-gregory-nu-arab",{timeZone:"Asia/Riyadh",year:"numeric",month:"long",day:"numeric"});
+  function dailyToday(){
+    // Riyadh is UTC+03:00 all year. Integer UTC ordinal after shifting by its offset.
+    // Date string and rotation do not depend on the visitor's own time zone.
+    const ordinal=Math.floor((Date.now()+3*3600000)/86400000);
+    const key=new Date(ordinal*86400000).toISOString().slice(0,10);
+    const index=((ordinal-dailyEpoch)%dailyRotation.length+dailyRotation.length)%dailyRotation.length;
+    const question=data.verified.find(q=>q.id===dailyRotation[index]&&q.source?.kind==="original-reviewed");
+    return {key,question,label:dailyDateFormat.format(new Date(ordinal*86400000))};
+  }
+  function dailyRead(day){
+    if(!day.question)return null;
+    const valid=r=>r&&r.version===1&&r.questionId===day.question.id&&day.question.choices.some(c=>c.id===r.choice);
+    try{
+      const stored=JSON.parse(localStorage.getItem(dailyStoragePrefix+day.key)||"null");
+      if(valid(stored))return stored;
+    }catch(_){}
+    const memory=dailyMemory.get(day.key);
+    return valid(memory)?memory:null;
+  }
+  function dailyRemember(day,choice){
+    const existing=dailyRead(day);if(existing)return existing;
+    const record={version:1,questionId:day.question.id,choice};
+    try{
+      localStorage.setItem(dailyStoragePrefix+day.key,JSON.stringify(record));
+      const confirmed=JSON.parse(localStorage.getItem(dailyStoragePrefix+day.key)||"null");
+      if(confirmed&&confirmed.version===1&&confirmed.questionId===day.question.id&&day.question.choices.some(c=>c.id===confirmed.choice))return confirmed;
+    }catch(_){}
+    const fallback={...record,memoryOnly:true};dailyMemory.set(day.key,fallback);return fallback;
+  }
+  function dailyLandingCard(){
+    if(mode!=="verified")return null;
+    const day=dailyToday();dailyDisplayedDay=day.key;if(!day.question)return null;
+    const record=dailyRead(day);
+    const icon=el("div","bank-daily-icon","✦",{"aria-hidden":"true"});
+    const title=add(el("div","bank-daily-copy"),add(el("div","bank-daily-eyebrow"),el("span","bank-daily-tag","تحدٍّ يومي"),el("span","bank-daily-date",day.label+" • بتوقيت السعودية")),el("h2","","تحدي اليوم"),el("p","","سؤال هندسي واحد يتجدد كل يوم. نفس السؤال للجميع."));
+    const actions=el("div","bank-daily-actions");
+    if(record)actions.append(el("span","bank-daily-status"+(record.choice===day.question.correctChoiceId?" good":" done"),record.choice===day.question.correctChoiceId?"✓ تمت الإجابة • صحيحة":"✓ تمت الإجابة",{role:"status"}));
+    actions.append(button(record?"عرض الحل ←":"ابدأ التحدي ←","bank-action",()=>{
+      // The ordinary session remains untouched; pause its remaining timed question if active.
+      if(session?.timed&&!session.finished)pauseCurrentTimer();
+      transition("daily");
+    },false,{id:"bankDailyOpen"}));
+    return add(el("section","bank-panel bank-daily-card",null,{id:"bankDailyCard","aria-label":"تحدي اليوم"}),icon,title,actions);
+  }
+  async function dailySubmit(day,choice){
+    if(dailySubmitting)return;
+    dailySubmitting=true;
+    const submit=()=>{
+      const now=dailyToday();
+      if(now.key!==day.key||now.question?.id!==day.question.id)return;
+      if(!day.question.choices.some(c=>c.id===choice))return;
+      dailyRemember(day,choice);
+    };
+    try{
+      if(navigator.locks?.request)await navigator.locks.request(dailyStoragePrefix+day.key,submit);
+      else submit();
+    }catch(_){submit();}
+    finally{dailySubmitting=false;}
+    if(view==="daily"&&!root.hidden)render("bankDailyFeedback");
+  }
+  function dailyView(focusId){
+    const day=dailyToday(),q=day.question;
+    dailyDisplayedDay=day.key;
+    if(!q){root.append(hero("تحدي اليوم","التحدي غير متاح الآن. يمكن متابعة التدريب المعتاد.","ASTER • DAILY",button("العودة إلى البنك","bank-secondary",()=>transition("landing"))));return;}
+    const record=dailyRead(day);
+    if(dailySelection?.key!==day.key||dailySelection?.id!==q.id)dailySelection=null;
+    const selected=record?.choice||dailySelection?.choice;
+    root.append(hero("تحدي اليوم",day.label+" • بتوقيت السعودية","ASTER • DAILY CHALLENGE",button("العودة إلى البنك","bank-secondary",()=>transition("landing"),false,{id:"bankDailyBack"})));
+    const question=add(el("article","bank-panel question bank-daily-question"),add(el("div","q-meta"),el("span","q-pill",difficultyNames[q.difficulty]),el("span","",lessonNames.get(q.lessonId)+" • "+q.topic),el("span","bank-daily-single","سؤال واحد • دون توقيت")),mathText("h2","q-title",q.prompt));
+    const figure=diagram(q);if(figure)question.append(figure);
+    const options=el("div","q-options",null,{role:"group","aria-label":"خيارات الإجابة"});
+    q.choices.forEach((c,i)=>{
+      const isSelected=selected===c.id,correct=!!record&&c.id===q.correctChoiceId,wrong=!!record&&isSelected&&!correct;
+      const b=button("","q-option"+(isSelected?" selected":"")+(correct?" correct":"")+(wrong?" incorrect":""),()=>{
+        if(dailyRead(day))return render();
+        dailySelection={key:day.key,id:q.id,choice:c.id};render("daily-choice-"+c.id);
+      },!!record||dailySubmitting,{id:"daily-choice-"+c.id,"aria-pressed":isSelected,"aria-label":letters[i]+": "+c.text});
+      b.append(el("span","letter",letters[i]),mathText("b","",c.text));
+      if(correct||wrong)b.append(el("small","option-mark",correct?"✓ صحيحة":"× غير صحيحة"));
+      options.append(b);
+    });
+    question.append(options);
+    if(record){
+      const good=record.choice===q.correctChoiceId;
+      const feedback=add(el("div","bank-feedback"+(good?"":" bad"),null,{id:"bankDailyFeedback",role:"status",tabindex:"-1"}),el("strong","",good?"إجابة صحيحة ✦":"إجابة غير صحيحة"),mathText("p","","الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId)),mathText("p","",q.explanation),add(el("div","bank-feedback-actions"),lawLink(q)));
+      question.append(feedback);
+      question.append(el("p","bank-daily-footnote",record.memoryOnly?"تعذّر الحفظ في المتصفح؛ تبقى الإجابة متاحة في هذه الصفحة فقط.":"حُفظت الإجابة الأولى لهذا اليوم في هذا المتصفح. عرض الحل لا يُسجّل محاولة إضافية."));
+    }else{
+      question.append(add(el("div","q-actions bank-daily-submit"),el("p","bank-count","تُحفظ الإجابة الأولى فقط عند التحقق."),button("تحقق من الإجابة","bank-action",e=>{e.currentTarget.disabled=true;dailySubmit(day,selected);},!selected||dailySubmitting,{id:"bankDailyCheck"})));
+    }
+    root.append(question);
+    if(focusId)requestAnimationFrame(()=>{
+      const target=document.getElementById(focusId);
+      if(!target)return;
+      target.focus({preventScroll:true});
+      if(focusId==="bankDailyFeedback")target.scrollIntoView({block:"nearest",behavior:"instant"});
+    });
+  }
+  function refreshDaily(){
+    if(!ready||root.hidden||mode!=="verified"||!["landing","daily"].includes(view))return;
+    if(view==="daily"){if(dailyDisplayedDay!==dailyToday().key)render();return;}
+    const old=root.querySelector("#bankDailyCard"),next=dailyLandingCard();
+    if(old&&next)old.replaceWith(next);else if(old)old.remove();
+    else if(next)root.querySelector(".bank-hero")?.after(next);
+  }
+
   function landing(){
     const mixed=button("✦ اختبار مختلط","bank-action",()=>{filters.kind="mixed";filters.lesson="all";filters.idea="all";root.querySelector("#bankKind").value="mixed";drawLessonGrid();},false,{id:"bankMixed"});
     root.append(hero("بنك الأسئلة الهندسية","التدريب حسب الدرس والفكرة ومستوى الصعوبة، أو من خلال اختبار مختلط.","ASTER • QUESTION BANK",mixed));
     const banner=demoBanner();if(banner)root.append(banner);
+    const daily=dailyLandingCard();if(daily)root.append(daily);
     diagnosticLanding();
     if(session&&session.mode===mode&&!session.finished){
       root.append(add(el("div","bank-empty"),add(el("div",""),el("h3","","تدريب غير مكتمل"),el("p","",session.title+" • "+arab(checkedCount())+" من "+arab(session.ids.length)+" تمت الإجابة")),button("متابعة التدريب","bank-action",()=>transition("solve"))));
@@ -1097,7 +1432,7 @@
     if(!ready){root.append(el("h1","","جارٍ تحميل بنك الأسئلة…",{role:"status"}));return;}
     if(loadError){root.append(add(el("div","bank-empty"),el("p","","تعذر قراءة ملفات الأسئلة. لا توجد أسئلة متاحة."),button("إعادة تحميل الصفحة","bank-secondary",()=>location.reload())));return;}
     if(rejected[mode].length)root.append(add(el("div","bank-validation-warning",null,{role:"status"}),el("strong","","أسئلة غير متاحة"),el("p","","تم استبعاد "+arab(rejected[mode].length)+" من الأسئلة التي لم تجتز التحقق من الصيغة. الأسئلة السليمة ما زالت متاحة.")));
-    if(view==="count-setup")countSetupView();else if(view==="diagnostic-solve")diagnosticSolve(focusId);else if(view==="diagnostic-result")diagnosticResult();else if(view==="solve")solve(focusId);else if(view==="result")result();else if(view==="mistakes")mistakes();else landing();
+    if(view==="daily")dailyView(focusId);else if(view==="count-setup")countSetupView();else if(view==="diagnostic-solve")diagnosticSolve(focusId);else if(view==="diagnostic-result")diagnosticResult();else if(view==="solve")solve(focusId);else if(view==="result")result();else if(view==="mistakes")mistakes();else landing();
     if(reopen&&((view==="solve"&&session===reopen.owner)||(view==="diagnostic-solve"&&diag===reopen.owner))){
       const trigger=root.querySelector('[data-scratch-id="'+reopen.q.id+'"]');
       if(trigger)openScratch(reopen.q,reopen.owner,trigger,false);
@@ -1119,6 +1454,10 @@
   }));
   window.addEventListener("hashchange",route);
   window.addEventListener("focus",renderStreak);
+  window.addEventListener("focus",refreshDaily);
+  window.addEventListener("storage",e=>{if(e.key?.startsWith(dailyStoragePrefix)){if(view==="daily"&&!root.hidden)render();else refreshDaily();}});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshDaily();});
+  setInterval(()=>{if(!document.hidden&&dailyDisplayedDay!==dailyToday().key)refreshDaily();},60000);
   window.addEventListener("storage",e=>{if(e.key===streakKey||e.key===null){streakDays=new Set();renderStreak();}if(e.key===bookmarkKey||e.key===folderKey||e.key===null){folders=readFolders();bookmarks=unionBookmarks(folders);if(!root.hidden)render();}});
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderStreak();if(view==="solve"&&session?.timed&&!root.hidden){const q=findQuestion(session.ids[session.index]);if(q&&settleExpired(q))render("bankTimeExpired");}}});
   setInterval(()=>{if(!document.hidden)renderStreak();},60000);
