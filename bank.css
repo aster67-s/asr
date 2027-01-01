@@ -311,3 +311,19 @@ html[data-theme="light"] #bankPrototype .bank-idea-chip.active{background:#D8EAF
 @media(min-width:900px){.solve-grid:has(.bank-scratch-expanded){grid-template-columns:minmax(0,1fr)}.question.bank-scratch-expanded{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}}
 @media(max-width:899px){.bank-scratch-panel{margin:10px 0 13px}}
 @media(max-width:360px){.bank-scratch-panel{padding:8px}#bankPrototype .bank-scratch-swatch{width:36px;height:36px}.bank-scratch-colors{gap:5px}#bankPrototype .bank-scratch-tools button{font-size:11px}}
+
+/* Optional, per-question timed practice. Untimed and diagnostic flows remain unchanged. */
+#bankPrototype .bank-time-options{border:0;padding:0;margin:9px 0 0;min-width:0}
+#bankPrototype .bank-time-options legend{font-size:12px;color:var(--muted);margin-bottom:6px}
+.bank-time-choices{display:flex;flex-wrap:wrap;gap:7px}
+#bankPrototype .bank-time-choices .bank-time-choice{display:inline-flex;align-items:center;gap:7px;font-size:13px;cursor:pointer;border:1px solid var(--border);border-radius:10px;color:var(--white);background:var(--bank-panel);padding:8px 10px;margin:0;min-height:40px}
+.bank-time-choice input{accent-color:var(--gold);margin:0;flex-shrink:0}
+#bankPrototype .bank-time-choice:has(input:checked){border-color:var(--gold);background:var(--bank-shade)}
+#bankPrototype .bank-question-timer{display:inline-flex;gap:9px;align-items:center;color:var(--white);margin:7px 0 9px;padding:5px 9px;font-size:12px}
+.bank-time-value{font-variant-numeric:tabular-nums;font-size:17px;color:var(--gold)}
+#bankPrototype .bank-time-low{border-color:var(--bank-negative)}
+.bank-time-low .bank-time-value{color:var(--bank-negative)}
+.bank-time-expired{border:1px solid var(--bank-negative);border-radius:12px;padding:11px;margin-top:12px;background:var(--bank-panel)}
+.bank-time-expired strong{color:var(--bank-negative)}
+.bank-time-expired p{color:var(--white);font-size:13px;margin-top:2px}
+#bankPrototype .q-nav button.timed-out{color:var(--muted);border-style:dashed}
