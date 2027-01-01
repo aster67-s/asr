@@ -750,3 +750,84 @@ a {
 .law-interactive input{width:100%;accent-color:var(--gold);}
 .law-interactive output{font-size:13px;color:var(--gold);}
 .law-interactive svg{width:100%;max-height:165px;}
+
+/* ASTER: illustration cards limited to regular polygons and Pythagorean triples. */
+#polygonLesson .ref-polygon-grid,
+#triangleLesson .ref-triple-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 14px 0;
+}
+#lessons .ref-geometry-card {
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 8px;
+  background: var(--surface);
+  color: var(--gold);
+  overflow: hidden;
+}
+#lessons .ref-geometry-card figcaption {
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+#lessons .ref-geometry-card svg {
+  display: block;
+  width: 100% !important;
+  max-width: none;
+  max-height: 145px;
+  margin: 2px auto 5px;
+}
+#lessons .ref-outline {stroke: currentColor; stroke-width: 2.25; stroke-linejoin: round; fill: none;}
+#lessons .ref-angle-mark {stroke: currentColor; stroke-width: 1.4; fill: currentColor; fill-opacity: .16;}
+#lessons .ref-right-mark {stroke: currentColor; stroke-width: 1.6; fill: none;}
+#lessons .ref-number {font-size: 15px; font-weight: 700; font-family: inherit; fill: currentColor; direction:ltr; unicode-bidi:isolate;}
+#lessons .ref-geometry-card dl {margin: 0; display: grid; gap: 6px;}
+#lessons .ref-geometry-card dl > div {display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 6px;}
+#lessons .ref-geometry-card dt {font-size: 11px; color: var(--muted); font-weight: 500;}
+#lessons .ref-geometry-card dd {margin: 0; font-size: 14px; color: var(--white); font-weight: 700;}
+#lessons .ref-extra-title {font-weight: 600; color: var(--gold); margin: 14px 0 0;}
+#lessons .ref-extra-triples {margin-top: 7px;}
+@media (max-width: 440px) {
+  #polygonLesson .ref-polygon-grid {gap: 7px;}
+  #lessons .ref-geometry-card {padding: 9px 7px;}
+  #lessons .ref-geometry-card dl > div {display: grid; justify-content: start; text-align: right; gap: 0;}
+  #lessons .ref-geometry-card dd {font-size: 14px;}
+  #triangleLesson .ref-triple-grid {grid-template-columns: minmax(0,1fr);}
+  #triangleLesson .ref-geometry-card svg {max-height: 150px;}
+}
+#triangleLesson .ref-triple-proof {font-size: 12px; margin: 2px 0 0; color: var(--muted); text-align: center; line-height: 1.5;}
+@media (min-width: 441px) {
+  #triangleLesson .ref-triple-grid > :last-child {grid-column: 1 / -1;}
+  #triangleLesson .ref-triple-grid > :last-child svg {max-width: 240px;}
+}
+
+/* ASTER local Arabic mathematics. No external fonts, scripts or math CDN. */
+#lessons .aster-math {display:inline-block;vertical-align:middle;max-width:100%;font-weight:600;color:inherit;}
+#lessons .am-original {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+#lessons .am-render,#lessons .am-row {display:inline-flex;direction:rtl;align-items:center;vertical-align:middle;gap:.16em;max-width:100%;}
+#lessons .am-token,#lessons .am-op {display:inline-block;white-space:nowrap;}
+#lessons .am-op {padding-inline:.04em;}
+#lessons .am-frac {display:inline-flex;flex-direction:column;align-items:stretch;vertical-align:middle;margin-inline:.1em;text-align:center;line-height:1.2;max-width:100%;}
+#lessons .am-num,#lessons .am-den {display:flex;justify-content:center;align-items:center;padding:.12em .25em;white-space:nowrap;}
+#lessons .am-num {border-bottom:1.35px solid currentColor;}
+#lessons .am-power,#lessons .am-index {display:inline-flex;direction:rtl;align-items:baseline;gap:0;white-space:nowrap;}
+#lessons .am-power sup {font-size:.7em;align-self:flex-start;position:relative;top:-.16em;line-height:1;}
+#lessons .am-index sub {font-size:.69em;line-height:1;position:relative;top:.2em;}
+#lessons .am-root {display:inline-flex;align-items:stretch;direction:rtl;vertical-align:middle;white-space:nowrap;gap:0;max-width:100%;}
+#lessons .am-root .am-hook {width:.7em!important;height:auto!important;min-height:1.25em!important;max-height:none!important;margin:0!important;align-self:stretch;flex:0 0 .7em;overflow:visible;}
+#lessons .am-radicand {display:inline-flex;align-items:center;border-top:1.35px solid currentColor;padding:.12em .14em .05em;white-space:nowrap;}
+#lessons .am-radicand > .am-row {gap:.14em;}
+@media(max-width:360px){#lessons .aster-math{font-size:.88em;}#lessons .am-row{gap:.1em;}}
+
+/* Readable assistant SVG labels, both themes */
+#assistant .geometry-point-label {font-size:15px}
+#assistant .geometry-edge-label {font-size:14px}
+#assistant .geometry-angle-label {font-size:13px}
+#assistant .geometry-drawing svg text {stroke-width:2px}
+#assistant .bot-message:has(.geometry-drawing) {width:min(95%,540px);box-sizing:border-box}
+#assistant .geometry-drawing svg text {font-weight:700}
