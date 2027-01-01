@@ -258,7 +258,7 @@
           data[kind]=checkedData(await res.json(),kind);
           }catch(err){data[kind]=[];rejected[kind].push({index:-1,id:"",reason:String(err?.message||"Dataset unavailable")});if(kind==="verified")loadError=true;console.warn("ASTER bank: "+kind+" dataset unavailable",err);}
         }
-        ready=true;diagRead();
+        ready=true;diagRead();restoreTimedSession();
       } catch(_) { loadError=true; data={verified:[],demo:[]}; ready=true; }
     })();
     return pending;
@@ -314,7 +314,7 @@
   function scrollTop(){window.scrollTo({top:0,behavior:"instant"});}
   function transition(next){view=next;render();scrollTop();focusHeading();}
   function setMode(next){
-    mode=next;session=null;filters={query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"10",folder:"all"};transition(location.hash==="#mistakes"?"mistakes":"landing");
+    mode=next;session=null;persistTimed();filters={query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"10",folder:"all"};transition(location.hash==="#mistakes"?"mistakes":"landing");
   }
   function crumb(){
     return add(el("div","bank-crumb"),document.documentElement.dataset.bankStandalone==="true"?button("بنك الأسئلة","bank-heading-link",()=>transition("landing")):link("الرئيسية","#home"),el("span","","‹"),button("التدريب","bank-heading-link",()=>{if(location.hash!=="#practice")location.hash="practice";else transition("landing");}),el("span","sample-tag",mode==="demo"?"معاينة تجريبية • أسئلة أصلية محدودة":data.verified.length?"تدريب هندسي":"بنك الأسئلة • قيد الإعداد"));
@@ -377,7 +377,10 @@
     input.value=max?arab(countDefault(max)):"";
     input.disabled=!max;
     const hint=el("p","bank-count",null,{id:id+"Hint","aria-live":"polite"});
-    const launch=button(label,"bank-action",()=>{const n=numericCount(input.value);if(n!==null&&n<=max){filters.limit=String(n);start(qs,title,{count:n});}},true,{id:startId});
+    const timeOptions=el("fieldset","bank-time-options"),timedChoice=el("input","",null,{type:"radio",name:id+"Timing",id:id+"Timed",value:"timed"}),untimedChoice=el("input","",null,{type:"radio",name:id+"Timing",id:id+"Untimed",value:"untimed"});
+    untimedChoice.checked=true;
+    timeOptions.append(el("legend","","وقت التدريب"),add(el("div","bank-time-choices"),add(el("label","bank-time-choice"),untimedChoice,el("span","","بدون وقت")),add(el("label","bank-time-choice"),timedChoice,el("span","","بوقت • ٦٠ ثانية لكل سؤال"))));
+    const launch=button(label,"bank-action",()=>{const n=numericCount(input.value);if(n!==null&&n<=max){filters.limit=String(n);start(qs,title,{count:n,timed:timedChoice.checked});}},true,{id:startId});
     function sync(){
       const n=numericCount(input.value),valid=max>0&&n!==null&&n<=max;
       launch.disabled=!valid;launch.textContent=label+(valid?" • "+arab(n):"");
@@ -392,6 +395,7 @@
     const presets=el("div","bank-count-presets",null,{role:"group","aria-label":"اختيار سريع لعدد الأسئلة"});
     [...new Set([5,10,20,40].filter(n=>n<=max).concat(max<=40&&max>0?[max]:[]))].forEach(n=>presets.append(button(arab(n),"bank-secondary bank-count-preset",()=>{input.value=arab(n);filters.limit=String(n);sync();input.focus();})));
     if(presets.childElementCount)field.append(presets);
+    field.append(timeOptions);
     sync();return add(el("div","bank-idea-actions bank-count-picker"),field,launch);
   }
   let countSetup=null;
@@ -521,11 +525,93 @@
     drawLessonGrid();
     root.append(el("p","bank-tip","يُحفظ سجل الأخطاء وإحصاءات المحاولات في هذا المتصفح فقط. لا توجد حسابات أو رسوم."));
   }
+  // The opt-in timer uses an absolute deadline for the displayed question;
+  // moving to another question preserves unused time instead of resetting it.
+  // Reloading the same browser tab restores a timed attempt and its deadline.
+  const timedSessionKey="aster.bank.timed-session.v1",questionMillis=60000;
+  let timerTick=null;
+  function stopTimer(){if(timerTick!==null){clearInterval(timerTick);timerTick=null;}}
+  function persistTimed(){
+    try{
+      if(session?.timed&&session.mode==="verified")sessionStorage.setItem(timedSessionKey,JSON.stringify({version:1,session}));
+      else sessionStorage.removeItem(timedSessionKey);
+    }catch(_){}
+  }
+  function restoreTimedSession(){
+    if(session||loadError)return;
+    try{
+      const raw=JSON.parse(sessionStorage.getItem(timedSessionKey)||"null");
+      if(raw?.version!==1)return;
+      const known=new Map(data.verified.map(q=>[q.id,q]));
+      function clean(x,depth=0){
+        if(!x||depth>6||x.mode!=="verified"||x.timed!==true||!Array.isArray(x.ids)||!x.ids.length||x.ids.length>known.size||x.ids.length!==new Set(x.ids).size||!x.ids.every(id=>known.has(id))||!Number.isInteger(x.index)||x.index<0||x.index>=x.ids.length||typeof x.title!=="string")return null;
+        const copy={mode:"verified",timed:true,ids:x.ids,title:x.title,index:x.index,finished:x.finished===true,answers:{},selected:{},remaining:{},expired:{},deadline:null,clockId:null,previous:null};
+        for(const id of x.ids){
+          const choices=known.get(id).choices.map(c=>c.id);
+          if(choices.includes(x.answers?.[id]))copy.answers[id]=x.answers[id];
+          if(choices.includes(x.selected?.[id]))copy.selected[id]=x.selected[id];
+          if(Number.isFinite(x.remaining?.[id]))copy.remaining[id]=Math.min(questionMillis,Math.max(0,x.remaining[id]));
+          if(x.expired?.[id]===true)copy.expired[id]=true;
+        }
+        if(!copy.finished&&x.clockId===x.ids[x.index]&&Number.isFinite(x.deadline)&&x.deadline<=Date.now()+questionMillis+1000){copy.clockId=x.clockId;copy.deadline=x.deadline;}
+        if(x.previous)copy.previous=clean(x.previous,depth+1);
+        return copy;
+      }
+      const restored=clean(raw.session);
+      if(restored){session=restored;mode="verified";}else sessionStorage.removeItem(timedSessionKey);
+    }catch(_){}
+  }
+  function submitAnswer(q,choice){
+    if(!session||Object.hasOwn(session.answers,q.id)||!q.choices.some(c=>c.id===choice))return;
+    session.answers[q.id]=choice;
+    const stat=saved[mode].stats[q.id]||{attempts:0,correct:0};stat.attempts++;if(choice===q.correctChoiceId)stat.correct++;saved[mode].stats[q.id]=stat;
+    if(choice!==q.correctChoiceId)saved[mode].mistakes[q.id]=choice;else delete saved[mode].mistakes[q.id];
+    persist();if(mode==="verified")recordStreak();persistTimed();
+  }
+  function settleExpired(q){
+    if(!session?.timed||session.clockId!==q.id||session.deadline===null||Date.now()<session.deadline||Object.hasOwn(session.answers,q.id)||session.expired[q.id])return false;
+    session.expired[q.id]=true;session.remaining[q.id]=0;session.clockId=null;session.deadline=null;
+    const choice=session.selected[q.id];if(choice)submitAnswer(q,choice);
+    persistTimed();return true;
+  }
+  function pauseCurrentTimer(){
+    if(!session?.timed||!session.clockId)return;
+    const q=findQuestion(session.clockId);
+    if(q)settleExpired(q);
+    if(session.clockId){session.remaining[session.clockId]=Math.max(0,Math.min(questionMillis,session.deadline-Date.now()));session.clockId=null;session.deadline=null;}
+    persistTimed();
+  }
+  function ensureTimer(q){
+    if(!session?.timed||Object.hasOwn(session.answers,q.id)||session.expired[q.id])return;
+    if(session.clockId!==q.id){
+      pauseCurrentTimer();
+      session.clockId=q.id;session.deadline=Date.now()+(session.remaining[q.id]??questionMillis);
+      persistTimed();
+    }
+    settleExpired(q);
+  }
+  function timerBadge(q,owner){
+    const ended=owner.expired[q.id]===true;
+    if(Object.hasOwn(owner.answers,q.id)&&!ended)return null;
+    const value=el("b","bank-time-value",null,{dir:"ltr",role:"timer","aria-live":"off","aria-label":"الوقت المتبقي"});
+    const box=add(el("div","bank-clock bank-question-timer"),el("span","","الوقت المتبقي"),value);
+    function draw(checkExpiry=true){
+      if(session!==owner||view!=="solve"||root.hidden||session.ids[session.index]!==q.id){stopTimer();return;}
+      const seconds=owner.expired[q.id]?0:Math.max(0,Math.min(60,Math.ceil((owner.deadline-Date.now())/1000)));
+      value.textContent=arab(String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0"));
+      box.classList.toggle("bank-time-low",seconds<=10);
+      if(checkExpiry&&!owner.expired[q.id]&&settleExpired(q)){stopTimer();render("bankTimeExpired");}
+    }
+    draw(false);
+    if(!ended)timerTick=setInterval(draw,200);
+    return box;
+  }
   function start(qs,title,opts={}){
     const bounded=opts.single?qs.slice(0,1):mixedSet(qs,opts.count);
     if(!bounded.length)return;
     const previous=opts.returnToPrevious?session:null;
-    session={mode,ids:bounded.map(q=>q.id),title,index:0,answers:{},selected:{},finished:false,previous};
+    if(previous)pauseCurrentTimer();
+    session={mode,ids:bounded.map(q=>q.id),title,index:0,answers:{},selected:{},finished:false,previous,timed:opts.timed===true,remaining:{},expired:{},clockId:null,deadline:null};persistTimed();
     if(location.hash!=="#practice") {history.replaceState(null,"","#practice");updateNav();}
     transition("solve");
   }
@@ -836,22 +922,24 @@
     if(!sibling)return el("p","bank-count bank-no-sibling","لا يوجد سؤال جديد غير مُجاب عنه من هذه الفكرة حاليًا.");
     return button("تدرّب على نفس الفكرة","bank-action bank-same-idea",()=>{
       if(session&&session.ids.includes(sibling.id)&&!session.finished){go(session.ids.indexOf(sibling.id));return;}
-      start([sibling],"تدريب "+q.topic,{single:true,returnToPrevious:!!session});
+      start([sibling],"تدريب "+q.topic,{single:true,returnToPrevious:!!session,timed:session?.timed===true});
     });
   }
   function previousSessionAction(){
     if(!session?.previous)return null;
     return button("العودة إلى التدريب السابق","bank-secondary",()=>{
-      session=session.previous;transition(session.finished?"result":"solve");
+      pauseCurrentTimer();session=session.previous;persistTimed();transition(session.finished?"result":"solve");
     });
   }
   function checkedCount(){return session?Object.keys(session.answers).length:0;}
   function solve(focusId){
     if(!session||session.mode!==mode||!session.ids.length){view="landing";landing();return;}
     const q=findQuestion(session.ids[session.index]);if(!q){session=null;view="landing";landing();return;}
-    const checked=Object.hasOwn(session.answers,q.id), selected=session.selected[q.id], total=session.ids.length;
+    ensureTimer(q);
+    const checked=Object.hasOwn(session.answers,q.id), expired=session.expired?.[q.id]===true, locked=checked||expired, selected=session.selected[q.id], total=session.ids.length;
     const header=el("div","bank-qheader"), title=add(el("div",""),heading(session.title),el("p","","السؤال "+arab(session.index+1)+" من "+arab(total)+" • تمت الإجابة: "+arab(checkedCount())));
     title.style.flex="1";
+    const countdown=session.timed?timerBadge(q,session):null;if(countdown)title.append(countdown);
     const progress=el("div","bank-progress",null,{role:"progressbar","aria-valuemin":"0","aria-valuemax":total,"aria-valuenow":checkedCount(),"aria-label":"تقدم التدريب"});
     const bar=el("i","");bar.style.width=(checkedCount()/total*100)+"%";progress.append(bar);title.append(progress);header.append(title,previousSessionAction()||button("العودة إلى البنك","bank-secondary",()=>transition("landing")));
     root.append(header);
@@ -863,13 +951,15 @@
     q.choices.forEach((c,i)=>{
       const isSelected=selected===c.id, correct=checked&&c.id===q.correctChoiceId, wrong=checked&&isSelected&&!correct;
       const b=button("", "q-option"+(isSelected?" selected":"")+(correct?" correct":"")+(wrong?" incorrect":""),()=>{
-        session.selected[q.id]=c.id;render("choice-"+c.id);
-      },checked,{"aria-pressed":isSelected,id:"choice-"+c.id,"aria-label":letters[i]+": "+c.text});
+        if(settleExpired(q)){render("bankTimeExpired");return;}
+        session.selected[q.id]=c.id;persistTimed();render("choice-"+c.id);
+      },locked,{"aria-pressed":isSelected,id:"choice-"+c.id,"aria-label":letters[i]+": "+c.text});
       b.append(el("span","letter",letters[i]),mathText("b","",c.text));
       if(correct||wrong)b.append(el("small","option-mark",correct?"✓ صحيحة":"× غير صحيحة"));
       options.append(b);
     });
     question.append(options);
+    if(expired)question.append(add(el("div","bank-time-expired",null,{id:"bankTimeExpired",role:"status",tabindex:"-1"}),el("strong","","انتهى الوقت"),el("p","",checked?"تم التحقق من الإجابة المختارة.":"لم تتم الإجابة عن هذا السؤال.")));
     if(checked){
       const good=session.answers[q.id]===q.correctChoiceId;
       const feedback=add(el("div","bank-feedback"+(good?"":" bad"),null,{role:"status",tabindex:"-1",id:"bankFeedback"}),el("strong","",good?"إجابة صحيحة":"إجابة غير صحيحة"),mathText("p","",q.explanation));
@@ -877,29 +967,27 @@
     }
     const actions=el("div","q-actions");
     actions.append(button("‹ السابق","bank-secondary",()=>go(session.index-1),session.index===0));
-    if(!checked)actions.append(button("تجاوز السؤال","bank-secondary",()=>session.index+1<total?go(session.index+1):finish()));
-    if(!checked)actions.append(button("تحقق من الإجابة","bank-action",()=>{
+    if(!locked)actions.append(button("تجاوز السؤال","bank-secondary",()=>session.index+1<total?go(session.index+1):finish()));
+    if(!locked)actions.append(button("تحقق من الإجابة","bank-action",()=>{
+      if(settleExpired(q)){render("bankTimeExpired");return;}
       if(!selected)return;
-      session.answers[q.id]=selected;
-      const stat=saved[mode].stats[q.id]||{attempts:0,correct:0};stat.attempts++;if(selected===q.correctChoiceId)stat.correct++;saved[mode].stats[q.id]=stat;
-      if(selected!==q.correctChoiceId)saved[mode].mistakes[q.id]=selected;else delete saved[mode].mistakes[q.id];
-      persist();if(mode==="verified")recordStreak();render("bankFeedback");
+      submitAnswer(q,selected);pauseCurrentTimer();render("bankFeedback");
     },!selected,{id:"bankCheck"}));
     else actions.append(button(session.index+1===total?"عرض النتيجة ←":"التالي ←","bank-action",()=>session.index+1<total?go(session.index+1):finish(),false,{id:"bankNext"}));
     question.append(actions);
     const aside=add(el("aside","bank-panel q-aside"),el("h3","","أسئلة التدريب"),el("p","","انتقل إلى أي سؤال"));
     const nav=el("div","q-nav"),windowSize=20,windowStart=Math.floor(session.index/windowSize)*windowSize,windowEnd=Math.min(total,windowStart+windowSize);
     session.ids.slice(windowStart,windowEnd).forEach((id,offset)=>{
-      const i=windowStart+offset,item=findQuestion(id),answer=session.answers[id],current=i===session.index;
-      nav.append(button(arab(i+1)+(answer?(answer===item.correctChoiceId?" ✓":" ×"):""),(answer?(answer===item.correctChoiceId?"completed":"incorrect"):"")+(current?" current":""),()=>go(i),false,{"aria-current":current?"step":"false","aria-label":"السؤال "+arab(i+1)}));
+      const i=windowStart+offset,item=findQuestion(id),answer=session.answers[id],current=i===session.index,timedOut=session.expired?.[id]===true;
+      nav.append(button(arab(i+1)+(answer?(answer===item.correctChoiceId?" ✓":" ×"):timedOut?" –":""),(answer?(answer===item.correctChoiceId?"completed":"incorrect"):timedOut?"timed-out":"")+(current?" current":""),()=>go(i),false,{"aria-current":current?"step":"false","aria-label":"السؤال "+arab(i+1)}));
     });
     if(total>windowSize)aside.append(add(el("div","bank-nav-window"),button("السابق","bank-secondary",()=>go(Math.max(0,windowStart-windowSize)),windowStart===0,{"aria-label":"مجموعة الأسئلة السابقة"}),el("span","bank-count",arab(windowStart+1)+"–"+arab(windowEnd)),button("التالي","bank-secondary",()=>go(windowEnd),windowEnd===total,{"aria-label":"مجموعة الأسئلة التالية"})));
     aside.append(nav,add(el("div","q-legend"),el("span","","صحيح"),el("span","","الحالي"),el("span","","لم يُحل")),button("إنهاء التدريب","bank-secondary",finish,false,{id:"bankFinish"}));
     root.append(add(el("div","solve-grid"),question,aside));
     if(focusId)requestAnimationFrame(()=>document.getElementById(focusId)?.focus({preventScroll:true}));
   }
-  function go(index){if(index<0||index>=session.ids.length)return;session.index=index;transition("solve");}
-  function finish(){session.finished=true;transition("result");}
+  function go(index){if(index<0||index>=session.ids.length)return;if(index!==session.index)pauseCurrentTimer();session.index=index;persistTimed();transition("solve");}
+  function finish(){pauseCurrentTimer();session.finished=true;persistTimed();transition("result");}
   function stats(label,n,sub){
     return add(el("div","bank-panel result-stat"),el("p","",label),el("strong","",n),el("p","",sub));
   }
@@ -916,7 +1004,7 @@
   function result(){
     if(!session||!session.finished){view="landing";landing();return;}
     const all=session.ids.map(findQuestion).filter(Boolean),checked=all.filter(q=>session.answers[q.id]!==undefined),correct=checked.filter(q=>session.answers[q.id]===q.correctChoiceId),wrong=checked.filter(q=>session.answers[q.id]!==q.correctChoiceId),unanswered=all.length-checked.length;
-    root.append(hero("نتيجتك في "+session.title,"مراجعة الإجابات والتدريب على النقاط التي تحتاج إلى تحسين.","ASTER • REVIEW",button("↻ أعد المحاولة","bank-action",()=>start(all,session.title,{count:all.length}))));
+    root.append(hero("نتيجتك في "+session.title,"مراجعة الإجابات والتدريب على النقاط التي تحتاج إلى تحسين.","ASTER • REVIEW",button("↻ أعد المحاولة","bank-action",()=>start(all,session.title,{count:all.length,timed:session.timed===true}))));
     const percent=all.length?Math.round(correct.length/all.length*100):0;
     root.append(add(el("div","result-top"),stats("النتيجة",arab(percent)+"٪",arab(correct.length)+" من "+arab(all.length)+" أسئلة"),stats("إجابات صحيحة",arab(correct.length),"إجابات تم التحقق منها"),stats("إجابات خاطئة",arab(wrong.length),arab(unanswered)+" لم تتم الإجابة")));
     root.append(add(el("div","bank-row"),el("h2","","مراجعة الإجابات"),el("span","q-pill","الأخطاء أولًا")));
@@ -965,6 +1053,7 @@
     });
   }
   function render(focusId){
+    stopTimer();
     const reopen=activeScratch;
     if(closeScratch)closeScratch(false);
     if(closeFolder)closeFolder();
@@ -980,6 +1069,7 @@
     }
   }
   async function route(){
+    stopTimer();
     if(closeScratch)closeScratch(false);
     if(closeFolder)closeFolder();
     renderStreak();
@@ -995,7 +1085,7 @@
   window.addEventListener("hashchange",route);
   window.addEventListener("focus",renderStreak);
   window.addEventListener("storage",e=>{if(e.key===streakKey||e.key===null){streakDays=new Set();renderStreak();}if(e.key===bookmarkKey||e.key===folderKey||e.key===null){folders=readFolders();bookmarks=unionBookmarks(folders);if(!root.hidden)render();}});
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden)renderStreak();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){renderStreak();if(view==="solve"&&session?.timed&&!root.hidden){const q=findQuestion(session.ids[session.index]);if(q&&settleExpired(q))render("bankTimeExpired");}}});
   setInterval(()=>{if(!document.hidden)renderStreak();},60000);
   route();
 })();
