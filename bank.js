@@ -484,7 +484,7 @@
   function diagnosticLanding(){
     if(mode!=="verified")return;
     const available=verifiedDiagAvailable(), count=available?diagnosticSet().length:0;
-    const info=add(el("div","bank-diagnostic-copy"),el("span","bank-kicker","ASTER • LEVEL CHECK"),el("h2","","تحديد المستوى"),el("p","","اختبار تشخيصي قصير يختار أفكارًا مختلفة من الدروس، ثم يقترح تدريبًا مناسبًا للإجابات. لا يحتاج إلى حساب."));
+    const info=add(el("div","bank-diagnostic-copy"),el("span","bank-kicker","ASTER • LEVEL CHECK"),el("h2","","تحديد المستوى"),el("p","","اختبار تشخيصي قصير يختار أفكارًا مختلفة من الدروس، ثم يقترح تدريبًا مناسبًا للإجابات."));
     info.append(el("p","bank-count",available?(arab(count)+" سؤالًا • جميع الدروس الـ"+arab(12)+" • لا توقيت إجباري"):"يتاح التشخيص بعد توفر أسئلة مراجعة في جميع الدروس."));
     if(diag)info.append(el("p","bank-count",diag.done?"توجد نتيجة تشخيص محفوظة في هذا المتصفح.":"تمت الإجابة عن "+arab(diagAnswered())+" من "+arab(diag.ids.length)+" سؤالًا."));
     const actions=add(el("div","diag-actions"),button(diag?(diag.done?"عرض نتيجة تحديد المستوى":"متابعة التشخيص"):"ابدأ التشخيص","bank-action",()=>launchDiagnostic(),!available,{id:"bankDiagnosticStart"}));

@@ -58,6 +58,8 @@ body.bank-open main > :not(#bankPrototype){display:none!important}
 #bankPrototype button,#bankPrototype select,#bankPrototype input{font-family:inherit}
 #bankPrototype button{cursor:pointer}
 #bankPrototype button:disabled{opacity:.62;cursor:not-allowed}
+/* Static route headings retain programmatic focus without a decorative outline. */
+#bankPrototype h1[tabindex="-1"]:focus{outline:none}
 #bankPrototype button:focus-visible,#bankPrototype a:focus-visible,#bankPrototype select:focus-visible,#bankPrototype input:focus-visible,#bankPrototype summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 #bankPrototype .bank-tile .tile-link{border:0;background:none;padding:3px 5px;font:600 13px inherit}
 #bankPrototype .bank-tile .tile-link:disabled{color:var(--muted);opacity:1}
