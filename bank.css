@@ -374,3 +374,53 @@ html[data-theme="light"] #bankPrototype .bank-result-encouragement h3{color:#1A4
 }
 
 #bankPrototype #bankDailyFeedback{scroll-margin-top:140px;scroll-margin-bottom:12px}
+
+/* Local, reviewed bank explanation; native modal preserves existing practice state. */
+#bankPrototype .bank-question-tools{align-items:center;gap:9px;flex-wrap:wrap}
+#bankPrototype .bank-explain-entry{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+#bankPrototype .bank-explain-open{color:var(--gold);font-size:13px;padding:8px 13px;min-height:40px}
+#bankPrototype .bank-explain-lock{color:var(--muted);font-size:11px;line-height:1.5}
+#bankPrototype .bank-review-explain{grid-column:1/-1;display:flex;justify-content:flex-start}
+.bank-explain-dialog{width:min(650px,calc(100% - 24px));max-height:calc(100dvh - 24px);margin:auto;padding:0;color:var(--white);background:var(--surface);border:1px solid var(--border);border-radius:18px;overflow:auto;overscroll-behavior:contain;direction:rtl;box-shadow:0 18px 70px #0009}
+.bank-explain-dialog::backdrop{background:rgba(4,9,20,.82)}
+#bankPrototype .bank-explain-header{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 17px;background:var(--surface);border-bottom:1px solid var(--border)}
+.bank-explain-title{display:flex;align-items:center;gap:9px;min-width:0}
+.bank-explain-avatar{width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border-radius:12px;background:var(--bank-shade);border:1px solid var(--gold);color:var(--gold);font-size:24px}
+.bank-explain-title h2{font-size:19px;line-height:1.4}
+.bank-explain-title p{color:var(--muted);font-size:12px}
+#bankPrototype .bank-explain-close{white-space:nowrap;padding:8px 11px;min-height:42px;font-size:12px}
+.bank-explain-content{padding:15px 17px;display:grid;gap:13px}
+.bank-explain-provenance{display:grid;gap:4px}
+.bank-explain-badge{width:max-content;max-width:100%;padding:4px 9px;border-radius:7px;border:1px solid var(--border);background:var(--bank-shade);color:var(--gold);font-size:12px;font-weight:600}
+.bank-explain-provenance p{color:var(--muted);font-size:12px;line-height:1.7}
+.bank-explain-original,.bank-explain-answer,.bank-explain-similar{padding:13px;border-radius:13px;background:var(--bank-panel);border:1px solid var(--border);min-width:0}
+.bank-explain-original .q-diagram,.bank-explain-mini-question .q-diagram{margin:10px 0 0;background:var(--surface)}
+#bankPrototype .bank-explain-dialog .q-diagram svg{max-height:180px;min-height:0}
+.bank-explain-prompt{font-size:15px;line-height:1.8;font-weight:600;margin-top:5px;overflow-wrap:anywhere}
+.bank-explain-answer{border-inline-start:3px solid var(--gold)}
+.bank-explain-answer h3,.bank-explain-similar h3{font-size:16px;margin:0 0 7px}
+.bank-explain-correct{color:var(--bank-positive);font-size:14px;font-weight:700}
+.bank-explain-text{font-size:14px;line-height:1.8;margin:6px 0 9px;overflow-wrap:anywhere}
+#bankPrototype .bank-explain-answer .bank-law-link{font-size:12px;min-height:38px;padding:6px 11px}
+.bank-explain-similar{background:var(--surface)}
+.bank-explain-similar-head{display:flex;align-items:start;justify-content:space-between;gap:7px}
+.bank-explain-mini-body{margin-top:10px}
+.bank-explain-mini-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.bank-explain-note{margin-top:9px;line-height:1.6}
+#bankPrototype #bankExplainMiniFeedback{scroll-margin-top:95px}
+@media(max-width:480px){
+ .bank-explain-dialog{width:calc(100% - 16px);max-height:calc(100dvh - 16px);border-radius:14px}
+ #bankPrototype .bank-explain-header{padding:12px}
+ .bank-explain-content{padding:12px;gap:10px}
+ .bank-explain-original,.bank-explain-answer,.bank-explain-similar{padding:10px}
+ .bank-explain-title h2{font-size:17px}
+ .bank-explain-title p{font-size:11px}
+ .bank-explain-avatar{width:37px;height:37px;font-size:21px}
+ #bankPrototype .bank-explain-dialog .bank-explain-mini-options:has(.q-option.correct){grid-template-columns:1fr}
+ #bankPrototype .bank-explain-dialog .option-mark{white-space:nowrap}
+}
+
+.bank-explain-original-choices{margin-top:9px;font-size:12px;color:var(--muted)}
+.bank-explain-original-choices summary{cursor:pointer;color:var(--gold);padding:3px 0}
+.bank-explain-choice-list{margin:7px 0 0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0}
+.bank-explain-choice-list li{display:flex;gap:6px;align-items:center;padding:7px;border:1px solid var(--border);border-radius:7px;background:var(--surface);color:var(--white);overflow-wrap:anywhere;font-size:13px}
