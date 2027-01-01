@@ -93,6 +93,98 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!assistantInput || !assistantSend || !assistantMessages) return;
 
+  const assistantImage = document.getElementById("assistantImage");
+  const assistantAttach = document.getElementById("assistantAttach");
+  const imagePreview = document.getElementById("assistantImagePreview");
+  const previewImg = document.getElementById("assistantPreviewImg");
+  const removeImage = document.getElementById("assistantRemoveImage");
+  const resetChat = document.getElementById("assistantReset");
+  const inputStatus = document.getElementById("assistantInputStatus");
+  const history = [];
+  const storageKey="aster_ai_chat_v2";
+  let pendingImage = null;
+  let lastFailed = null;
+  let preparingImage = false;
+  let imageVersion = 0;
+  let busy = false;
+  let speakingButton = null;
+  const initialContent = assistantMessages.firstElementChild?.cloneNode(true);
+  const apiUrl = "https://aster.charity009p.workers.dev";
+
+  function updateControls() {
+    assistantSend.disabled = busy || preparingImage || (!assistantInput.value.trim() && !pendingImage);
+    if (assistantAttach) assistantAttach.disabled = busy || preparingImage;
+    if (assistantImage) assistantImage.disabled = busy || preparingImage;
+    if (removeImage) removeImage.disabled = busy;
+    if (resetChat) resetChat.disabled = busy;
+    assistantSend.textContent = busy ? "جارٍ الإرسال…" : "إرسال ↑";
+  }
+  function showStatus(text) { if (inputStatus) inputStatus.textContent = text || ""; }
+  function clearImage() {
+    pendingImage = null;
+    imageVersion++;
+    preparingImage = false;
+    if (assistantImage) assistantImage.value = "";
+    if (previewImg) previewImg.removeAttribute("src");
+    if (imagePreview) imagePreview.hidden = true;
+    showStatus("");
+    updateControls();
+  }
+  function showImage(image) {
+    pendingImage = image;
+    previewImg.src = "data:" + image.mimeType + ";base64," + image.data;
+    imagePreview.hidden = false;
+    updateControls();
+  }
+  async function prepareImage(file) {
+    if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("اختاري صورة JPG أو PNG أو WebP.");
+    if (file.size > 15 * 1024 * 1024) throw new Error("حجم الصورة كبير؛ اختاري صورة أصغر من 15 ميغابايت.");
+    const url = URL.createObjectURL(file);
+    try {
+      const img = new Image();
+      await new Promise((resolve,reject) => {img.onload = resolve; img.onerror = () => reject(new Error("تعذّر فتح الصورة.")); img.src = url;});
+      let scale = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = document.createElement("canvas");
+      let encoded;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        encoded = canvas.toDataURL("image/jpeg", 0.88 - attempt * 0.08);
+        const data = encoded.split(",")[1];
+        if (data && data.length <= 2_800_000) return {mimeType: "image/jpeg", data};
+        scale *= 0.82;
+      }
+      throw new Error("لم نتمكن من ضغط الصورة. قصّي الجزء الخاص بالسؤال وحاولي مجددًا.");
+    } finally { URL.revokeObjectURL(url); }
+  }
+  assistantAttach?.addEventListener("click", () => assistantImage.click());
+  assistantImage?.addEventListener("change", async () => {
+    const file = assistantImage.files[0];
+    if (!file) return;
+    const version = ++imageVersion;
+    preparingImage = true; showStatus("جارٍ تجهيز الصورة…"); updateControls();
+    try {
+      const image = await prepareImage(file);
+      if (version === imageVersion) { showImage(image); showStatus(""); }
+    } catch (err) { if (version === imageVersion) showStatus(err.message); }
+    finally { if (version === imageVersion) { preparingImage = false; updateControls(); } assistantImage.value = ""; }
+  });
+  removeImage?.addEventListener("click", clearImage);
+  assistantInput.addEventListener("input", updateControls);
+  resetChat?.addEventListener("click", () => {
+    if (busy) return;
+    if (history.length && !window.confirm("تبدئين محادثة جديدة؟ سيُمسح سياق المحادثة الحالية.")) return;
+    history.length = 0; try{localStorage.removeItem(storageKey);}catch{} lastFailed = null; clearImage(); assistantInput.value = "";
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    speakingButton = null;
+    assistantMessages.replaceChildren(...(initialContent ? [initialContent.cloneNode(true)] : []));
+    updateControls(); assistantInput.focus();
+  });
+  updateControls();
+
   const SVG_NS = "http://www.w3.org/2000/svg";
 
   // =========================
@@ -104,6 +196,7 @@ document.addEventListener("DOMContentLoaded", function () {
       triangle: "مثلث",
       right_triangle: "مثلث قائم الزاوية",
       polygon: "مضلع هندسي",
+      lines: "الزوايا والمستقيمات",
       square: "مربع",
       rectangle: "مستطيل",
       rhombus: "معين",
@@ -202,7 +295,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     drawing.appendChild(svg);
-
+    const note=document.createElement("div");
+    note.className="geometry-caption";
+    note.textContent="رسم توضيحي؛ اعتمد القياسات المكتوبة لا القياس من الشاشة.";
+    drawing.appendChild(note);
     return { drawing, svg };
   }
 
@@ -222,6 +318,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const allowedTypes = [
       "polygon",
+      "lines",
       "circle",
       "coordinate_plane",
       "solid"
@@ -263,6 +360,8 @@ document.addEventListener("DOMContentLoaded", function () {
       return null;
     }
 
+    if (diagram.type === "lines" && points.length < 2) return null;
+
     if (diagram.type === "circle") {
       if (
         !validNumber(diagram.centerX, 0, 100) ||
@@ -299,6 +398,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
       if (
         diagram.type === "polygon" ||
+        diagram.type === "lines" ||
         diagram.type === "coordinate_plane"
       ) {
         return names.has(edge.from) && names.has(edge.to);
@@ -333,8 +433,8 @@ document.addEventListener("DOMContentLoaded", function () {
     return points.map(function (point) {
       return {
         name: point.name,
-        x: 30 + point.x * 3,
-        y: 20 + (100 - point.y) * 2
+        x: 80 + point.x * 2,
+        y: 30 + (100 - point.y) * 2
       };
     });
   }
@@ -384,96 +484,99 @@ document.addEventListener("DOMContentLoaded", function () {
   // رسم المضلعات
   // =========================
 
+  // Match right-triangle geometry to confirmed leg lengths when both are numeric.
+  function preciseRightTriangle(diagram) {
+    if (diagram.points.length!==3 || !diagram.rightAngleAt) return diagram.points;
+    const vertex=diagram.points.find(p=>p.name===diagram.rightAngleAt);
+    const others=diagram.points.filter(p=>p!==vertex);
+    if (!vertex||others.length!==2) return diagram.points;
+    const arabic="٠١٢٣٤٥٦٧٨٩",persian="۰۱۲۳۴۵۶۷۸۹";
+    function numericLabel(label){
+      const value=String(label||"").trim().replace(/[٠-٩]/g,d=>arabic.indexOf(d)).replace(/[۰-۹]/g,d=>persian.indexOf(d)).replace(/٫/g,".");
+      const m=value.match(/^(\d+(?:\.\d+)?)\s*(سم|cm|م|m|مم|mm|كم|km)?$/i);
+      return m&&Number(m[1])>0 ? {value:Number(m[1]),unit:(m[2]||"").toLowerCase().replace(/^cm$/,"سم").replace(/^mm$/,"مم").replace(/^m$/,"م").replace(/^km$/,"كم")} : null;
+    }
+    const lengths=others.map(p=>numericLabel(diagram.edges.find(e=>(e.from===vertex.name&&e.to===p.name)||(e.to===vertex.name&&e.from===p.name))?.label));
+    let u=[others[0].x-vertex.x,others[0].y-vertex.y],v=[others[1].x-vertex.x,others[1].y-vertex.y];
+    const lu=Math.hypot(...u),lv=Math.hypot(...v);
+    if(!lu||!lv)return diagram.points;
+    u=u.map(x=>x/lu);
+    let perpendicular=[-u[1],u[0]];
+    if(perpendicular[0]*v[0]+perpendicular[1]*v[1]<0)perpendicular=perpendicular.map(x=>-x);
+    const useMeasurements=lengths.every(Boolean)&&lengths[0].unit===lengths[1].unit;
+    const lens=useMeasurements?lengths.map(x=>x.value):[lu,lv];
+    const scale=74/Math.max(...lens);
+    const positions=[[0,0],[u[0]*lens[0]*scale,u[1]*lens[0]*scale],[perpendicular[0]*lens[1]*scale,perpendicular[1]*lens[1]*scale]];
+    const allX=positions.map(p=>p[0]),allY=positions.map(p=>p[1]);
+    const offsetX=50-(Math.min(...allX)+Math.max(...allX))/2,offsetY=50-(Math.min(...allY)+Math.max(...allY))/2;
+    const map=new Map([[vertex.name,positions[0]],[others[0].name,positions[1]],[others[1].name,positions[2]]]);
+    return diagram.points.map(p=>({...p,x:map.get(p.name)[0]+offsetX,y:map.get(p.name)[1]+offsetY}));
+  }
+
   function renderPolygon(diagram) {
-    const { drawing, svg } = createDrawing(
-      diagram.shape || "الشكل الهندسي",
-      diagram.type
-    );
-
-    const points = mapPoints(diagram.points);
-    const pointMap = new Map();
-
-    points.forEach(function (point) {
-      pointMap.set(point.name, point);
-    });
-
-    const polygon = createSVGElement("polygon", {
-      points: points.map(p => `${p.x},${p.y}`).join(" "),
-      fill: "rgba(245,200,75,0.10)",
-      stroke: "#f5c84b",
-      "stroke-width": 3,
-      "stroke-linejoin": "round"
-    });
-
-    svg.appendChild(polygon);
-
-    diagram.edges.forEach(function (edge) {
-      const from = pointMap.get(edge.from);
-      const to = pointMap.get(edge.to);
-
-      if (!from || !to || !edge.label) return;
-
-      const middleX = (from.x + to.x) / 2;
-      const middleY = (from.y + to.y) / 2;
-
-      const dx = to.y - from.y;
-      const dy = from.x - to.x;
-      const length = Math.hypot(dx, dy) || 1;
-
-      addSVGText(
-        svg,
-        edge.label,
-        middleX + (dx / length) * 15,
-        middleY + (dy / length) * 15,
-        "geometry-edge-label"
-      );
-    });
-
-    if (diagram.rightAngleAt) {
-      const index = points.findIndex(
-        p => p.name === diagram.rightAngleAt
-      );
-
-      if (index !== -1) {
-        drawRightAngle(
-          svg,
-          points[index],
-          points[(index - 1 + points.length) % points.length],
-          points[(index + 1) % points.length]
-        );
+    const { drawing, svg } = createDrawing(diagram.shape || "الشكل الهندسي", diagram.type);
+    const points = mapPoints(preciseRightTriangle(diagram));
+    const pointMap = new Map(points.map(p => [p.name,p]));
+    const center = {x: points.reduce((sum,p)=>sum+p.x,0)/points.length, y: points.reduce((sum,p)=>sum+p.y,0)/points.length};
+    const isPolygon = diagram.type === "polygon";
+    if (isPolygon) {
+      svg.appendChild(createSVGElement("polygon", {
+        points: points.map(p=>p.x+","+p.y).join(" "),
+        fill:"rgba(245,200,75,0.10)", stroke:"#f5c84b", "stroke-width":2.5, "stroke-linejoin":"round"
+      }));
+    }
+    for (const edge of diagram.edges) {
+      const from = pointMap.get(edge.from), to = pointMap.get(edge.to);
+      if (!from || !to || from === to) continue;
+      const index1 = points.indexOf(from), index2 = points.indexOf(to);
+      const side = isPolygon && (Math.abs(index1-index2)===1 || Math.abs(index1-index2)===points.length-1);
+      if (!side || edge.style === "dashed") {
+        svg.appendChild(createSVGElement("line", {
+          x1:from.x,y1:from.y,x2:to.x,y2:to.y,stroke:"#f5c84b","stroke-width":2.5,
+          ...(edge.style === "dashed" ? {"stroke-dasharray":"5 4"} : {})
+        }));
+      }
+      if (edge.label) {
+        const mx=(from.x+to.x)/2, my=(from.y+to.y)/2;
+        let nx=to.y-from.y, ny=from.x-to.x, len=Math.hypot(nx,ny)||1;
+        nx/=len; ny/=len;
+        if ((mx-center.x)*nx+(my-center.y)*ny<0) {nx=-nx;ny=-ny;}
+        addSVGText(svg,edge.label,mx+nx*16,my+ny*16,"geometry-edge-label");
       }
     }
-
-    diagram.angles.forEach(function (angle) {
-      const point = pointMap.get(angle.at);
-      if (!point) return;
-
-      addSVGText(
-        svg,
-        angle.label,
-        point.x + 23,
-        point.y + 20,
-        "geometry-angle-label"
-      );
-    });
-
-    points.forEach(function (point) {
-      svg.appendChild(createSVGElement("circle", {
-        cx: point.x,
-        cy: point.y,
-        r: 4,
-        fill: "#f5c84b"
+    function findNeighbors(point, angle) {
+      const explicit = [pointMap.get(angle?.from),pointMap.get(angle?.to)];
+      if (explicit.every(Boolean)) return explicit;
+      if (isPolygon) {
+        const i=points.indexOf(point); return [points[(i-1+points.length)%points.length],points[(i+1)%points.length]];
+      }
+      return [...new Set(diagram.edges.filter(e=>e.from===point.name || e.to===point.name)
+        .map(e=>pointMap.get(e.from===point.name?e.to:e.from)).filter(Boolean))].slice(0,2);
+    }
+    for (const angle of diagram.angles) {
+      const at=pointMap.get(angle.at); if (!at) continue;
+      const [prev,next]=findNeighbors(at,angle);
+      if (!prev || !next || prev===next) continue;
+      const a=Math.atan2(prev.y-at.y,prev.x-at.x), b=Math.atan2(next.y-at.y,next.x-at.x);
+      let delta=((b-a+Math.PI*3)%(Math.PI*2))-Math.PI;
+      const radius=Math.min(25,Math.hypot(prev.x-at.x,prev.y-at.y)/3,Math.hypot(next.x-at.x,next.y-at.y)/3);
+      if (!radius) continue;
+      if (at.name === diagram.rightAngleAt) drawRightAngle(svg,at,prev,next);
+      else svg.appendChild(createSVGElement("path",{
+        d:"M "+(at.x+radius*Math.cos(a))+" "+(at.y+radius*Math.sin(a))+" A "+radius+" "+radius+" 0 0 "+(delta>=0?1:0)+" "+(at.x+radius*Math.cos(a+delta))+" "+(at.y+radius*Math.sin(a+delta)),
+        fill:"none",stroke:"#f5c84b","stroke-width":1.8
       }));
-
-      addSVGText(
-        svg,
-        point.name,
-        point.x + 13,
-        point.y - 13,
-        "geometry-point-label"
-      );
-    });
-
+      if (angle.label) addSVGText(svg,angle.label,at.x+(radius+14)*Math.cos(a+delta/2),at.y+(radius+14)*Math.sin(a+delta/2),"geometry-angle-label");
+    }
+    if (diagram.rightAngleAt && !diagram.angles.some(a=>a.at===diagram.rightAngleAt)) {
+      const at=pointMap.get(diagram.rightAngleAt);
+      if (at) {const [prev,next]=findNeighbors(at);if(prev&&next)drawRightAngle(svg,at,prev,next);}
+    }
+    for (const point of points) {
+      svg.appendChild(createSVGElement("circle",{cx:point.x,cy:point.y,r:3,fill:"#f5c84b"}));
+      const dx=point.x-center.x, dy=point.y-center.y, d=Math.hypot(dx,dy);
+      addSVGText(svg,point.name,point.x+(d?dx/d*14:12),point.y+(d?dy/d*14:-12),"geometry-point-label");
+    }
     return drawing;
   }
 
@@ -487,9 +590,9 @@ document.addEventListener("DOMContentLoaded", function () {
       diagram.type
     );
 
-    const cx = 30 + diagram.centerX * 3;
-    const cy = 20 + (100 - diagram.centerY) * 2;
-    const radius = diagram.radius * 1.8;
+    const radius = Math.min(diagram.radius * 1.8, 90);
+    const cx = Math.max(radius + 18, Math.min(342 - radius, 80 + diagram.centerX * 2));
+    const cy = Math.max(radius + 18, Math.min(242 - radius, 30 + (100 - diagram.centerY) * 2));
 
     svg.appendChild(createSVGElement("circle", {
       cx,
@@ -545,13 +648,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (
       diagram.type === "circle" &&
       diagram.shape &&
-      diagram.shape.includes("قطاع") &&
+      (diagram.shape.includes("قطاع") || diagram.shape.toLowerCase().includes("sector")) &&
       diagram.startAngle !== diagram.endAngle
     ) {
       const x2 = cx + radius * Math.cos(end);
       const y2 = cy - radius * Math.sin(end);
 
-      const largeArc = Math.abs(end - start) > Math.PI ? 1 : 0;
+      const sweep = ((end - start) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const largeArc = sweep > Math.PI ? 1 : 0;
 
       const path = createSVGElement("path", {
         d: `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} 0 ${x2} ${y2} Z`,
@@ -561,6 +665,8 @@ document.addEventListener("DOMContentLoaded", function () {
       });
 
       svg.insertBefore(path, svg.firstChild);
+      const mid = start + sweep/2;
+      addSVGText(svg, Math.round(sweep*180/Math.PI) + "°", cx+radius*0.48*Math.cos(mid), cy-radius*0.48*Math.sin(mid), "geometry-angle-label");
     }
 
     return drawing;
@@ -576,83 +682,32 @@ document.addEventListener("DOMContentLoaded", function () {
       diagram.type
     );
 
-    const left = 40;
-    const right = 335;
-    const top = 20;
-    const bottom = 225;
-
-    const xRange = diagram.xMax - diagram.xMin;
-    const yRange = diagram.yMax - diagram.yMin;
-
-    function mapX(value) {
-      return left + ((value - diagram.xMin) / xRange) * (right - left);
+    const xRange=diagram.xMax-diagram.xMin, yRange=diagram.yMax-diagram.yMin;
+    const scale=Math.min(270/xRange,190/yRange);
+    const left=180-xRange*scale/2, right=180+xRange*scale/2;
+    const top=125-yRange*scale/2, bottom=125+yRange*scale/2;
+    const mapX=x=>left+(x-diagram.xMin)*scale, mapY=y=>bottom-(y-diagram.yMin)*scale;
+    const axisX=mapX(Math.max(diagram.xMin,Math.min(diagram.xMax,0)));
+    const axisY=mapY(Math.max(diagram.yMin,Math.min(diagram.yMax,0)));
+    const tickStep=range=>{const rough=range/7,power=10**Math.floor(Math.log10(rough)),v=rough/power;return (v<=1?1:v<=2?2:v<=5?5:10)*power;};
+    for(let x=Math.ceil(diagram.xMin/tickStep(xRange))*tickStep(xRange),i=0;x<=diagram.xMax+1e-8&&i<30;x+=tickStep(xRange),i++){
+      const px=mapX(x);
+      svg.appendChild(createSVGElement("line",{x1:px,y1:top,x2:px,y2:bottom,stroke:"rgba(255,255,255,0.13)","stroke-width":1}));
+      if(Math.abs(x)>1e-8)addSVGText(svg,+x.toFixed(2),px,axisY+12,"geometry-angle-label");
     }
-
-    function mapY(value) {
-      return bottom - ((value - diagram.yMin) / yRange) * (bottom - top);
+    for(let y=Math.ceil(diagram.yMin/tickStep(yRange))*tickStep(yRange),i=0;y<=diagram.yMax+1e-8&&i<30;y+=tickStep(yRange),i++){
+      const py=mapY(y);
+      svg.appendChild(createSVGElement("line",{x1:left,y1:py,x2:right,y2:py,stroke:"rgba(255,255,255,0.13)","stroke-width":1}));
+      if(Math.abs(y)>1e-8)addSVGText(svg,+y.toFixed(2),axisX-12,py,"geometry-angle-label");
     }
-
-    // خطوط الشبكة الرأسية
-    for (let i = 0; i <= 10; i++) {
-      const x = left + (i / 10) * (right - left);
-
-      svg.appendChild(createSVGElement("line", {
-        x1: x,
-        y1: top,
-        x2: x,
-        y2: bottom,
-        stroke: "rgba(255,255,255,0.10)",
-        "stroke-width": 1
-      }));
-    }
-
-    // خطوط الشبكة الأفقية
-    for (let i = 0; i <= 8; i++) {
-      const y = top + (i / 8) * (bottom - top);
-
-      svg.appendChild(createSVGElement("line", {
-        x1: left,
-        y1: y,
-        x2: right,
-        y2: y,
-        stroke: "rgba(255,255,255,0.10)",
-        "stroke-width": 1
-      }));
-    }
-
-    // تحديد مكان المحورين
-    const axisX = diagram.xMin <= 0 && diagram.xMax >= 0
-      ? mapX(0)
-      : left;
-
-    const axisY = diagram.yMin <= 0 && diagram.yMax >= 0
-      ? mapY(0)
-      : bottom;
-
-    svg.appendChild(createSVGElement("line", {
-      x1: left,
-      y1: axisY,
-      x2: right,
-      y2: axisY,
-      stroke: "#f5c84b",
-      "stroke-width": 2
-    }));
-
-    svg.appendChild(createSVGElement("line", {
-      x1: axisX,
-      y1: bottom,
-      x2: axisX,
-      y2: top,
-      stroke: "#f5c84b",
-      "stroke-width": 2
-    }));
-
-    addSVGText(svg, "X", right - 5, axisY - 12, "geometry-point-label");
-    addSVGText(svg, "Y", axisX + 12, top + 8, "geometry-point-label");
-
+    if(diagram.yMin<=0&&diagram.yMax>=0) svg.appendChild(createSVGElement("line",{x1:left,y1:axisY,x2:right,y2:axisY,stroke:"#f5c84b","stroke-width":2}));
+    if(diagram.xMin<=0&&diagram.xMax>=0) svg.appendChild(createSVGElement("line",{x1:axisX,y1:bottom,x2:axisX,y2:top,stroke:"#f5c84b","stroke-width":2}));
+    addSVGText(svg,"س",Math.min(348,right+12),axisY,"geometry-point-label");
+    addSVGText(svg,"ص",axisX,Math.max(9,top-12),"geometry-point-label");
     const mapped = diagram.points.map(function (point) {
       return {
-        name: point.name,
+        name: point.name + " (" + +(diagram.xMin + (point.x/100)*xRange).toFixed(2) + "، " + +(diagram.yMin + (point.y/100)*yRange).toFixed(2) + ")",
+        id: point.name,
         x: mapX(diagram.xMin + (point.x / 100) * xRange),
         y: mapY(diagram.yMin + (point.y / 100) * yRange)
       };
@@ -660,7 +715,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const pointMap = new Map();
 
-    mapped.forEach(p => pointMap.set(p.name, p));
+    mapped.forEach(p => pointMap.set(p.id, p));
 
     // رسم المستقيمات
     diagram.edges.forEach(function (edge) {
@@ -924,6 +979,7 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       switch (valid.type) {
         case "polygon":
+        case "lines":
           return renderPolygon(valid);
 
         case "circle":
@@ -949,119 +1005,93 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================
 
   function formatMathText(text) {
-    return String(text)
-      .replace(/\$\$/g, "")
-      .replace(/\$([^$]+)\$/g, "$1")
-      .replace(/\^2\b/g, "²")
-      .replace(/\^3\b/g, "³")
-      .replace(/\^1\b/g, "¹")
-      .replace(/\sqrt\(([^)]+)\)/g, "√($1)")
-      .replace(/\*/g, " × ");
+    return String(text).replace(/\$\$/g,"").replace(/\$([^$]+)\$/g,"$1")
+      .replace(/\^2\b/g,"²").replace(/\^3\b/g,"³")
+      .replace(/\\sqrt\{([^}]+)\}/g,"√($1)").replace(/\\sqrt\(([^)]+)\)/g,"√($1)")
+      .replace(/\*\*([^*]+)\*\*/g,"$1");
   }
 
-  // =========================
-  // إضافة رسالة
-  // =========================
-
-  function addAssistantMessage(text, type, diagram = null) {
+  function addAssistantMessage(text, type, diagram = null, image = null, options = {}) {
     const message = document.createElement("div");
-
     message.className = "assistant-message " + type;
-
+    if (image) {
+      const thumbnail=document.createElement("img");
+      thumbnail.className="assistant-sent-image"; thumbnail.alt="صورة المسألة المرفقة";
+      thumbnail.src="data:"+image.mimeType+";base64,"+image.data;
+      message.appendChild(thumbnail);
+    }
     const content = document.createElement("div");
     content.className = "assistant-text";
-    content.textContent = formatMathText(text);
-
+    const formatted=formatMathText(text);
+    if (type==="bot-message") {
+      formatted.split("\n").forEach((line,index)=>{
+        if(index)content.appendChild(document.createTextNode("\n"));
+        const node=document.createElement(/^(المعطيات|المطلوب|الفكرة|الحل خطوة بخطوة|الحل|الإجابة|الجواب)\s*[:：]/.test(line.trim())?"strong":"span");
+        node.textContent=line;
+        content.appendChild(node);
+      });
+    } else content.textContent=formatted;
     message.appendChild(content);
-
-    if (type === "bot-message" && diagram) {
-      const drawing = renderDiagram(diagram);
-
-      if (drawing) {
-        message.appendChild(drawing);
-      }
+    if (type==="bot-message"&&diagram) {const drawing=renderDiagram(diagram);if(drawing)message.appendChild(drawing);}
+    if (type==="bot-message"&&!options.error&&"speechSynthesis" in window) {
+      const btn=document.createElement("button");btn.type="button";btn.className="assistant-tool assistant-speak";btn.textContent="🔊 استمع للشرح";
+      btn.addEventListener("click",()=>{
+        if(speakingButton===btn){window.speechSynthesis.cancel();btn.textContent="🔊 استمع للشرح";speakingButton=null;return;}
+        if(speakingButton) speakingButton.textContent="🔊 استمع للشرح";
+        window.speechSynthesis.cancel();
+        const voices=window.speechSynthesis.getVoices(),voice=voices.find(v=>v.lang.toLowerCase()==="ar-sa")||voices.find(v=>v.lang.toLowerCase().startsWith("ar"));
+        if(!voice){showStatus("لم تتوفر قراءة عربية على هذا الجهاز. فعّلي صوتًا عربيًا من إعدادات الجهاز.");return;}
+        const speech=new SpeechSynthesisUtterance(formatted.replace(/×/g," ضرب ").replace(/÷/g," قسمة ").replace(/²/g," تربيع ").replace(/³/g," تكعيب ").replace(/°/g," درجة ").replace(/√/g," جذر "));
+        speech.lang=voice.lang;speech.voice=voice;speech.rate=0.9;speakingButton=btn;btn.textContent="■ إيقاف القراءة";
+        const finish=()=>{if(speakingButton===btn){speakingButton=null;btn.textContent="🔊 استمع للشرح";}};
+        speech.onend=finish;speech.onerror=()=>{finish();showStatus("تعذرت القراءة الصوتية على هذا الجهاز.");};
+        window.speechSynthesis.speak(speech);
+      });
+      message.appendChild(btn);
     }
-
-    assistantMessages.appendChild(message);
-    assistantMessages.scrollTop = assistantMessages.scrollHeight;
+    if(options.retry){
+      const btn=document.createElement("button");btn.type="button";btn.className="assistant-tool";
+      btn.textContent="إعادة المحاولة";btn.addEventListener("click",()=>{if(!busy&&lastFailed===options.retry){message.remove();sendAssistantMessage(options.retry);}});message.appendChild(btn);
+    }
+    assistantMessages.appendChild(message);assistantMessages.scrollTop=assistantMessages.scrollHeight;
+    return message;
   }
 
-  // =========================
-  // إرسال السؤال إلى ASTER
-  // =========================
-
-  async function sendAssistantMessage() {
-    const message = assistantInput.value.trim();
-
-    if (!message || assistantSend.disabled) return;
-
-    addAssistantMessage(message, "user-message");
-
-    assistantInput.value = "";
-    assistantSend.disabled = true;
-    assistantSend.textContent = "جارٍ الإرسال...";
-
-    const loadingMessage = document.createElement("div");
-    loadingMessage.className = "assistant-message bot-message";
-    loadingMessage.textContent = "آستر يفكر...";
-
-    assistantMessages.appendChild(loadingMessage);
-    assistantMessages.scrollTop = assistantMessages.scrollHeight;
-
-    try {
-      const response = await fetch(
-        "https://aster.charity009p.workers.dev",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: message
-          })
-        }
-      );
-
-      const data = await response.json();
-
-      loadingMessage.remove();
-
-      if (!response.ok || !data.answer) {
-        throw new Error(
-          data.details || data.error || "تعذر الحصول على الرد."
-        );
-      }
-
-      addAssistantMessage(
-        data.answer,
-        "bot-message",
-        data.diagram
-      );
-
-    } catch (error) {
-      loadingMessage.remove();
-
-      addAssistantMessage(
-        "حدث خطأ أثناء الاتصال. حاول مرة أخرى بعد قليل.",
-        "bot-message"
-      );
-
-      console.error("ASTER AI Error:", error);
-
-    } finally {
-      assistantSend.disabled = false;
-      assistantSend.textContent = "إرسال ↑";
-      assistantInput.focus();
-    }
+  // Keep at most six exchanges and one latest image while this page is open.
+  function remember(user, response, diagram) {
+    if(user.image)history.forEach(item=>delete item.image);
+    history.push(user,{role:"model",content:response.slice(0,4000),diagram});
+    if(history.length>12)history.splice(0,history.length-12);
+    try{localStorage.setItem(storageKey,JSON.stringify(history.map(({role,content,diagram})=>({role,content,...(role==="model"&&diagram?{diagram}:{})}))));}catch{}
   }
-
-  assistantSend.addEventListener("click", sendAssistantMessage);
-
-  assistantInput.addEventListener("keydown", function (event) {
-    if (event.key === "Enter" && !event.shiftKey) {
-      event.preventDefault();
-      sendAssistantMessage();
+  async function sendAssistantMessage(retry=null) {
+    const message=retry?retry.content:assistantInput.value.trim();
+    const image=retry?retry.image:pendingImage;
+    if(busy||preparingImage||(!message&&!image))return;
+    const user={role:"user",content:message||"اقرأ المسألة الهندسية في هذه الصورة واشرحها.",...(image?{image}: {})};
+    if(!retry)addAssistantMessage(user.content,"user-message",null,image);
+    lastFailed=null;assistantInput.value="";busy=true;clearImage();updateControls();
+    const loading=document.createElement("div");loading.className="assistant-message bot-message";loading.textContent="آستر يفكر…";assistantMessages.appendChild(loading);assistantMessages.scrollTop=assistantMessages.scrollHeight;
+    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90000);
+    try{
+      const outgoingHistory=history.map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
+      const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,...(image?{image}:{})}),signal:abort.signal});
+      const data=await response.json();
+      if(!response.ok||typeof data.answer!=="string"||!data.answer.trim()) throw new Error(response.status===429?"وصلت الخدمة للحد المؤقت من الرسائل. حاولي لاحقًا.":response.status===400||response.status===413?(data.error||"تعذر إرسال السؤال."):"تعذر الحصول على رد. جرّبي مرة أخرى.");
+      loading.remove();remember(user,data.answer,data.diagram);addAssistantMessage(data.answer,"bot-message",data.diagram);
+    }catch(error){
+      loading.remove();lastFailed=user;
+      addAssistantMessage(error.name==="AbortError"?"استغرق الرد وقتًا طويلًا. جرّبي من جديد.":error.message==="Failed to fetch"?"تعذر الاتصال. تأكدي من الإنترنت وجربي مرة أخرى.":error.message,"bot-message",null,null,{error:true,retry:user});
+    }finally{clearTimeout(timer);busy=false;updateControls();assistantInput.focus();}
+  }
+  try{
+    const saved=JSON.parse(localStorage.getItem(storageKey)||"[]");
+    if(Array.isArray(saved))for(const item of saved.slice(-12)){
+      if(!item||!["model","user"].includes(item.role)||typeof item.content!=="string")continue;
+      history.push({role:item.role,content:item.content.slice(0,4000),...(item.role==="model"&&item.diagram?{diagram:item.diagram}:{})});
+      addAssistantMessage(item.content,item.role==="model"?"bot-message":"user-message",item.role==="model"?item.diagram:null);
     }
-  });
-
+  }catch{}
+  assistantSend.addEventListener("click",()=>sendAssistantMessage());
+  assistantInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendAssistantMessage();}});
 });

@@ -662,3 +662,68 @@ a {
   line-height: 1.9;
   overflow-wrap: anywhere;
 }
+
+/* ASTER AI only: controls and readable diagrams, matching the existing design. */
+#assistant .assistant-tool {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  background:rgba(245,200,75,.08);color:var(--gold);font:inherit;font-size:12px;
+  border:1px solid rgba(245,200,75,.25);border-radius:10px;padding:8px 11px;cursor:pointer;
+}
+#assistant .assistant-tool:hover {border-color:var(--gold);background:rgba(245,200,75,.15)}
+#assistant .assistant-tool:focus-visible {outline:2px solid var(--gold);outline-offset:2px}
+#assistant .assistant-tool:disabled {opacity:.5;cursor:wait}
+#assistant .assistant-attach {height:48px;width:48px;flex-shrink:0;padding:0}
+#assistant .assistant-image-preview {display:flex;align-items:center;gap:12px;padding:10px 0;color:var(--muted);font-size:12px}
+#assistant .assistant-image-preview[hidden] {display:none}
+#assistant .assistant-image-preview img,#assistant .assistant-sent-image {border-radius:10px;object-fit:contain;background:#111a2d;border:1px solid var(--border)}
+#assistant .assistant-image-preview img {width:68px;height:54px}
+#assistant .assistant-sent-image {display:block;max-width:100%;max-height:230px;margin:0 auto 8px}
+#assistant .assistant-input-status {font-size:12px;color:var(--gold);line-height:1.7}
+#assistant .assistant-input-status:empty {display:none}
+#assistant .assistant-text strong {color:var(--gold)}
+#assistant .assistant-speak {margin-top:12px}
+#assistant .geometry-drawing svg text {paint-order:stroke;stroke:#111a2d;stroke-width:3px;stroke-linejoin:round}
+#assistant .geometry-drawing svg {direction:ltr}
+#assistant .assistant-message {min-width:0}
+#assistant .assistant-header {flex-wrap:wrap}
+@media(max-width:480px){
+  #assistant .assistant-attach{width:42px;height:44px}
+  #assistant .assistant-tool{font-size:11px;padding:7px 9px}
+  #assistant .assistant-attach{padding:0}
+  #assistant .assistant-message .geometry-drawing{padding:8px}
+  #assistant .assistant-input-area{gap:6px}
+}
+
+#assistant .geometry-caption {color:var(--muted);font-size:11px;line-height:1.6;text-align:center;margin-top:7px;}
+
+/* ASTER: additional lesson cards and social link, within existing palette */
+#lessons .law-box p { overflow-wrap:anywhere; }
+#lessons .law-box .geometry-drawing { margin:10px 0; }
+#lessons .geometry-drawing svg { overflow:visible; }
+.footer .aster-social {display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--gold);border:1px solid rgba(245,200,75,.3);padding:7px 14px;border-radius:12px;margin:8px 0;font-size:13px;}
+.footer .aster-social span {color:inherit;font-size:17px;}
+.footer .aster-social:hover,.footer .aster-social:focus-visible {border-color:var(--gold);background:rgba(245,200,75,.1);}
+
+/* Lesson index and short practice — separate from the planned full bank. */
+#lessons .lesson-index{margin:20px auto 0;max-width:850px;text-align:right;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;}
+#lessons .lesson-index label{display:block;color:var(--gold);font-size:14px;font-weight:600;margin-bottom:6px;}
+#lessons #lessonSearch{width:100%;background:#111a2d;border:1px solid var(--border);border-radius:10px;color:var(--white);font:inherit;padding:10px 13px;}
+#lessons .lesson-index nav{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;}
+#lessons .lesson-index nav a{font-size:12px;border:1px solid rgba(245,200,75,.23);border-radius:8px;color:var(--gold);padding:5px 9px;}
+#lessons .lesson-index nav a:hover{background:rgba(245,200,75,.1);}
+#lessons [hidden]{display:none!important;}
+#lessons article{scroll-margin-top:120px;min-width:0;}
+#lessons .lesson-actions{display:grid;gap:7px;margin:12px 0;}
+#lessons .lesson-actions details{padding:8px 11px;background:#111a2d;border:1px solid rgba(245,200,75,.19);border-radius:10px;}
+#lessons .lesson-actions summary{color:var(--gold);cursor:pointer;font-weight:600;font-size:13px;}
+#lessons .lesson-actions details p{margin:8px 0 3px;color:var(--white);font-size:13px;}
+#lessons .lesson-mini-kicker{color:var(--muted)!important;font-size:11px!important;}
+#lessons .lesson-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0;}
+#lessons .lesson-choice,#lessons .lesson-reset{padding:8px;border-radius:8px;font:inherit;color:var(--white);background:var(--surface-light);border:1px solid var(--border);cursor:pointer;}
+#lessons .lesson-choice:hover:not(:disabled){border-color:var(--gold);}
+#lessons .lesson-choice.correct{border-color:#7bd8a4;background:#174535;}
+#lessons .lesson-choice.incorrect{border-color:#f18f8f;background:#45262d;}
+#lessons .lesson-choice:disabled{cursor:default;}
+#lessons .lesson-feedback{font-size:13px;line-height:1.8;color:var(--white);margin:8px 0;}
+#lessons .lesson-reset{font-size:12px;color:var(--gold);}
+#lessons .lesson-index a:focus-visible,#lessons .lesson-actions summary:focus-visible,#lessons .lesson-choice:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
