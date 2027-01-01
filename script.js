@@ -148,8 +148,8 @@ document.addEventListener("DOMContentLoaded", function () {
     updateControls();
   }
   async function prepareImage(file) {
-    if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("اختاري صورة JPG أو PNG أو WebP.");
-    if (file.size > 15 * 1024 * 1024) throw new Error("حجم الصورة كبير؛ اختاري صورة أصغر من 15 ميغابايت.");
+    if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("يرجى إرفاق صورة بصيغة JPG أو PNG أو WebP.");
+    if (file.size > 15 * 1024 * 1024) throw new Error("حجم الصورة كبير؛ الحد الأقصى ١٥ ميغابايت.");
     const url = URL.createObjectURL(file);
     try {
       const img = new Image();
@@ -168,7 +168,7 @@ document.addEventListener("DOMContentLoaded", function () {
         if (data && data.length <= 2_800_000) return {mimeType: "image/jpeg", data};
         scale *= 0.82;
       }
-      throw new Error("لم نتمكن من ضغط الصورة. قصّي الجزء الخاص بالسؤال وحاولي مجددًا.");
+      throw new Error("تعذّر ضغط الصورة. يمكن قص الجزء الخاص بالسؤال وإعادة المحاولة.");
     } finally { URL.revokeObjectURL(url); }
   }
   assistantAttach?.addEventListener("click", () => assistantImage.click());
@@ -187,7 +187,7 @@ document.addEventListener("DOMContentLoaded", function () {
   assistantInput.addEventListener("input", updateControls);
   resetChat?.addEventListener("click", () => {
     if (busy) return;
-    if (history.length && !window.confirm("هل تريدين مسح سجل المحادثة الحالية؟")) return;
+    if (history.length && !window.confirm("مسح سجل المحادثة الحالية؟")) return;
     history.length = 0; try{localStorage.removeItem(storageKey);}catch{} lastFailed = null; clearImage(); assistantInput.value = "";
 
     assistantMessages.replaceChildren(...(initialContent ? [initialContent.cloneNode(true)] : []));
@@ -272,7 +272,8 @@ document.addEventListener("DOMContentLoaded", function () {
       "dominant-baseline": "middle"
     });
 
-    element.textContent = arabicMath(text).slice(0, 50);
+    element.textContent = arabicMath(text).replace(/\bcm\b/gi,"سم").replace(/\bmm\b/gi,"مم").replace(/\bkm\b/gi,"كم").slice(0, 50);
+    if (/^[−-]?[٠-٩]+(?:[.٫][٠-٩]+)?$/.test(element.textContent)) {element.style.direction="ltr";element.style.unicodeBidi="bidi-override";}
     svg.appendChild(element);
 
     return element;
@@ -304,6 +305,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "aria-label": "رسم هندسي توضيحي"
     });
 
+    svg.dataset.geometryType=type;
     drawing.appendChild(svg);
     const note=document.createElement("div");
     note.className="geometry-caption";
@@ -344,7 +346,8 @@ document.addEventListener("DOMContentLoaded", function () {
       return null;
     }
 
-    const points = diagram.points.slice(0, 12);
+    if (diagram.points.length > 12 || diagram.edges.length > 32 || diagram.angles.length > 24) return null;
+    const points = diagram.points;
     const names = new Set();
 
     for (const point of points) {
@@ -365,7 +368,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     if (
       diagram.type === "polygon" &&
-      (points.length < 3 || points.length > 8)
+      (points.length < 3 || points.length > 12)
     ) {
       return null;
     }
@@ -376,7 +379,7 @@ document.addEventListener("DOMContentLoaded", function () {
       if (
         !validNumber(diagram.centerX, 0, 100) ||
         !validNumber(diagram.centerY, 0, 100) ||
-        !validNumber(diagram.radius, 1, 50)
+        !validNumber(diagram.radius, 1, 50) || !validNumber(diagram.startAngle,0,360) || !validNumber(diagram.endAngle,0,360)
       ) {
         return null;
       }
@@ -411,11 +414,12 @@ document.addEventListener("DOMContentLoaded", function () {
         diagram.type === "lines" ||
         diagram.type === "coordinate_plane"
       ) {
-        return names.has(edge.from) && names.has(edge.to);
+        return edge.from !== edge.to && names.has(edge.from) && names.has(edge.to);
       }
 
       return true;
-    }).slice(0, 16);
+    });
+    if (edges.length !== diagram.edges.length) return null;
 
     const angles = diagram.angles.filter(function (angle) {
       return (
@@ -425,8 +429,11 @@ document.addEventListener("DOMContentLoaded", function () {
         typeof angle.label === "string" &&
         angle.label.length <= 30
       );
-    }).slice(0, 12);
+    });
+    if (angles.length !== diagram.angles.length) return null;
 
+    if (diagram.rightAngleAt && !names.has(diagram.rightAngleAt)) return null;
+    if (diagram.type === "polygon" && !isSimplePolygon(points)) return null;
     return {
       ...diagram,
       points,
@@ -438,6 +445,32 @@ document.addEventListener("DOMContentLoaded", function () {
     };
   }
 
+  function isSimplePolygon(ps) {
+    const cross=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+    const on=(a,b,c)=>Math.abs(cross(a,b,c))<1e-8 && c.x>=Math.min(a.x,b.x)-1e-8 && c.x<=Math.max(a.x,b.x)+1e-8 && c.y>=Math.min(a.y,b.y)-1e-8 && c.y<=Math.max(a.y,b.y)+1e-8;
+    const intersects=(a,b,c,d)=>{const ab=[cross(a,b,c),cross(a,b,d)], cd=[cross(c,d,a),cross(c,d,b)];return (ab[0]*ab[1]<0&&cd[0]*cd[1]<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b);};
+    if(new Set(ps.map(p=>`${p.x},${p.y}`)).size!==ps.length)return false;
+    let area=0;
+    for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length];area+=a.x*b.y-a.y*b.x;for(let j=i+2;j<ps.length;j++){if(i===0&&j===ps.length-1)continue;if(intersects(a,b,ps[j],ps[(j+1)%ps.length]))return false;}}
+    return Math.abs(area)>1e-6;
+  }
+  function normalizeDigits(value){return String(value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/٫/g,'.');}
+  function degreeLabel(label){const m=normalizeDigits(label).trim().match(/^([0-9]+(?:\.[0-9]+)?)\s*(?:°|درجة)$/);return m?Number(m[1]):null;}
+  function verifiedRight(at,a,b){if(!a||!b)return false;const u=[a.x-at.x,a.y-at.y],v=[b.x-at.x,b.y-at.y],n=Math.hypot(...u)*Math.hypot(...v);return n>0&&Math.abs((u[0]*v[0]+u[1]*v[1])/n)<0.02;}
+  // Enrich only using explicit student-provided data.
+  function prepareDiagram(d,question){
+    if(!d||!Array.isArray(d.edges)||!Array.isArray(d.points))return d;
+    const q=normalizeDigits(question), copy={...d,edges:[...d.edges]};
+    if(copy.type==='circle'&&!copy.edges.some(e=>e.label)){
+      const matches=[...q.matchAll(/نصف\s*قطر(?:ها|ه|\s+الدائرة)?\s*(?:يساوي|=|طوله)?\s*(\d+(?:\.\d+)?)\s*(سم|مم|كم|متر|م|cm|mm|km|m)(?![\u0621-\u064aA-Za-z])/g)];
+      if(matches.length===1&&Number(matches[0][1])>0)copy.edges.push({from:'م',to:'نق',label:`${matches[0][1]} ${matches[0][2]}`,style:'solid'});
+    }
+    if(copy.type==='coordinate_plane'&&!copy.edges.length){
+      const m=[...q.matchAll(/قطعة\s+(?:المستقيمة\s+)?([\u0621-\u064aA-Za-z])\s+([\u0621-\u064aA-Za-z])(?=\s|[.،؟!]|$)/g)];
+      if(m.length===1&&m[0][1]!==m[0][2]&&m[0].slice(1,3).every(name=>copy.points.some(p=>p.name===name)))copy.edges.push({from:m[0][1],to:m[0][2],label:'',style:'solid'});
+    }
+    return copy;
+  }
   // تحويل إحداثيات النقاط إلى مساحة SVG
   function mapPoints(points) {
     return points.map(function (point) {
@@ -507,6 +540,11 @@ document.addEventListener("DOMContentLoaded", function () {
       return m&&Number(m[1])>0 ? {value:Number(m[1]),unit:(m[2]||"").toLowerCase().replace(/^cm$/,"سم").replace(/^mm$/,"مم").replace(/^m$/,"م").replace(/^km$/,"كم")} : null;
     }
     const lengths=others.map(p=>numericLabel(diagram.edges.find(e=>(e.from===vertex.name&&e.to===p.name)||(e.to===vertex.name&&e.from===p.name))?.label));
+    const hyp=numericLabel(diagram.edges.find(e=>(e.from===others[0].name&&e.to===others[1].name)||(e.to===others[0].name&&e.from===others[1].name))?.label);
+    if(lengths.every(Boolean)&&hyp&&[...lengths,hyp].every(c=>c.unit===hyp.unit)){
+      const expected=Math.hypot(...lengths.map(c=>c.value));
+      if(Math.abs(expected-hyp.value)>Math.max(0.01,expected*0.015))throw Error('contradictory right-triangle lengths');
+    }
     let u=[others[0].x-vertex.x,others[0].y-vertex.y],v=[others[1].x-vertex.x,others[1].y-vertex.y];
     const lu=Math.hypot(...u),lv=Math.hypot(...v);
     if(!lu||!lv)return diagram.points;
@@ -560,27 +598,29 @@ document.addEventListener("DOMContentLoaded", function () {
       if (isPolygon) {
         const i=points.indexOf(point); return [points[(i-1+points.length)%points.length],points[(i+1)%points.length]];
       }
-      return [...new Set(diagram.edges.filter(e=>e.from===point.name || e.to===point.name)
-        .map(e=>pointMap.get(e.from===point.name?e.to:e.from)).filter(Boolean))].slice(0,2);
+      const incident=[...new Set(diagram.edges.filter(e=>e.from===point.name || e.to===point.name).map(e=>pointMap.get(e.from===point.name?e.to:e.from)).filter(Boolean))];
+      return incident.length===2 ? incident : [];
     }
     for (const angle of diagram.angles) {
       const at=pointMap.get(angle.at); if (!at) continue;
       const [prev,next]=findNeighbors(at,angle);
-      if (!prev || !next || prev===next) continue;
+      if (!prev || !next || prev===next) throw Error("angle rays ambiguous");
       const a=Math.atan2(prev.y-at.y,prev.x-at.x), b=Math.atan2(next.y-at.y,next.x-at.x);
       let delta=((b-a+Math.PI*3)%(Math.PI*2))-Math.PI;
+      const given=degreeLabel(angle.label);
+      if(given!==null){if(given<=0||given>=360)throw Error("unsupported angle");if(given>180)delta-=Math.sign(delta||1)*2*Math.PI;if(Math.abs(Math.abs(delta)*180/Math.PI-given)>4)throw Error("angle label disagrees with geometry");}
       const radius=Math.min(25,Math.hypot(prev.x-at.x,prev.y-at.y)/3,Math.hypot(next.x-at.x,next.y-at.y)/3);
       if (!radius) continue;
-      if (at.name === diagram.rightAngleAt) drawRightAngle(svg,at,prev,next);
+      if (at.name === diagram.rightAngleAt) {if(!verifiedRight(at,prev,next))throw Error("not perpendicular");drawRightAngle(svg,at,prev,next);}
       else svg.appendChild(createSVGElement("path",{
-        d:"M "+(at.x+radius*Math.cos(a))+" "+(at.y+radius*Math.sin(a))+" A "+radius+" "+radius+" 0 0 "+(delta>=0?1:0)+" "+(at.x+radius*Math.cos(a+delta))+" "+(at.y+radius*Math.sin(a+delta)),
+        d:"M "+(at.x+radius*Math.cos(a))+" "+(at.y+radius*Math.sin(a))+" A "+radius+" "+radius+" 0 "+(Math.abs(delta)>Math.PI?1:0)+" "+(delta>=0?1:0)+" "+(at.x+radius*Math.cos(a+delta))+" "+(at.y+radius*Math.sin(a+delta)),
         fill:"none",stroke:"#f5c84b","stroke-width":1.8
       }));
       if (angle.label) addSVGText(svg,angle.label,at.x+(radius+14)*Math.cos(a+delta/2),at.y+(radius+14)*Math.sin(a+delta/2),"geometry-angle-label");
     }
     if (diagram.rightAngleAt && !diagram.angles.some(a=>a.at===diagram.rightAngleAt)) {
       const at=pointMap.get(diagram.rightAngleAt);
-      if (at) {const [prev,next]=findNeighbors(at);if(prev&&next)drawRightAngle(svg,at,prev,next);}
+      if(at){const [prev,next]=findNeighbors(at);if(!verifiedRight(at,prev,next))throw Error("right angle rays missing or not perpendicular");drawRightAngle(svg,at,prev,next);}
     }
     for (const point of points) {
       svg.appendChild(createSVGElement("circle",{cx:point.x,cy:point.y,r:3,fill:"#f5c84b"}));
@@ -596,11 +636,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
   function renderCircle(diagram) {
     const { drawing, svg } = createDrawing(
-      diagram.shape || "الدائرة",
+      diagram.shape || (Math.abs(diagram.endAngle-diagram.startAngle)%360!==0?"قطاع دائري":"الدائرة"),
       diagram.type
     );
 
-    const radius = Math.min(diagram.radius * 1.8, 90);
+    const radius = Math.min(Math.max(diagram.radius * 2.2, 60), 93);
     const cx = Math.max(radius + 18, Math.min(342 - radius, 80 + diagram.centerX * 2));
     const cy = Math.max(radius + 18, Math.min(242 - radius, 30 + (100 - diagram.centerY) * 2));
 
@@ -614,6 +654,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }));
 
     // رسم نصف القطر
+    const rawSweep=diagram.endAngle-diagram.startAngle;
+    const sectorNamed=/قطاع|sector/i.test(diagram.shape||"");
+    if(sectorNamed&&rawSweep===0)throw Error("ambiguous zero sector");
     const start = diagram.startAngle * Math.PI / 180;
     const end = diagram.endAngle * Math.PI / 180;
 
@@ -644,10 +687,11 @@ document.addEventListener("DOMContentLoaded", function () {
       "geometry-point-label"
     );
 
-    if (diagram.edges.length && diagram.edges[0].label) {
+    const radiusEdge=diagram.edges.find(e=>/^(م|نق|center|centre)$/i.test(e.from)||/^(م|نق|center|centre)$/i.test(e.to)||/نصف قطر|نق/.test(e.label));
+    if(radiusEdge?.label){
       addSVGText(
         svg,
-        diagram.edges[0].label,
+        radiusEdge.label,
         (cx + x1) / 2 + 8,
         (cy + y1) / 2 - 12,
         "geometry-edge-label"
@@ -674,9 +718,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
       svg.insertBefore(path, svg.firstChild);
       const mid = start + sweep/2;
-      addSVGText(svg, Math.round(sweep*180/Math.PI) + "°", cx+radius*0.48*Math.cos(mid), cy-radius*0.48*Math.sin(mid), "geometry-angle-label");
+      addSVGText(svg, +(sweep*180/Math.PI).toFixed(2) + "°", cx+radius*0.48*Math.cos(mid), cy-radius*0.48*Math.sin(mid), "geometry-angle-label");
     }
 
+    if(Math.abs(rawSweep)===360){addSVGText(svg,"٣٦٠°",cx,cy-radius*0.48,"geometry-angle-label");}
     return drawing;
   }
 
@@ -760,13 +805,15 @@ document.addEventListener("DOMContentLoaded", function () {
         fill: "#f5c84b"
       }));
 
-      addSVGText(
+      const label = addSVGText(
         svg,
         point.name,
         point.x + 12,
         point.y - 13,
         "geometry-point-label"
       );
+      label.style.direction="ltr";
+      label.style.unicodeBidi="bidi-override";
     });
 
     return drawing;
@@ -975,6 +1022,24 @@ document.addEventListener("DOMContentLoaded", function () {
     return drawing;
   }
 
+  function layoutGeometryLabels(svg){
+    if(!svg||!svg.isConnected)return;
+    const labels=[...svg.querySelectorAll('text')],occupied=[];
+    const collision=(a,b)=>a.x<b.x+b.width+3&&a.x+a.width+3>b.x&&a.y<b.y+b.height+3&&a.y+a.height+3>b.y;
+    const within=b=>b.x>=3&&b.y>=3&&b.x+b.width<=357&&b.y+b.height<=257;
+    const points=[...svg.querySelectorAll('circle')].filter(c=>Number(c.getAttribute('r'))<=5).map(c=>{const x=+c.getAttribute('cx'),y=+c.getAttribute('cy'),r=+c.getAttribute('r');return{x:x-r,y:y-r,width:2*r,height:2*r};});
+    occupied.push(...points);
+    const axes=svg.dataset.geometryType==='coordinate_plane';
+    const fixed=labels.filter(e=>axes&&e.classList.contains('geometry-angle-label'));
+    occupied.push(...fixed.map(e=>e.getBBox()));
+    let unresolved=false;
+    for(const t of labels.filter(e=>!fixed.includes(e))){const x=+t.getAttribute('x'),y=+t.getAttribute('y');let best=null;
+      for(const dist of [0,8,14,22,30]){const opts=dist===0?[[0,0]]:[[0,-dist],[0,dist],[-dist,0],[dist,0],[-dist,-dist],[dist,-dist],[-dist,dist],[dist,dist]];for(const[dx,dy]of opts){t.setAttribute('x',x+dx);t.setAttribute('y',y+dy);const b=t.getBBox();if(within(b)&&!occupied.some(a=>collision(a,b))){best={dx,dy,b};break;}}if(best)break;}
+      if(best){occupied.push(best.b);if(Math.hypot(best.dx,best.dy)>12){const leader=createSVGElement('line',{x1:x,y1:y,x2:x+best.dx*0.75,y2:y+best.dy*0.75,stroke:'currentColor','stroke-width':0.6,'stroke-dasharray':'2 2',opacity:0.65,'aria-hidden':'true'});svg.insertBefore(leader,t);}}
+      else {t.setAttribute('x',x);t.setAttribute('y',y);occupied.push(t.getBBox());unresolved=true;}
+    }
+    if(unresolved){const note=svg.parentElement.querySelector('.geometry-caption');if(note)note.textContent+=' قد تتقارب التسميات في هذا الرسم.';}
+  }
   // =========================
   // اختيار نوع الرسم المناسب
   // =========================
@@ -1042,12 +1107,14 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     } else content.textContent=formatted;
     message.appendChild(content);
-    if (type==="bot-message"&&diagram) {const drawing=renderDiagram(diagram);if(drawing){message.appendChild(drawing);const hint=document.createElement("p");hint.className="drawing-note";hint.textContent="الرسم توضيحي وقد لا يكون بمقياس رسم.";message.appendChild(hint);}}
+    if(type==="bot-message"&&diagram&&diagram.type!=="none"){const drawing=renderDiagram(diagram);if(drawing)message.appendChild(drawing);else{const hint=document.createElement("p");hint.className="drawing-note";hint.textContent="تعذّر التحقق من الرسم الهندسي؛ يرجى الرجوع إلى المعطيات المكتوبة.";message.appendChild(hint);}}
     if(options.retry){
       const btn=document.createElement("button");btn.type="button";btn.className="assistant-tool";
       btn.textContent="إعادة المحاولة";btn.addEventListener("click",()=>{if(!busy&&lastFailed===options.retry){message.remove();sendAssistantMessage(options.retry);}});message.appendChild(btn);
     }
-    assistantMessages.appendChild(message);assistantMessages.scrollTop=assistantMessages.scrollHeight;
+    assistantMessages.appendChild(message);
+    layoutGeometryLabels(message.querySelector(".geometry-drawing svg"));
+    assistantMessages.scrollTop=assistantMessages.scrollHeight;
     return message;
   }
 
@@ -1065,19 +1132,26 @@ document.addEventListener("DOMContentLoaded", function () {
     const user={role:"user",content:message||"اقرأ المسألة الهندسية في هذه الصورة واشرحها.",...(image?{image}: {})};
     if(!retry)addAssistantMessage(user.content,"user-message",null,image);
     lastFailed=null;assistantInput.value="";busy=true;clearImage();updateControls();
-    const loading=document.createElement("div");loading.className="assistant-message bot-message";loading.textContent="آستر يفكر…";assistantMessages.appendChild(loading);assistantMessages.scrollTop=assistantMessages.scrollHeight;
+    const loading=document.createElement("div");loading.className="assistant-message bot-message";const loadingText=document.createElement("span");loadingText.setAttribute("role","status");loadingText.textContent=image?"آستر يقرأ الصورة…":"آستر يراجع المسألة…";loading.appendChild(loadingText);assistantMessages.appendChild(loading);assistantMessages.scrollTop=assistantMessages.scrollHeight;
+    let cancelled=false;
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90000);
+    const delayed=setTimeout(()=>{loadingText.textContent="تأخر الرد. يمكن إلغاء الانتظار.";},8000);
+    const cancel=document.createElement("button");cancel.type="button";cancel.className="assistant-tool";cancel.textContent="إلغاء الانتظار";cancel.addEventListener("click",()=>{cancelled=true;abort.abort();});loading.appendChild(document.createElement("br"));loading.appendChild(cancel);
     try{
       const outgoingHistory=history.map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
       if(window.ASTER_PREVIEW) throw new Error("هذه معاينة خاصة؛ المساعد غير متصل بالخدمة.");
       const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,...(image?{image}:{})}),signal:abort.signal});
       const data=await response.json();
-      if(!response.ok||typeof data.answer!=="string"||!data.answer.trim()) throw new Error(response.status===429?"وصلت الخدمة للحد المؤقت من الرسائل. حاولي لاحقًا.":response.status===400||response.status===413?(data.error||"تعذر إرسال السؤال."):"تعذر الحصول على رد. جرّبي مرة أخرى.");
-      loading.remove();remember(user,data.answer,data.diagram);addAssistantMessage(data.answer,"bot-message",data.diagram);
+      if(!response.ok||typeof data.answer!=="string"||!data.answer.trim()) throw new Error(response.status===429?"وصلت الخدمة للحد المؤقت للرسائل. يمكن المحاولة لاحقًا.":response.status===400||response.status===413?(data.error||"تعذر إرسال السؤال."):"تعذّر الحصول على رد. يمكن إعادة المحاولة.");
+      loading.remove();
+      const priorQuestion=history.filter(h=>h.role==="user").at(-1)?.content||"";
+      const context=/^[أابجدABCD]$/i.test(user.content.trim())?priorQuestion:user.content;
+      const prepared=prepareDiagram(data.diagram,context);
+      remember(user,data.answer,prepared);addAssistantMessage(data.answer,"bot-message",prepared);
     }catch(error){
       loading.remove();lastFailed=user;
-      addAssistantMessage(error.name==="AbortError"?"استغرق الرد وقتًا طويلًا. جرّبي من جديد.":error.message==="Failed to fetch"?"تعذر الاتصال. تأكدي من الإنترنت وجربي مرة أخرى.":error.message,"bot-message",null,null,{error:true,retry:user});
-    }finally{clearTimeout(timer);busy=false;updateControls();assistantInput.focus();}
+      addAssistantMessage(cancelled?"تم إلغاء الانتظار. يمكن إعادة المحاولة.":error.name==="AbortError"?"استغرق الرد وقتًا طويلًا. يمكن إعادة المحاولة.":error.message==="Failed to fetch"?"تعذّر الاتصال. يرجى التحقق من الإنترنت ثم إعادة المحاولة.":error.message,"bot-message",null,null,{error:true,retry:user});
+    }finally{clearTimeout(timer);clearTimeout(delayed);busy=false;updateControls();assistantInput.focus();}
   }
   try{
     const saved=JSON.parse(localStorage.getItem(storageKey)||"[]");
