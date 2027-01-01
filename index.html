@@ -10,7 +10,7 @@
   <meta name="description" content="منصة آستر لتعلم ومراجعة الهندسة في اختبار القدرات">
 
   <link rel="stylesheet" href="style.css?v=20270101r6">
-<link rel="stylesheet" href="theme.css?v=20270101r6"><link rel="stylesheet" href="bank.css?v=20270101r8"></head>
+<link rel="stylesheet" href="theme.css?v=20270101r6"><link rel="stylesheet" href="bank.css?v=20270101r9"></head>
 
 <body>
 
@@ -810,12 +810,13 @@
 
         <div class="streak-number">
           <span>🔥</span>
-          <strong id="streakCount">0</strong>
+          <strong id="streakCount" aria-live="polite">٠</strong>
           <small>يوم متواصل</small>
         </div>
       </div>
 
       <div class="streak-calendar" id="streakCalendar"></div>
+      <p class="streak-status" id="streakStatus" aria-live="polite"></p>
 
     </section>
 
@@ -931,6 +932,6 @@
   <script src="script.js?v=20270101r6"></script>
   <script src="lessons.js?v=20270101r6"></script>
 
-<script src="bank.js?v=20270101r8"></script>
+<script src="bank.js?v=20270101r9"></script>
 </body>
 </html>
