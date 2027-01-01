@@ -101,6 +101,7 @@ document.addEventListener("DOMContentLoaded", function () {
   const resetChat = document.getElementById("assistantReset");
   const inputStatus = document.getElementById("assistantInputStatus");
   const history = [];
+  const storageKey="aster_ai_chat_v2";
   let pendingImage = null;
   let lastFailed = null;
   let preparingImage = false;
@@ -176,7 +177,7 @@ document.addEventListener("DOMContentLoaded", function () {
   resetChat?.addEventListener("click", () => {
     if (busy) return;
     if (history.length && !window.confirm("تبدئين محادثة جديدة؟ سيُمسح سياق المحادثة الحالية.")) return;
-    history.length = 0; lastFailed = null; clearImage(); assistantInput.value = "";
+    history.length = 0; try{localStorage.removeItem(storageKey);}catch{} lastFailed = null; clearImage(); assistantInput.value = "";
     if ("speechSynthesis" in window) window.speechSynthesis.cancel();
     speakingButton = null;
     assistantMessages.replaceChildren(...(initialContent ? [initialContent.cloneNode(true)] : []));
@@ -294,7 +295,10 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     drawing.appendChild(svg);
-
+    const note=document.createElement("div");
+    note.className="geometry-caption";
+    note.textContent="رسم توضيحي؛ اعتمد القياسات المكتوبة لا القياس من الشاشة.";
+    drawing.appendChild(note);
     return { drawing, svg };
   }
 
@@ -480,9 +484,38 @@ document.addEventListener("DOMContentLoaded", function () {
   // رسم المضلعات
   // =========================
 
+  // Match right-triangle geometry to confirmed leg lengths when both are numeric.
+  function preciseRightTriangle(diagram) {
+    if (diagram.points.length!==3 || !diagram.rightAngleAt) return diagram.points;
+    const vertex=diagram.points.find(p=>p.name===diagram.rightAngleAt);
+    const others=diagram.points.filter(p=>p!==vertex);
+    if (!vertex||others.length!==2) return diagram.points;
+    const arabic="٠١٢٣٤٥٦٧٨٩",persian="۰۱۲۳۴۵۶۷۸۹";
+    function numericLabel(label){
+      const value=String(label||"").trim().replace(/[٠-٩]/g,d=>arabic.indexOf(d)).replace(/[۰-۹]/g,d=>persian.indexOf(d)).replace(/٫/g,".");
+      const m=value.match(/^(\d+(?:\.\d+)?)\s*(سم|cm|م|m|مم|mm|كم|km)?$/i);
+      return m&&Number(m[1])>0 ? {value:Number(m[1]),unit:(m[2]||"").toLowerCase().replace(/^cm$/,"سم").replace(/^mm$/,"مم").replace(/^m$/,"م").replace(/^km$/,"كم")} : null;
+    }
+    const lengths=others.map(p=>numericLabel(diagram.edges.find(e=>(e.from===vertex.name&&e.to===p.name)||(e.to===vertex.name&&e.from===p.name))?.label));
+    let u=[others[0].x-vertex.x,others[0].y-vertex.y],v=[others[1].x-vertex.x,others[1].y-vertex.y];
+    const lu=Math.hypot(...u),lv=Math.hypot(...v);
+    if(!lu||!lv)return diagram.points;
+    u=u.map(x=>x/lu);
+    let perpendicular=[-u[1],u[0]];
+    if(perpendicular[0]*v[0]+perpendicular[1]*v[1]<0)perpendicular=perpendicular.map(x=>-x);
+    const useMeasurements=lengths.every(Boolean)&&lengths[0].unit===lengths[1].unit;
+    const lens=useMeasurements?lengths.map(x=>x.value):[lu,lv];
+    const scale=74/Math.max(...lens);
+    const positions=[[0,0],[u[0]*lens[0]*scale,u[1]*lens[0]*scale],[perpendicular[0]*lens[1]*scale,perpendicular[1]*lens[1]*scale]];
+    const allX=positions.map(p=>p[0]),allY=positions.map(p=>p[1]);
+    const offsetX=50-(Math.min(...allX)+Math.max(...allX))/2,offsetY=50-(Math.min(...allY)+Math.max(...allY))/2;
+    const map=new Map([[vertex.name,positions[0]],[others[0].name,positions[1]],[others[1].name,positions[2]]]);
+    return diagram.points.map(p=>({...p,x:map.get(p.name)[0]+offsetX,y:map.get(p.name)[1]+offsetY}));
+  }
+
   function renderPolygon(diagram) {
     const { drawing, svg } = createDrawing(diagram.shape || "الشكل الهندسي", diagram.type);
-    const points = mapPoints(diagram.points);
+    const points = mapPoints(preciseRightTriangle(diagram));
     const pointMap = new Map(points.map(p => [p.name,p]));
     const center = {x: points.reduce((sum,p)=>sum+p.x,0)/points.length, y: points.reduce((sum,p)=>sum+p.y,0)/points.length};
     const isPolygon = diagram.type === "polygon";
@@ -1025,10 +1058,11 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   // Keep at most six exchanges and one latest image while this page is open.
-  function remember(user, response) {
+  function remember(user, response, diagram) {
     if(user.image)history.forEach(item=>delete item.image);
-    history.push(user,{role:"model",content:response.slice(0,4000)});
+    history.push(user,{role:"model",content:response.slice(0,4000),diagram});
     if(history.length>12)history.splice(0,history.length-12);
+    try{localStorage.setItem(storageKey,JSON.stringify(history.map(({role,content,diagram})=>({role,content,...(role==="model"&&diagram?{diagram}:{})}))));}catch{}
   }
   async function sendAssistantMessage(retry=null) {
     const message=retry?retry.content:assistantInput.value.trim();
@@ -1040,16 +1074,24 @@ document.addEventListener("DOMContentLoaded", function () {
     const loading=document.createElement("div");loading.className="assistant-message bot-message";loading.textContent="آستر يفكر…";assistantMessages.appendChild(loading);assistantMessages.scrollTop=assistantMessages.scrollHeight;
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90000);
     try{
-      const outgoingHistory=history.map(item=>image?{role:item.role,content:item.content}:item);
+      const outgoingHistory=history.map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
       const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,...(image?{image}:{})}),signal:abort.signal});
       const data=await response.json();
       if(!response.ok||typeof data.answer!=="string"||!data.answer.trim()) throw new Error(response.status===429?"وصلت الخدمة للحد المؤقت من الرسائل. حاولي لاحقًا.":response.status===400||response.status===413?(data.error||"تعذر إرسال السؤال."):"تعذر الحصول على رد. جرّبي مرة أخرى.");
-      loading.remove();remember(user,data.answer);addAssistantMessage(data.answer,"bot-message",data.diagram);
+      loading.remove();remember(user,data.answer,data.diagram);addAssistantMessage(data.answer,"bot-message",data.diagram);
     }catch(error){
       loading.remove();lastFailed=user;
       addAssistantMessage(error.name==="AbortError"?"استغرق الرد وقتًا طويلًا. جرّبي من جديد.":error.message==="Failed to fetch"?"تعذر الاتصال. تأكدي من الإنترنت وجربي مرة أخرى.":error.message,"bot-message",null,null,{error:true,retry:user});
     }finally{clearTimeout(timer);busy=false;updateControls();assistantInput.focus();}
   }
+  try{
+    const saved=JSON.parse(localStorage.getItem(storageKey)||"[]");
+    if(Array.isArray(saved))for(const item of saved.slice(-12)){
+      if(!item||!["model","user"].includes(item.role)||typeof item.content!=="string")continue;
+      history.push({role:item.role,content:item.content.slice(0,4000),...(item.role==="model"&&item.diagram?{diagram:item.diagram}:{})});
+      addAssistantMessage(item.content,item.role==="model"?"bot-message":"user-message",item.role==="model"?item.diagram:null);
+    }
+  }catch{}
   assistantSend.addEventListener("click",()=>sendAssistantMessage());
   assistantInput.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing){event.preventDefault();sendAssistantMessage();}});
 });
