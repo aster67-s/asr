@@ -9,7 +9,7 @@
 
   <meta name="description" content="منصة آستر لتعلم ومراجعة الهندسة في اختبار القدرات">
 
-  <link rel="stylesheet" href="style.css?v=20270101r6">
+  <link rel="stylesheet" href="style.css?v=20270102r20">
 <link rel="stylesheet" href="theme.css?v=20270101r6"><link rel="stylesheet" href="bank.css?v=20270102r18">
 <style id="aster-telegram-banner-style">
 .aster-telegram-banner{padding:14px 0 0;background:var(--bg)}
@@ -927,8 +927,19 @@
             <p>مساعدك في الهندسة الرياضية</p>
           </div>
           <span class="assistant-status" id="assistantHealth">جارٍ التحقق…</span>
-          </div>
-
+          <button class="assistant-tool assistant-history-toggle" id="assistantHistoryToggle" type="button" aria-controls="assistantChatHistory" aria-expanded="false"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16M18 8h1M18 12h1"/></svg><span>المحادثات</span><span id="assistantHistoryCount" class="assistant-history-count">٠</span></button>
+        </div>
+        <div class="assistant-chat-layout" id="assistantChatLayout">
+          <button type="button" id="assistantHistoryBackdrop" class="assistant-history-backdrop" aria-label="إغلاق قائمة المحادثات" hidden></button>
+          <aside id="assistantChatHistory" class="assistant-history-panel" aria-label="المحادثات السابقة" tabindex="-1" hidden>
+            <div class="assistant-history-head"><strong>المحادثات السابقة</strong><button class="assistant-tool assistant-close-history" id="assistantHistoryClose" type="button" aria-label="إغلاق قائمة المحادثات">×</button></div>
+            <button class="assistant-tool assistant-new-chat" id="assistantNewChat" type="button"><span aria-hidden="true">＋</span> محادثة جديدة</button>
+            <div class="assistant-history-subtitle">محفوظة على هذا الجهاز</div>
+            <div id="assistantHistoryList" class="assistant-history-list"></div>
+          </aside>
+          <div class="assistant-chat-main" id="assistantChatMain">
+        <div id="assistantChatTitle" class="assistant-chat-title">محادثة جديدة</div>
+        <div id="assistantSaveStatus" class="assistant-save-status" role="status"></div>
         <div class="assistant-messages" id="assistantMessages" role="log" aria-live="polite">
           <div class="assistant-message bot-message">
             أهلًا بك في ASTER!
@@ -957,8 +968,9 @@
 
         <p class="assistant-note">قد يعرض آستر إجابات خاطئة</p>
 
-      <details class="assistant-privacy"><summary>الخصوصية وسجل المحادثة</summary><p>تُرسل الأسئلة والصور إلى خدمة الذكاء الاصطناعي. يحتفظ هذا المتصفح بآخر ستة تبادلات نصية دون الصور.</p><button id="assistantReset" class="assistant-tool" type="button" aria-label="مسح سجل المحادثة">مسح سجل المحادثة</button>
+      <details class="assistant-privacy"><summary>الخصوصية وسجل المحادثة</summary><p>تُرسل الأسئلة والصور إلى خدمة الذكاء الاصطناعي. تُحفظ المحادثات المكتملة ورسومات الحل في هذا المتصفح دون الصور المرفقة. يمكن فتح المحادثات السابقة أو حذفها. يتذكر آستر آخر ستة تبادلات من المحادثة المفتوحة عند الرد.</p><button id="assistantReset" class="assistant-tool" type="button" aria-label="حذف المحادثة الحالية">حذف المحادثة الحالية</button>
         </details></div>
+        </div></div>
     </section>
 
 
@@ -974,7 +986,7 @@
 
   </main>
 
-  <script src="script.js?v=20270101r15"></script>
+  <script src="script.js?v=20270102r20"></script>
   <script src="lessons.js?v=20270101r6"></script>
 
 <script src="bank.js?v=20270102r18"></script>
