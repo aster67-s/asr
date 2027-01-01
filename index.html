@@ -10,7 +10,32 @@
   <meta name="description" content="منصة آستر لتعلم ومراجعة الهندسة في اختبار القدرات">
 
   <link rel="stylesheet" href="style.css?v=20270101r6">
-<link rel="stylesheet" href="theme.css?v=20270101r6"><link rel="stylesheet" href="bank.css?v=20270101r14"></head>
+<link rel="stylesheet" href="theme.css?v=20270101r6"><link rel="stylesheet" href="bank.css?v=20270101r14">
+<style id="aster-telegram-banner-style">
+.aster-telegram-banner{padding:14px 0 0;background:var(--bg)}
+.aster-telegram-banner[hidden]{display:none!important}
+.aster-telegram-inner{display:flex;align-items:center;gap:14px;background:linear-gradient(125deg,var(--surface),var(--surface-light));border:1px solid var(--border);border-radius:18px;padding:14px 18px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+.aster-telegram-symbol{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border-radius:14px;background:var(--bg);color:var(--gold);border:1px solid var(--border)}
+.aster-telegram-symbol svg{width:25px;height:25px}
+.aster-telegram-copy{flex:1;min-width:0}
+.aster-telegram-copy strong{display:block;font-size:16px;font-weight:700;color:var(--white);line-height:1.5}
+.aster-telegram-copy p{color:var(--muted);font-size:13px;line-height:1.6;margin:3px 0 0}
+.aster-telegram-link{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:40px;padding:5px 16px;background:#f5c84b;color:#101b32;border:1px solid #f5c84b;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}
+.aster-telegram-link:hover{background:#ffd875}
+.aster-telegram-dismiss{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:inherit;font-size:24px;cursor:pointer}
+.aster-telegram-dismiss:hover{background:var(--bg);color:var(--white)}
+.aster-telegram-link:focus-visible,.aster-telegram-dismiss:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:520px){
+ .aster-telegram-inner{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr) 32px;gap:8px 10px;padding:12px}
+ .aster-telegram-symbol{width:40px;height:40px;grid-column:1;grid-row:1}
+ .aster-telegram-copy{grid-column:2;grid-row:1}
+ .aster-telegram-copy strong{font-size:15px}
+ .aster-telegram-copy p{font-size:12px}
+ .aster-telegram-dismiss{grid-column:3;grid-row:1;align-self:start;width:32px;height:36px}
+ .aster-telegram-link{grid-column:2 / 4;grid-row:2;justify-self:start;font-size:12px;min-height:36px}
+}
+</style>
+</head>
 
 <body>
 
@@ -45,6 +70,26 @@
 
   <!-- الصفحة الرئيسية -->
   <main>
+    <aside class="aster-telegram-banner" id="asterTelegramBanner" aria-label="قناة آستر على تيليجرام">
+      <div class="container aster-telegram-inner">
+        <span class="aster-telegram-symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 3.8 2.8 11.1c-.9.35-.88.85-.16 1.08l4.82 1.5 11.15-7.04c.52-.32 1-.15.61.21l-9.03 8.14-.35 4.91c.5 0 .72-.23.99-.5l2.34-2.28 4.88 3.59c.9.5 1.55.24 1.77-.83l3.2-15.08c.33-1.31-.5-1.91-1.42-1.56Z"/></svg></span>
+        <div class="aster-telegram-copy"><strong>تابعنا على تيليجرام</strong><p>لآخر تحديثات آستر.</p></div>
+        <a class="aster-telegram-link" href="https://t.me/ast_er0" target="_blank" rel="noopener noreferrer">انضم للقناة</a>
+        <button type="button" class="aster-telegram-dismiss" aria-label="إغلاق تنبيه تيليجرام">×</button>
+      </div>
+    </aside>
+    <script>
+    (() => {
+      const banner = document.getElementById("asterTelegramBanner");
+      const key = "aster.telegram.dismissed.v1";
+      try { if (sessionStorage.getItem(key) === "1") banner.hidden = true; } catch (_) {}
+      banner.querySelector(".aster-telegram-dismiss").addEventListener("click", () => {
+        banner.hidden = true;
+        try { sessionStorage.setItem(key, "1"); } catch (_) {}
+      });
+    })();
+    </script>
+
 
     <section class="hero" id="home">
       <div class="container hero-content">
