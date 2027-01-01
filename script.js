@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // =========================
 
   const demos = document.querySelectorAll(
-    "#angleLesson .angle-demo"
+    "#lessons .angle-demo"
   );
 
   demos.forEach(function (demo) {
@@ -53,6 +53,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         button.classList.add("active");
+        if(button.dataset.pair){const selected=button.dataset.pair.split(",");demo.querySelectorAll(".parallel-angle").forEach(g=>g.classList.toggle("highlight",selected.includes(g.dataset.angle)));}
         button.setAttribute("aria-pressed", "true");
 
         info.textContent =
@@ -65,7 +66,7 @@ document.addEventListener("DOMContentLoaded", function () {
   // إظهار القوانين
   // =========================
 
-  document.querySelectorAll("#angleLesson .law-toggle")
+  document.querySelectorAll("#lessons .law-toggle")
     .forEach(function (button) {
       button.addEventListener("click", function () {
         const content = button.nextElementSibling;
@@ -107,10 +108,20 @@ document.addEventListener("DOMContentLoaded", function () {
   let preparingImage = false;
   let imageVersion = 0;
   let busy = false;
-  let speakingButton = null;
+
   const initialContent = assistantMessages.firstElementChild?.cloneNode(true);
   const apiUrl = "https://aster.charity009p.workers.dev";
 
+  const health=document.getElementById("assistantHealth");
+  async function checkHealth(){
+    if(!health)return;
+    if(window.ASTER_PREVIEW){health.textContent="معاينة خاصة";return;}
+    try{
+      const response=await fetch(apiUrl,{method:"GET",cache:"no-store",signal:AbortSignal.timeout(5000)});
+      health.textContent=response.ok?"متصل":"غير متصل";health.dataset.ok=String(response.ok);
+    }catch{health.textContent="غير متصل";health.dataset.ok="false";}
+  }
+  checkHealth();
   function updateControls() {
     assistantSend.disabled = busy || preparingImage || (!assistantInput.value.trim() && !pendingImage);
     if (assistantAttach) assistantAttach.disabled = busy || preparingImage;
@@ -176,10 +187,9 @@ document.addEventListener("DOMContentLoaded", function () {
   assistantInput.addEventListener("input", updateControls);
   resetChat?.addEventListener("click", () => {
     if (busy) return;
-    if (history.length && !window.confirm("تبدئين محادثة جديدة؟ سيُمسح سياق المحادثة الحالية.")) return;
+    if (history.length && !window.confirm("هل تريدين مسح سجل المحادثة الحالية؟")) return;
     history.length = 0; try{localStorage.removeItem(storageKey);}catch{} lastFailed = null; clearImage(); assistantInput.value = "";
-    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-    speakingButton = null;
+
     assistantMessages.replaceChildren(...(initialContent ? [initialContent.cloneNode(true)] : []));
     updateControls(); assistantInput.focus();
   });
@@ -262,7 +272,7 @@ document.addEventListener("DOMContentLoaded", function () {
       "dominant-baseline": "middle"
     });
 
-    element.textContent = String(text).slice(0, 50);
+    element.textContent = arabicMath(text).slice(0, 50);
     svg.appendChild(element);
 
     return element;
@@ -647,9 +657,7 @@ document.addEventListener("DOMContentLoaded", function () {
     // رسم القوس عند طلب قطاع
     if (
       diagram.type === "circle" &&
-      diagram.shape &&
-      (diagram.shape.includes("قطاع") || diagram.shape.toLowerCase().includes("sector")) &&
-      diagram.startAngle !== diagram.endAngle
+      Math.abs(diagram.startAngle - diagram.endAngle) % 360 !== 0
     ) {
       const x2 = cx + radius * Math.cos(end);
       const y2 = cy - radius * Math.sin(end);
@@ -1004,11 +1012,13 @@ document.addEventListener("DOMContentLoaded", function () {
   // تنسيق المعادلات البسيطة
   // =========================
 
+  function arabicMath(text) {return String(text).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[Number(d)]).replace(/π/g,"ط");}
+
   function formatMathText(text) {
-    return String(text).replace(/\$\$/g,"").replace(/\$([^$]+)\$/g,"$1")
+    return arabicMath(String(text).replace(/\$\$/g,"").replace(/\$([^$]+)\$/g,"$1")
       .replace(/\^2\b/g,"²").replace(/\^3\b/g,"³")
       .replace(/\\sqrt\{([^}]+)\}/g,"√($1)").replace(/\\sqrt\(([^)]+)\)/g,"√($1)")
-      .replace(/\*\*([^*]+)\*\*/g,"$1");
+      .replace(/\*\*([^*]+)\*\*/g,"$1"));
   }
 
   function addAssistantMessage(text, type, diagram = null, image = null, options = {}) {
@@ -1032,23 +1042,7 @@ document.addEventListener("DOMContentLoaded", function () {
       });
     } else content.textContent=formatted;
     message.appendChild(content);
-    if (type==="bot-message"&&diagram) {const drawing=renderDiagram(diagram);if(drawing)message.appendChild(drawing);}
-    if (type==="bot-message"&&!options.error&&"speechSynthesis" in window) {
-      const btn=document.createElement("button");btn.type="button";btn.className="assistant-tool assistant-speak";btn.textContent="🔊 استمع للشرح";
-      btn.addEventListener("click",()=>{
-        if(speakingButton===btn){window.speechSynthesis.cancel();btn.textContent="🔊 استمع للشرح";speakingButton=null;return;}
-        if(speakingButton) speakingButton.textContent="🔊 استمع للشرح";
-        window.speechSynthesis.cancel();
-        const voices=window.speechSynthesis.getVoices(),voice=voices.find(v=>v.lang.toLowerCase()==="ar-sa")||voices.find(v=>v.lang.toLowerCase().startsWith("ar"));
-        if(!voice){showStatus("لم تتوفر قراءة عربية على هذا الجهاز. فعّلي صوتًا عربيًا من إعدادات الجهاز.");return;}
-        const speech=new SpeechSynthesisUtterance(formatted.replace(/×/g," ضرب ").replace(/÷/g," قسمة ").replace(/²/g," تربيع ").replace(/³/g," تكعيب ").replace(/°/g," درجة ").replace(/√/g," جذر "));
-        speech.lang=voice.lang;speech.voice=voice;speech.rate=0.9;speakingButton=btn;btn.textContent="■ إيقاف القراءة";
-        const finish=()=>{if(speakingButton===btn){speakingButton=null;btn.textContent="🔊 استمع للشرح";}};
-        speech.onend=finish;speech.onerror=()=>{finish();showStatus("تعذرت القراءة الصوتية على هذا الجهاز.");};
-        window.speechSynthesis.speak(speech);
-      });
-      message.appendChild(btn);
-    }
+    if (type==="bot-message"&&diagram) {const drawing=renderDiagram(diagram);if(drawing){message.appendChild(drawing);const hint=document.createElement("p");hint.className="drawing-note";hint.textContent="الرسم توضيحي وقد لا يكون بمقياس رسم.";message.appendChild(hint);}}
     if(options.retry){
       const btn=document.createElement("button");btn.type="button";btn.className="assistant-tool";
       btn.textContent="إعادة المحاولة";btn.addEventListener("click",()=>{if(!busy&&lastFailed===options.retry){message.remove();sendAssistantMessage(options.retry);}});message.appendChild(btn);
@@ -1075,6 +1069,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),90000);
     try{
       const outgoingHistory=history.map(item=>({role:item.role,content:item.content,...(!image&&item.image?{image:item.image}:{})}));
+      if(window.ASTER_PREVIEW) throw new Error("هذه معاينة خاصة؛ المساعد غير متصل بالخدمة.");
       const response=await fetch(apiUrl,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:user.content,history:outgoingHistory,...(image?{image}:{})}),signal:abort.signal});
       const data=await response.json();
       if(!response.ok||typeof data.answer!=="string"||!data.answer.trim()) throw new Error(response.status===429?"وصلت الخدمة للحد المؤقت من الرسائل. حاولي لاحقًا.":response.status===400||response.status===413?(data.error||"تعذر إرسال السؤال."):"تعذر الحصول على رد. جرّبي مرة أخرى.");
