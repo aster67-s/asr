@@ -330,7 +330,7 @@
     const errors=saved[mode].mistakes;
     return currentQuestions().filter(q=>(filters.difficulty==="all"||q.difficulty===filters.difficulty)&&
       (ignoreLesson||filters.lesson==="all"||q.lessonId===filters.lesson)&&
-      (ignoreIdea||filters.idea==="all"||ideaKey(q)===filters.idea)&&
+      (ignoreIdea||filters.idea==="all"||filters.idea.includes(ideaKey(q)))&&
       (!query||normalize(lessonNames.get(q.lessonId)).includes(query)||normalize(q.topic).includes(query)||normalize(q.prompt).includes(query))&&
       (ignoreKind||filters.kind!=="mistakes"||Object.hasOwn(errors,q.id))&&
       (ignoreKind||filters.kind!=="saved"||folderContains(q.id)));
@@ -372,28 +372,28 @@
     const n=Number(raw);return Number.isSafeInteger(n)&&n>=1?n:null;
   };
   const countDefault=n=>Math.min(n,numericCount(filters.limit)||10);
-  function countPicker(qs,title,{id="bankLimit",startId="bankStartCount",label="ابدأ التدريب"}={}){
+  function countPicker(qs,title,{id="bankLimit",startId="bankStartCount",label="ابدأ التدريب",min=1,timedDefault=false}={}){
     const max=qs.length,field=el("div","bank-count-field"),input=el("input","bank-count-input",null,{id,type:"text",inputmode:"numeric",autocomplete:"off",pattern:"[0-9٠-٩۰-۹]+","aria-describedby":id+"Hint",maxlength:"8"});
-    input.value=max?arab(countDefault(max)):"";
+    input.value=max?arab(Math.min(max,Math.max(min,countDefault(max)))):"";
     input.disabled=!max;
     const hint=el("p","bank-count",null,{id:id+"Hint","aria-live":"polite"});
     const timeOptions=el("fieldset","bank-time-options"),timedChoice=el("input","",null,{type:"radio",name:id+"Timing",id:id+"Timed",value:"timed"}),untimedChoice=el("input","",null,{type:"radio",name:id+"Timing",id:id+"Untimed",value:"untimed"});
-    untimedChoice.checked=true;
+    untimedChoice.checked=!timedDefault;timedChoice.checked=timedDefault;
     timeOptions.append(el("legend","","وقت التدريب"),add(el("div","bank-time-choices"),add(el("label","bank-time-choice"),untimedChoice,el("span","","بدون وقت")),add(el("label","bank-time-choice"),timedChoice,el("span","","بوقت • ٦٠ ثانية لكل سؤال"))));
-    const launch=button(label,"bank-action",()=>{const n=numericCount(input.value);if(n!==null&&n<=max){filters.limit=String(n);start(qs,title,{count:n,timed:timedChoice.checked});}},true,{id:startId});
+    const launch=button(label,"bank-action",()=>{const n=numericCount(input.value);if(n!==null&&n>=min&&n<=max){filters.limit=String(n);start(qs,title,{count:n,timed:timedChoice.checked});}},true,{id:startId});
     function sync(){
-      const n=numericCount(input.value),valid=max>0&&n!==null&&n<=max;
+      const n=numericCount(input.value),valid=max>0&&n!==null&&n>=min&&n<=max;
       launch.disabled=!valid;launch.textContent=label+(valid?" • "+arab(n):"");
       input.setAttribute("aria-invalid",String(!valid&&max>0));
-      hint.textContent=!max?"لا توجد أسئلة متاحة وفق هذه الخيارات.":valid?"الأسئلة المتاحة: "+arab(max):"اختر عددًا صحيحًا من ١ إلى "+arab(max)+".";
+      hint.textContent=!max?"لا توجد أسئلة متاحة وفق هذه الخيارات.":valid?"الأسئلة المتاحة: "+arab(max):"اختر عددًا صحيحًا من "+arab(min)+" إلى "+arab(max)+".";
       hint.classList.toggle("bank-count-invalid",!valid&&max>0);
     }
     input.addEventListener("input",sync);
-    input.addEventListener("change",()=>{const n=numericCount(input.value);if(n!==null&&n<=max){input.value=arab(n);filters.limit=String(n);}sync();});
+    input.addEventListener("change",()=>{const n=numericCount(input.value);if(n!==null&&n>=min&&n<=max){input.value=arab(n);filters.limit=String(n);}sync();});
     input.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();launch.click();}});
     field.append(el("label","","عدد الأسئلة",{for:id}),input,hint);
     const presets=el("div","bank-count-presets",null,{role:"group","aria-label":"اختيار سريع لعدد الأسئلة"});
-    [...new Set([5,10,20,40].filter(n=>n<=max).concat(max<=40&&max>0?[max]:[]))].forEach(n=>presets.append(button(arab(n),"bank-secondary bank-count-preset",()=>{input.value=arab(n);filters.limit=String(n);sync();input.focus();})));
+    [...new Set([5,10,20,40].filter(n=>n>=min&&n<=max).concat(min>1&&min<=max?[min]:[],max<=40&&max>=min?[max]:[]))].forEach(n=>presets.append(button(arab(n),"bank-secondary bank-count-preset",()=>{input.value=arab(n);filters.limit=String(n);sync();input.focus();})));
     if(presets.childElementCount)field.append(presets);
     field.append(timeOptions);
     sync();return add(el("div","bank-idea-actions bank-count-picker"),field,launch);
@@ -439,7 +439,7 @@
     filters.lesson=id;filters.idea="all";filters.kind="lesson";root.querySelector("#bankKind").value="lesson";drawLessonGrid();
     requestAnimationFrame(()=>root.querySelector("#bankIdeaHeading")?.focus({preventScroll:true}));
   }
-  function drawLessonGrid(){
+  function drawLessonGrid({timedDefault=false}={}){
     const host=root.querySelector("#bankLessonGrid"),sub=root.querySelector("#bankMatches"),ideaHost=root.querySelector("#bankIdeas");if(!host||!sub||!ideaHost)return;
     host.replaceChildren();ideaHost.replaceChildren();ideaHost.hidden=true;
     const match=matching(),search=normalize(filters.query),mixed=root.querySelector("#bankMixed");
@@ -493,23 +493,35 @@
     }
     if(filters.lesson!=="all"){
       ideaHost.hidden=false;
-      const qs=matching({ignoreIdea:true}),groups=groupByIdea(qs),selected=groups.find(g=>g.idea===filters.idea);
-      if(filters.idea!=="all"&&!selected){filters.idea="all";return drawLessonGrid();}
+      const qs=matching({ignoreIdea:true}),groups=groupByIdea(qs);
+      const selected=groups.filter(g=>filters.idea!=="all"&&filters.idea.includes(g.idea));
       const panel=el("div","bank-panel bank-idea-panel");
-      const info=add(el("div",""),el("h3","",lessonNames.get(filters.lesson),{id:"bankIdeaHeading",tabindex:"-1"}),el("p","bank-count","التدريب حسب فكرة محددة أو كل أفكار الدرس."));
+      const info=add(el("div",""),el("h3","",lessonNames.get(filters.lesson),{id:"bankIdeaHeading",tabindex:"-1"}),el("p","bank-count","يمكن اختيار فكرة واحدة أو أكثر، أو التدريب على كل أفكار الدرس."));
       panel.append(add(el("div","bank-idea-head"),info,button("كل الدروس","bank-secondary",()=>{filters.lesson="all";filters.idea="all";drawLessonGrid();})));
-      const chips=el("div","bank-idea-chips",null,{role:"group","aria-label":"أفكار الدرس"});
-      const chip=(id,title,n)=>button(title+" ("+arab(n)+")","bank-idea-chip"+(filters.idea===id?" active":""),()=>{filters.idea=id;drawLessonGrid();requestAnimationFrame(()=>root.querySelector(".bank-idea-chip.active")?.focus({preventScroll:true}));},!n,{"aria-pressed":filters.idea===id});
+      const chips=el("div","bank-idea-chips bank-multi-chips",null,{role:"group","aria-label":"اختيار أفكار الدرس"});
+      const chip=(id,title,n)=>{
+        const active=id==="all"?filters.idea==="all":filters.idea!=="all"&&filters.idea.includes(id);
+        return button((active?"✓ ":"")+title+" ("+arab(n)+")","bank-idea-chip"+(active?" active":""),()=>{
+          const timed=root.querySelector("#bankLimitTimed")?.checked===true;
+          if(id==="all")filters.idea="all";
+          else if(filters.idea==="all")filters.idea=[id];
+          else filters.idea=filters.idea.includes(id)?filters.idea.filter(i=>i!==id):[...filters.idea,id];
+          drawLessonGrid({timedDefault:timed});
+          requestAnimationFrame(()=>[...root.querySelectorAll(".bank-multi-chips .bank-idea-chip")].find(c=>c.dataset.idea===id)?.focus({preventScroll:true}));
+        },!n,{"aria-pressed":active,"data-idea":id});
+      };
       chips.append(chip("all","كل الأفكار",qs.length));for(const g of groups)chips.append(chip(g.idea,g.title,g.questions.length));panel.append(chips);
-      const chosen=matching(),title=selected?lessonNames.get(filters.lesson)+" • "+selected.title:lessonNames.get(filters.lesson);
-      panel.append(countPicker(chosen,title,{startId:"bankStartIdea"}));
+      const chosen=matching(),title=filters.idea==="all"?lessonNames.get(filters.lesson):selected.length===1?lessonNames.get(filters.lesson)+" • "+selected[0].title:lessonNames.get(filters.lesson)+" • أفكار مختارة ("+arab(selected.length)+")";
+      const message=filters.idea==="all"?"كل الأفكار • "+arab(groups.length)+" أفكار":selected.length?"الأفكار المحددة: "+arab(selected.length)+" • الأسئلة المتاحة: "+arab(chosen.length)+(selected.length>1?" • الحد الأدنى لعدد الأسئلة: "+arab(selected.length):""):"اختر فكرة واحدة على الأقل أو كل الأفكار.";
+      panel.append(el("p","bank-count bank-selected-count",message,{role:"status","aria-live":"polite"}));
+      panel.append(countPicker(chosen,title,{startId:"bankStartIdea",min:Math.max(1,selected.length),timedDefault}));
       ideaHost.append(panel);return;
     }
     const selected=LESSONS.filter(([id,name])=>!search||normalize(name).includes(search)||match.some(q=>q.lessonId===id));
     for(const [id,name,glyph] of selected){
       const qs=match.filter(q=>q.lessonId===id),count=groupByIdea(qs).length;
       const tile=add(el("article","bank-panel bank-tile"),el("div","glyph",glyph,{"aria-hidden":"true"}),el("h3","",name),el("p","",qs.length?"الأسئلة: "+arab(qs.length)+" • الأفكار: "+arab(count):"لا توجد أسئلة متاحة"));
-      tile.append(button(qs.length?"اختيار الفكرة ←":"غير متاح","tile-link",()=>chooseLesson(id),!qs.length,{"aria-label":qs.length?"اختيار أفكار "+name:"لا توجد أسئلة متاحة في "+name}));host.append(tile);
+      tile.append(button(qs.length?"اختيار الأفكار ←":"غير متاح","tile-link",()=>chooseLesson(id),!qs.length,{"aria-label":qs.length?"اختيار أفكار "+name:"لا توجد أسئلة متاحة في "+name}));host.append(tile);
     }
     if(!selected.length)host.append(add(el("div","bank-panel"),el("p","","لم نجد درسًا مطابقًا للبحث."),button("مسح البحث","bank-secondary",()=>{filters.query="";root.querySelector("#bankSearch").value="";drawLessonGrid();})));
   }
@@ -561,12 +573,13 @@
       if(restored){session=restored;mode="verified";}else sessionStorage.removeItem(timedSessionKey);
     }catch(_){}
   }
-  function submitAnswer(q,choice){
-    if(!session||Object.hasOwn(session.answers,q.id)||!q.choices.some(c=>c.id===choice))return;
+  function submitAnswer(q,choice,deferSave=false){
+    if(!session||Object.hasOwn(session.answers,q.id)||!q.choices.some(c=>c.id===choice))return false;
     session.answers[q.id]=choice;
     const stat=saved[mode].stats[q.id]||{attempts:0,correct:0};stat.attempts++;if(choice===q.correctChoiceId)stat.correct++;saved[mode].stats[q.id]=stat;
     if(choice!==q.correctChoiceId)saved[mode].mistakes[q.id]=choice;else delete saved[mode].mistakes[q.id];
-    persist();if(mode==="verified")recordStreak();persistTimed();
+    if(!deferSave){persist();if(mode==="verified")recordStreak();persistTimed();}
+    return true;
   }
   function settleExpired(q){
     if(!session?.timed||session.clockId!==q.id||session.deadline===null||Date.now()<session.deadline||Object.hasOwn(session.answers,q.id)||session.expired[q.id])return false;
@@ -967,7 +980,12 @@
     }
     const actions=el("div","q-actions");
     actions.append(button("‹ السابق","bank-secondary",()=>go(session.index-1),session.index===0));
-    if(!locked)actions.append(button("تجاوز السؤال","bank-secondary",()=>session.index+1<total?go(session.index+1):finish()));
+    if(!locked)actions.append(button(session.index+1===total?"عرض النتيجة ←":"التالي ←","bank-secondary",()=>{
+      if(session.index+1<total){go(session.index+1);return;}
+      const unanswered=session.ids.filter(id=>!Object.hasOwn(session.answers,id)&&!session.selected[id]).length;
+      const msg="سيتم تصحيح جميع الإجابات المختارة."+ (unanswered?" بقي "+arab(unanswered)+" دون إجابة.":"")+" هل تريد عرض النتيجة؟";
+      if(window.confirm(msg))finish();
+    },false,{id:"bankNext",title:"المتابعة دون التحقق من الإجابة"}));
     if(!locked)actions.append(button("تحقق من الإجابة","bank-action",()=>{
       if(settleExpired(q)){render("bankTimeExpired");return;}
       if(!selected)return;
@@ -987,7 +1005,17 @@
     if(focusId)requestAnimationFrame(()=>document.getElementById(focusId)?.focus({preventScroll:true}));
   }
   function go(index){if(index<0||index>=session.ids.length)return;if(index!==session.index)pauseCurrentTimer();session.index=index;persistTimed();transition("solve");}
-  function finish(){pauseCurrentTimer();session.finished=true;persistTimed();transition("result");}
+  function finish(){
+    pauseCurrentTimer();
+    let graded=false;
+    for(const id of session.ids){
+      if(Object.hasOwn(session.answers,id)||session.expired[id]||!session.selected[id])continue;
+      const q=findQuestion(id);
+      if(q&&submitAnswer(q,session.selected[id],true))graded=true;
+    }
+    if(graded){persist();if(mode==="verified")recordStreak();}
+    session.finished=true;persistTimed();transition("result");
+  }
   function stats(label,n,sub){
     return add(el("div","bank-panel result-stat"),el("p","",label),el("strong","",n),el("p","",sub));
   }
@@ -1007,6 +1035,13 @@
     root.append(hero("نتيجتك في "+session.title,"مراجعة الإجابات والتدريب على النقاط التي تحتاج إلى تحسين.","ASTER • REVIEW",button("↻ أعد المحاولة","bank-action",()=>start(all,session.title,{count:all.length,timed:session.timed===true}))));
     const percent=all.length?Math.round(correct.length/all.length*100):0;
     root.append(add(el("div","result-top"),stats("النتيجة",arab(percent)+"٪",arab(correct.length)+" من "+arab(all.length)+" أسئلة"),stats("إجابات صحيحة",arab(correct.length),"إجابات تم التحقق منها"),stats("إجابات خاطئة",arab(wrong.length),arab(unanswered)+" لم تتم الإجابة")));
+    let encouragement;
+    if(!checked.length)encouragement=["فرصة لبداية جديدة","لم تُسجّل إجابات في هذا التدريب. جرّب مرة أخرى، وخذ وقتك في الحل."];
+    else if(correct.length===all.length)encouragement=["أبدعت! أتقنت هذا التدريب ✦","كل الإجابات صحيحة. استمر على هذا المستوى، وجرّب أفكارًا جديدة."];
+    else if(percent>=80)encouragement=["أداء ممتاز ✦","أنت قريب من الإتقان الكامل. راجع ما تبقّى من الأسئلة لتثبيت مستواك."];
+    else if(percent>=50)encouragement=["تقدّم جيد","راجع الأخطاء والأسئلة التي لم تُحل، وحاول من جديد. مع كل تدريب يتحسّن مستواك."];
+    else encouragement=["استمر، كل محاولة تقرّبك من الإتقان","الأخطاء فرصة لفهم الفكرة بشكل أعمق. راجعها ثم أعد التدريب، ولا تتوقف."];
+    root.append(add(el("div","bank-panel bank-result-encouragement",null,{role:"status"}),el("h3","",encouragement[0]),el("p","bank-count",encouragement[1])));
     root.append(add(el("div","bank-row"),el("h2","","مراجعة الإجابات"),el("span","q-pill","الأخطاء أولًا")));
     const ordered=[...wrong,...all.filter(q=>session.answers[q.id]===undefined),...correct], list=el("div","review-list");
     let reviewCursor=0;const appendReview=()=>{const boundary=Math.min(ordered.length,reviewCursor+25);for(;reviewCursor<boundary;reviewCursor++){const q=ordered[reviewCursor];list.append(reviewItem(q,session.answers[q.id],session.ids.indexOf(q.id)+1));}more.hidden=reviewCursor>=ordered.length;};

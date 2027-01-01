@@ -327,3 +327,13 @@ html[data-theme="light"] #bankPrototype .bank-idea-chip.active{background:#D8EAF
 .bank-time-expired strong{color:var(--bank-negative)}
 .bank-time-expired p{color:var(--white);font-size:13px;margin-top:2px}
 #bankPrototype .q-nav button.timed-out{color:var(--muted);border-style:dashed}
+
+/* Multiple ideas use existing chips and theme colors. The check mark and aria-pressed
+   keep selection distinguishable without relying on color alone. */
+#bankPrototype .bank-multi-chips .bank-idea-chip.active{font-weight:700}
+#bankPrototype .bank-selected-count{margin:10px 0 4px;line-height:1.7}
+
+#bankPrototype .bank-result-encouragement{margin:14px 0;border-right:3px solid var(--gold);padding:14px 18px}
+#bankPrototype .bank-result-encouragement h3{color:var(--gold);font-size:16px;margin:0 0 5px}
+#bankPrototype .bank-result-encouragement p{margin:0;line-height:1.7}
+html[data-theme="light"] #bankPrototype .bank-result-encouragement h3{color:#1A4E87}
