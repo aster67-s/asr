@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "dataset": "demo",
+  "questions": [
+    {
+      "id": "demo-triangle-01",
+      "lessonId": "triangleLesson",
+      "topic": "نظرية فيثاغورس",
+      "difficulty": "medium",
+      "prompt": "في المثلث القائم الموضح، ما طول الوتر س؟",
+      "diagram": {"type":"rightTriangle","vertical":9,"horizontal":12,"hypotenuseLabel":"س"},
+      "choices": [{"id":"a","text":"١٣"},{"id":"b","text":"١٥"},{"id":"c","text":"١٨"},{"id":"d","text":"٢١"}],
+      "correctChoiceId": "b",
+      "explanation": "وفق نظرية فيثاغورس: مربع الوتر = مربع الضلع الأول + مربع الضلع الثاني. مجموع ٨١ و١٤٤ يساوي ٢٢٥، والجذر التربيعي له هو ١٥.",
+      "source": {"kind":"original-demo","label":"مثال أصلي لاختبار الواجهة"}
+    },
+    {
+      "id": "demo-triangle-02",
+      "lessonId":"triangleLesson",
+      "topic":"مجموع الزوايا",
+      "difficulty":"easy",
+      "prompt":"إذا كان قياس زاويتين في مثلث ٣٥° و٦٥°، فما قياس الزاوية الثالثة؟",
+      "choices":[{"id":"a","text":"٧٠°"},{"id":"b","text":"٧٥°"},{"id":"c","text":"٨٠°"},{"id":"d","text":"٩٠°"}],
+      "correctChoiceId":"c",
+      "explanation":"مجموع زوايا المثلث ١٨٠°. نجمع ٣٥ و٦٥ فنحصل على ١٠٠°، ثم نطرحها من ١٨٠°، فتكون الزاوية الثالثة ٨٠°.",
+      "source":{"kind":"original-demo","label":"مثال أصلي لاختبار الواجهة"}
+    },
+    {
+      "id":"demo-circle-01",
+      "lessonId":"circleLesson",
+      "topic":"نصف القطر والقطر",
+      "difficulty":"easy",
+      "prompt":"إذا كان نصف قطر الدائرة الموضحة ٧ وحدات، فما طول قطرها؟",
+      "diagram":{"type":"radiusCircle","radius":7},
+      "choices":[{"id":"a","text":"٧"},{"id":"b","text":"١٢"},{"id":"c","text":"١٤"},{"id":"d","text":"٢١"}],
+      "correctChoiceId":"c",
+      "explanation":"قطر الدائرة يساوي ضعف نصف قطرها، أي ٢ × ٧ = ١٤ وحدة.",
+      "source":{"kind":"original-demo","label":"مثال أصلي لاختبار الواجهة"}
+    }
+  ]
+}

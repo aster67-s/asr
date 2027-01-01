@@ -1,0 +1,100 @@
+:root{--bank-panel:#111a2d;--bank-line:#a4b5ce;--bank-shade:rgba(245,200,75,.11);--bank-positive:#80dbac;--bank-negative:#f29392}
+[data-theme=light]{--bank-panel:#eaf4ff;--bank-line:#476f99;--bank-shade:#dceeff;--bank-positive:#166b41;--bank-negative:#a62b39}
+.bank-open .navigation a.current{font-weight:700;color:var(--gold);position:relative}.bank-open .navigation a.current:after{content:"";position:absolute;bottom:-12px;right:10%;width:80%;height:2px;background:var(--gold);border-radius:2px}
+.bank-wrap{padding:25px 0 38px;max-width:1080px}.bank-crumb{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.sample-tag{font-size:11px;color:var(--muted);margin-inline-start:auto;border:1px solid var(--border);padding:3px 10px;border-radius:20px}
+.bank-hero{padding:24px 0 20px;display:flex;justify-content:space-between;align-items:center;gap:18px}
+.bank-hero h1{font-size:37px;line-height:1.35;margin:4px 0 7px}.bank-hero p{color:var(--muted);font-size:15px;max-width:580px}
+.bank-kicker{font-weight:600;font-size:12px;letter-spacing:1px;color:var(--gold)}
+.bank-panel{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px}
+.bank-action{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gold);color:#101b32;border:0;font-family:inherit;font-size:14px;font-weight:700;border-radius:12px;padding:12px 19px;cursor:pointer}
+[data-theme=light] .bank-action{background:#f5c84b;color:#101b32}
+.bank-secondary{display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--surface);border:1px solid var(--border);color:var(--white);font:600 14px "IBM Plex Sans Arabic",sans-serif;border-radius:12px;padding:12px 18px}
+.bank-filter{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:12px;align-items:end;padding:15px 17px;margin-bottom:19px}
+.bank-filter label{font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px}
+.bank-filter input,.bank-filter select{background:var(--bank-panel);border:1px solid var(--border);color:var(--white);width:100%;font:400 14px "IBM Plex Sans Arabic",sans-serif;padding:10px 12px;border-radius:10px}
+.bank-filter input::placeholder{color:var(--muted)}
+.bank-row{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px}.bank-row h2{font-size:19px}
+.bank-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.bank-tile{padding:16px;position:relative;min-height:134px}
+.bank-tile .glyph{display:grid;place-items:center;width:41px;height:41px;background:var(--bank-shade);color:var(--gold);font-size:24px;border-radius:12px;margin-bottom:9px}
+.bank-tile h3{font-size:17px;line-height:1.4}
+.bank-tile p{color:var(--muted);font-size:12px;margin-top:4px}
+.bank-tile .tile-link{position:absolute;left:13px;bottom:15px;color:var(--gold);font-size:13px;font-weight:600}
+.bank-tip{font-size:11px;color:var(--muted);margin-top:16px;text-align:center}
+.bank-qheader{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:20px 0 13px}
+.bank-qheader h1{font-size:24px}.bank-qheader p{font-size:13px;color:var(--muted)}
+.bank-progress{height:6px;border-radius:8px;background:var(--surface-light);overflow:hidden;margin-top:9px}
+.bank-progress i{display:block;background:var(--gold);height:100%;width:33%;border-radius:8px}
+[data-theme=light] .bank-progress i{background:#f5c84b}
+.bank-clock{font-size:13px;color:var(--muted);padding:8px 13px;border:1px solid var(--border);border-radius:10px;white-space:nowrap}
+.solve-grid{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:15px;align-items:start}.question{padding:24px}
+.q-meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:10px}.q-pill{background:var(--bank-shade);border-radius:8px;padding:4px 10px;color:var(--gold);font-weight:600}
+.q-title{font-weight:600;font-size:20px;margin-bottom:14px}.q-diagram{background:var(--bank-panel);border:1px solid var(--border);border-radius:14px;display:grid;place-items:center;padding:12px;margin-bottom:17px}
+.q-diagram svg{width:100%;max-width:360px;height:180px;display:block;direction:ltr}.q-diagram .outline{stroke:var(--gold);fill:var(--bank-shade);stroke-width:2.7;stroke-linejoin:round}.q-diagram .mark{stroke:var(--bank-line);stroke-width:1.7;fill:none}.q-diagram text{fill:var(--white);font-family:inherit;font-size:15px;font-weight:600}
+.q-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.q-option{border:1px solid var(--border);border-radius:11px;background:var(--bank-panel);color:var(--white);font:600 15px "IBM Plex Sans Arabic",sans-serif;display:flex;align-items:center;gap:12px;padding:10px 13px}
+.q-option span{display:grid;place-items:center;border:1px solid var(--border);border-radius:8px;width:30px;height:30px;color:var(--muted)}
+.q-option.selected{border:1.5px solid var(--gold);background:var(--bank-shade)}.q-option.selected span{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+[data-theme=light] .q-option.selected span{background:#f5c84b;color:#101b32;border-color:#f5c84b}
+.q-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:17px}
+.q-aside h3{font-size:16px;margin-bottom:5px}.q-aside p{font-size:12px;color:var(--muted);margin-bottom:13px}
+.q-nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.q-nav div{padding:9px;text-align:center;border:1px solid var(--border);border-radius:10px;color:var(--muted);font-size:14px}.q-nav .completed{border-color:var(--bank-positive);color:var(--bank-positive)}.q-nav .current{border-color:var(--gold);color:var(--gold);background:var(--bank-shade)}
+.q-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:15px 0 4px}.q-legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:4px}.q-legend span:first-child:before{background:var(--bank-positive)}.q-legend span:last-child:before{background:var(--muted)}
+.result-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin:8px 0 18px}
+.result-stat{padding:17px}.result-stat p{font-size:12px;color:var(--muted)}.result-stat strong{font-size:30px;color:var(--gold);line-height:1.45}
+.result-stat:nth-child(2) strong{color:var(--bank-positive)}.result-stat:nth-child(3) strong{color:var(--bank-negative)}
+.review-list{display:grid;gap:10px}.review-item{display:grid;grid-template-columns:34px 1fr auto;gap:13px;align-items:center;padding:13px 15px}
+.review-item h3{font-size:15px}.review-item p{font-size:12px;color:var(--muted)}.checkmark{width:34px;height:34px;border:1px solid var(--border);background:var(--surface-light);color:var(--bank-positive);display:grid;place-items:center;border-radius:9px;font-weight:700}.checkmark.bad{color:var(--bank-negative)}.review-link{color:var(--gold);font-size:13px;font-weight:600}
+@media(max-width:750px){
+ .bank-wrap{padding-top:17px}.bank-hero h1{font-size:27px}.bank-hero{align-items:flex-start;flex-direction:column}.bank-filter{grid-template-columns:1fr 1fr}.bank-filter div:first-child{grid-column:1 / -1}
+ .bank-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bank-tile{padding:12px;min-height:145px}.bank-tile h3{font-size:15px}
+ .solve-grid{grid-template-columns:1fr}.question{padding:15px}.q-aside{display:none}.bank-qheader{margin:15px 0 12px}.bank-qheader h1{font-size:19px}.bank-qheader p{font-size:11px}.q-title{font-size:17px}.q-diagram{margin-bottom:12px;padding:7px}.q-diagram svg{height:165px}.q-option{padding:8px;gap:7px}.q-option span{width:26px;height:26px}.q-actions{padding-top:12px}.q-actions a{font-size:12px;padding:10px 12px}.bank-crumb{font-size:11px;gap:2px}.sample-tag{font-size:10px;padding:2px 6px}.result-top{gap:8px}.result-stat{padding:10px}.result-stat strong{font-size:23px}
+}
+
+/* Page routing and actual bank interactions, isolated from the existing homepage. */
+#bankPrototype[hidden],#bankPrototype [hidden]{display:none!important}
+body.bank-open main > :not(#bankPrototype){display:none!important}
+#bankPrototype{min-height:calc(100vh - 76px)}
+#bankPrototype button,#bankPrototype select,#bankPrototype input{font-family:inherit}
+#bankPrototype button{cursor:pointer}
+#bankPrototype button:disabled{opacity:.62;cursor:not-allowed}
+#bankPrototype button:focus-visible,#bankPrototype a:focus-visible,#bankPrototype select:focus-visible,#bankPrototype input:focus-visible,#bankPrototype summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#bankPrototype .bank-tile .tile-link{border:0;background:none;padding:3px 5px;font:600 13px inherit}
+#bankPrototype .bank-tile .tile-link:disabled{color:var(--muted);opacity:1}
+#bankPrototype .bank-tile p{padding-inline-end:54px}
+#bankPrototype .q-option:disabled{opacity:1;cursor:default}
+#bankPrototype .q-option.correct{border:1.6px solid var(--bank-positive);color:var(--bank-positive)}
+#bankPrototype .q-option.incorrect{border:1.6px solid var(--bank-negative);color:var(--bank-negative)}
+#bankPrototype .q-option.correct span{color:var(--bank-positive);border-color:var(--bank-positive);background:transparent}
+#bankPrototype .q-option.incorrect span{color:var(--bank-negative);border-color:var(--bank-negative);background:transparent}
+#bankPrototype .q-nav button{font:inherit;color:var(--muted);padding:9px;text-align:center;background:var(--bank-panel);border:1px solid var(--border);border-radius:10px}
+#bankPrototype .q-nav button.completed{border-color:var(--bank-positive);color:var(--bank-positive)}
+#bankPrototype .q-nav button.incorrect{border-color:var(--bank-negative);color:var(--bank-negative)}
+#bankPrototype .q-nav button.current{border-color:var(--gold);color:var(--gold);background:var(--bank-shade)}
+#bankPrototype .bank-feedback{border:1px solid var(--border);background:var(--bank-panel);border-radius:12px;margin-top:12px;padding:13px}
+#bankPrototype .bank-feedback strong{color:var(--bank-positive)}
+#bankPrototype .bank-feedback.bad strong{color:var(--bank-negative)}
+#bankPrototype .bank-feedback p{color:var(--white);font-size:14px}
+#bankPrototype .bank-empty,#bankPrototype .bank-demo-banner{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#bankPrototype .bank-empty h3,#bankPrototype .bank-demo-banner h3{font-size:16px}
+#bankPrototype .bank-empty p,#bankPrototype .bank-demo-banner p{font-size:12px;color:var(--muted)}
+#bankPrototype .review-item details{grid-column:1/-1}
+#bankPrototype .review-item details summary{color:var(--gold);cursor:pointer;font-size:13px}
+#bankPrototype .review-item details p{font-size:14px;margin-top:8px;color:var(--white)}
+#bankPrototype .review-item details .q-diagram{max-width:420px}
+#bankPrototype .bank-heading-link{color:var(--muted);border:0;background:transparent;font:inherit;text-decoration:underline;text-underline-offset:3px}
+#bankPrototype .bank-row .bank-row-sub{color:var(--muted);font-size:12px}
+#bankPrototype .bank-footer-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#bankPrototype .bank-count{font-size:12px;color:var(--muted)}
+#bankPrototype .q-option .option-mark{margin-inline-start:auto;font-size:13px}
+#bankPrototype .q-option .letter{width:30px;flex-shrink:0}
+@media(max-width:750px){
+ #bankPrototype .q-aside{display:block}
+ #bankPrototype .q-aside .q-nav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #bankPrototype .bank-empty,#bankPrototype .bank-demo-banner{align-items:flex-start;flex-direction:column}
+ #bankPrototype .bank-grid{grid-template-columns:1fr 1fr}
+ #bankPrototype .bank-tile{min-height:164px}
+ #bankPrototype .bank-tile p{padding-inline-end:0;padding-bottom:20px}
+ #bankPrototype .q-actions{flex-wrap:wrap}
+}
+@media(max-width:360px){#bankPrototype .bank-filter{grid-template-columns:1fr}#bankPrototype .bank-grid{grid-template-columns:1fr}#bankPrototype .q-actions{gap:6px}#bankPrototype .q-actions button{padding:9px 10px;font-size:12px}#bankPrototype .q-option{font-size:14px}}

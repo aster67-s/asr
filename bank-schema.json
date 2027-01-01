@@ -1,0 +1,21 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "title":"ASTER geometry question bank v1",
+ "type":"object",
+ "required":["schemaVersion","dataset","questions"],
+ "additionalProperties":false,
+ "properties":{
+  "schemaVersion":{"const":1},
+  "dataset":{"enum":["verified","demo"]},
+  "questions":{"type":"array","items":{"type":"object","required":["id","lessonId","topic","difficulty","prompt","choices","correctChoiceId","explanation","source"],"additionalProperties":false,"properties":{
+   "id":{"type":"string","pattern":"^[a-z0-9-]+$"},
+   "lessonId":{"enum":["angleLesson","polygonLesson","triangleLesson","quadLesson","squareLesson","rectangleLesson","parallelogramLesson","trapezoidLesson","shadedLesson","circleLesson","solidsLesson","coordinateLesson"]},
+   "topic":{"type":"string","minLength":1},"difficulty":{"enum":["easy","medium","hard"]},
+   "prompt":{"type":"string","minLength":1},"explanation":{"type":"string","minLength":1},
+   "choices":{"type":"array","minItems":2,"maxItems":6,"items":{"type":"object","required":["id","text"],"additionalProperties":false,"properties":{"id":{"type":"string","pattern":"^[a-z0-9-]+$"},"text":{"type":"string","minLength":1}}}},
+   "correctChoiceId":{"type":"string"},
+   "diagram":{"oneOf":[{"type":"object","additionalProperties":false,"required":["type","vertical","horizontal","hypotenuseLabel"],"properties":{"type":{"const":"rightTriangle"},"vertical":{"type":"number","exclusiveMinimum":0},"horizontal":{"type":"number","exclusiveMinimum":0},"hypotenuseLabel":{"type":"string"}}},{"type":"object","additionalProperties":false,"required":["type","radius"],"properties":{"type":{"const":"radiusCircle"},"radius":{"type":"number","exclusiveMinimum":0}}}]},
+   "source":{"type":"object","required":["kind","label"],"properties":{"kind":{"enum":["original-demo","original-reviewed","licensed","public-domain","user-provided"]},"label":{"type":"string","minLength":1},"reference":{"type":"string"},"reviewedBy":{"type":"string"}},"additionalProperties":false}
+  }}}
+ }
+}
