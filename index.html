@@ -2,14 +2,15 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="theme.js?v=20270101r2"></script><meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>ASTER | منصة آستر</title>
+  <link rel="icon" type="image/svg+xml" href="assets/aster-favicon.svg">
 
   <meta name="description" content="منصة آستر لتعلم ومراجعة الهندسة في اختبار القدرات">
 
-  <link rel="stylesheet" href="style.css">
-</head>
+  <link rel="stylesheet" href="style.css?v=20270101r2">
+<link rel="stylesheet" href="theme.css?v=20270101r2"></head>
 
 <body>
 
@@ -17,9 +18,10 @@
   <header class="header">
     <div class="container header-content">
 
-      <a href="#" class="logo">
-        <span class="logo-icon">A</span>
-        <span>ASTER</span>
+      <a href="#" class="logo" aria-label="آستر — الصفحة الرئيسية">
+        <span class="logo-icon aster-nova"><img src="assets/aster-logo-nova-navy.svg" alt="" width="30" height="30"></span>
+        <img class="aster-wordmark dark-wordmark" src="assets/aster-wordmark-gold.svg" alt="ASTER" width="109" height="31">
+        <img class="aster-wordmark light-wordmark" src="assets/aster-wordmark-navy.svg" alt="ASTER" width="109" height="31">
       </a>
 
       <nav class="navigation">
@@ -30,7 +32,14 @@
         <a href="#assistant">المساعد الذكي</a>
       </nav>
 
-    </div>
+    <button id="asterThemeToggle" class="theme-toggle" type="button" aria-label="الوضع النهاري" aria-pressed="false" title="التبديل إلى الوضع النهاري">
+  <svg class="theme-sun" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M19.07 4.93l-1.42 1.42m-11.3 11.3-1.42 1.42"></path>
+  </svg>
+  <svg class="theme-moon" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M20.9 13.6A9 9 0 0 1 10.4 3.1 9 9 0 1 0 20.9 13.6Z"></path>
+  </svg>
+</button></div>
   </header>
 
 
@@ -94,7 +103,7 @@
           <p>اضغط على أي زاوية في الرسومات لمعرفة القانون وشرحه.</p>
 
           <style>
-            #angleLesson .angle-demo {
+            #lessons .angle-demo {
               background: #111a2d;
               border-radius: 14px;
               padding: 14px;
@@ -102,19 +111,19 @@
               color: #f5f6fa;
             }
 
-            #angleLesson .angle-demo h4 {
+            #lessons .angle-demo h4 {
               color: #f5c84b;
               margin: 5px 0 8px;
             }
 
-            #angleLesson .angle-demo svg {
+            #lessons .angle-demo svg {
               width: 100%;
               max-height: 190px;
               display: block;
               margin: auto;
             }
 
-            #angleLesson .angle-select {
+            #lessons .angle-select {
               background: #1c2940;
               color: #f5c84b;
               border: 1px solid #59677f;
@@ -125,13 +134,13 @@
               font-family: inherit;
             }
 
-            #angleLesson .angle-select:focus,
-            #angleLesson .angle-select:hover {
+            #lessons .angle-select:focus,
+            #lessons .angle-select:hover {
               background: #35445e;
               outline: 2px solid #f5c84b;
             }
 
-            #angleLesson .angle-info {
+            #lessons .angle-info {
               background: #1c2940;
               border-right: 3px solid #f5c84b;
               padding: 10px;
@@ -141,20 +150,20 @@
               margin-top: 10px;
             }
 
-            #angleLesson .angle-label {
+            #lessons .angle-label {
               fill: #f5c84b;
               font-size: 19px;
               font-weight: bold;
               text-anchor: middle;
             }
 
-            #angleLesson .angle-line {
+            #lessons .angle-line {
               stroke: #f5c84b;
               stroke-width: 3;
               stroke-linecap: round;
             }
 
-            #angleLesson .angle-number {
+            #lessons .angle-number {
               fill: #f5c84b;
               font-size: 18px;
               font-weight: bold;
@@ -164,23 +173,18 @@
 
           <!-- الزاوية القائمة -->
           <div class="angle-demo">
-            <h4>١. الزاوية القائمة</h4>
-            <p>قياسها 90°.</p>
+            <h4>الزاوية القائمة</h4>
+            <p>قياسها ٩٠°.</p>
 
-            <svg viewBox="0 0 260 155" role="img"
-              aria-label="زاوية قائمة قياسها تسعون درجة">
-              <path d="M65 115 H195 M65 115 V25"
-                class="angle-line" fill="none"/>
-              <path d="M65 95 H85 V115"
-                fill="none" stroke="#f5c84b" stroke-width="2"/>
-              <path d="M65 115 L105 115 A40 40 0 0 0 65 75 Z"
-                fill="#f5c84b" opacity=".2"/>
+            <svg viewbox="0 0 260 155" role="img" aria-label="زاوية قائمة قياسها تسعون درجة">
+              <path d="M65 115 H195 M65 115 V25" class="angle-line" fill="none"></path>
+              <path d="M65 95 H85 V115" fill="none" stroke="#f5c84b" stroke-width="2"></path>
+              <path d="M65 115 L105 115 A40 40 0 0 0 65 75 Z" fill="#f5c84b" opacity=".2"></path>
               <text x="91" y="91" class="angle-label">١</text>
-              <text x="120" y="143" fill="#f5f6fa" font-size="13">90°</text>
+              <text x="120" y="143" fill="#f5f6fa" font-size="13">٩٠°</text>
             </svg>
 
-            <button class="angle-select"
-              data-info="الزاوية القائمة قياسها دائمًا 90 درجة، ويُرمز لها بمربع صغير داخل الزاوية.">
+            <button class="angle-select" data-info="الزاوية القائمة قياسها دائمًا ٩٠ درجة، ويُرمز لها بمربع صغير داخل الزاوية.">
               اعرف القانون
             </button>
 
@@ -190,23 +194,20 @@
 
           <!-- الزوايا المتجمعة حول نقطة -->
           <div class="angle-demo">
-            <h4>٢. الزوايا المتجمعة حول نقطة</h4>
-            <p>مجموع الزوايا حول نقطة واحدة = 360°.</p>
+            <h4>الزوايا المتجمعة حول نقطة</h4>
+            <p>مجموع الزوايا حول نقطة واحدة = ٣٦٠°.</p>
 
-            <svg viewBox="0 0 260 190" role="img"
-              aria-label="أربع زوايا حول نقطة مرقمة">
-              <path d="M130 95 L130 15 M130 95 L230 95 M130 95 L130 175 M130 95 L30 95"
-                class="angle-line" fill="none"/>
-              <path d="M130 95 L190 35" stroke="#9ba8bd" stroke-width="3"/>
-              <circle cx="130" cy="95" r="4" fill="#f5c84b"/>
+            <svg viewbox="0 0 260 190" role="img" aria-label="أربع زوايا حول نقطة مرقمة">
+              <path d="M130 95 L130 15 M130 95 L230 95 M130 95 L130 175 M130 95 L30 95" class="angle-line" fill="none"></path>
+              <path d="M130 95 L190 35" stroke="#9ba8bd" stroke-width="3"></path>
+              <circle cx="130" cy="95" r="4" fill="#f5c84b"></circle>
               <text x="145" y="65" class="angle-label">١</text>
               <text x="183" y="120" class="angle-label">٢</text>
               <text x="111" y="143" class="angle-label">٣</text>
               <text x="72" y="75" class="angle-label">٤</text>
             </svg>
 
-            <button class="angle-select"
-              data-info="الزوايا التي تتجمع حول نقطة واحدة يكون مجموع قياساتها 360 درجة، مهما كان عددها.">
+            <button class="angle-select" data-info="الزوايا التي تتجمع حول نقطة واحدة يكون مجموع قياساتها ٣٦٠ درجة، مهما كان عددها.">
               اعرف القانون
             </button>
 
@@ -216,25 +217,19 @@
 
           <!-- المتتامتان -->
           <div class="angle-demo">
-            <h4>٣. الزاويتان المتتامتان</h4>
-            <p>مجموعهما 90°.</p>
+            <h4>الزاويتان المتتامتان</h4>
+            <p>مجموعهما ٩٠°.</p>
 
-            <svg viewBox="0 0 260 160" role="img"
-              aria-label="زاويتان متتامتان مرقمتان">
-              <path d="M65 125 H195 M65 125 V20 M65 125 L150 40"
-                class="angle-line" fill="none"/>
-              <path d="M65 105 H85 V125" fill="none"
-                stroke="#9ba8bd" stroke-width="2"/>
-              <path d="M65 125 L105 125 A40 40 0 0 0 93.3 96.7 Z"
-                fill="#f5c84b" opacity=".3"/>
-              <path d="M65 125 L93.3 96.7 A40 40 0 0 0 65 85 Z"
-                fill="#9ba8bd" opacity=".4"/>
+            <svg viewbox="0 0 260 160" role="img" aria-label="زاويتان متتامتان مرقمتان">
+              <path d="M65 125 H195 M65 125 V20 M65 125 L150 40" class="angle-line" fill="none"></path>
+              <path d="M65 105 H85 V125" fill="none" stroke="#9ba8bd" stroke-width="2"></path>
+              <path d="M65 125 L105 125 A40 40 0 0 0 93.3 96.7 Z" fill="#f5c84b" opacity=".3"></path>
+              <path d="M65 125 L93.3 96.7 A40 40 0 0 0 65 85 Z" fill="#9ba8bd" opacity=".4"></path>
               <text x="105" y="111" class="angle-label">١</text>
               <text x="76" y="78" class="angle-label">٢</text>
             </svg>
 
-            <button class="angle-select"
-              data-info="الزاويتان المتتامتان مجموعهما 90 درجة. مثال: 30° + 60° = 90°.">
+            <button class="angle-select" data-info="الزاويتان المتتامتان مجموعهما ٩٠ درجة. مثال: ٣٠° + ٦٠° = ٩٠°.">
               اعرف القانون
             </button>
 
@@ -244,23 +239,18 @@
 
           <!-- المتكاملتان -->
           <div class="angle-demo">
-            <h4>٤. الزاويتان المتكاملتان</h4>
-            <p>مجموعهما 180°.</p>
+            <h4>الزاويتان المتكاملتان</h4>
+            <p>مجموعهما ١٨٠°.</p>
 
-            <svg viewBox="0 0 260 160" role="img"
-              aria-label="زاويتان متكاملتان على خط مستقيم">
-              <path d="M25 115 H235 M130 115 L75 20"
-                class="angle-line" fill="none"/>
-              <path d="M130 115 L75 20 A110 110 0 0 0 20 115 Z"
-                fill="#f5c84b" opacity=".2"/>
-              <path d="M130 115 L75 20 A110 110 0 0 0 240 115 Z"
-                fill="#9ba8bd" opacity=".2"/>
+            <svg viewbox="0 0 260 160" role="img" aria-label="زاويتان متكاملتان على خط مستقيم">
+              <path d="M25 115 H235 M130 115 L75 20" class="angle-line" fill="none"></path>
+              <path d="M130 115 L75 20 A110 110 0 0 0 20 115 Z" fill="#f5c84b" opacity=".2"></path>
+              <path d="M130 115 L75 20 A110 110 0 0 0 240 115 Z" fill="#9ba8bd" opacity=".2"></path>
               <text x="78" y="90" class="angle-label">١</text>
               <text x="177" y="90" class="angle-label">٢</text>
             </svg>
 
-            <button class="angle-select"
-              data-info="الزاويتان المتكاملتان مجموعهما 180 درجة. مثال: 120° + 60° = 180°.">
+            <button class="angle-select" data-info="الزاويتان المتكاملتان مجموعهما ١٨٠ درجة. مثال: ١٢٠° + ٦٠° = ١٨٠°.">
               اعرف القانون
             </button>
 
@@ -270,22 +260,19 @@
 
           <!-- المتقابلة بالرأس -->
           <div class="angle-demo">
-            <h4>٥. الزوايا المتقابلة بالرأس</h4>
+            <h4>الزوايا المتقابلة بالرأس</h4>
             <p>كل زاويتين متقابلتين بالرأس متساويتان.</p>
 
-            <svg viewBox="0 0 260 180" role="img"
-              aria-label="مستقيمان متقاطعان وأربع زوايا">
-              <path d="M35 145 L225 25 M35 25 L225 145"
-                class="angle-line" fill="none"/>
-              <circle cx="130" cy="85" r="3" fill="#f5c84b"/>
+            <svg viewbox="0 0 260 180" role="img" aria-label="مستقيمان متقاطعان وأربع زوايا">
+              <path d="M35 145 L225 25 M35 25 L225 145" class="angle-line" fill="none"></path>
+              <circle cx="130" cy="85" r="3" fill="#f5c84b"></circle>
               <text x="130" y="60" class="angle-label">١</text>
               <text x="165" y="90" class="angle-label">٢</text>
               <text x="130" y="119" class="angle-label">٣</text>
               <text x="94" y="90" class="angle-label">٤</text>
             </svg>
 
-            <button class="angle-select"
-              data-info="الزاوية ١ تساوي الزاوية ٣، والزاوية ٢ تساوي الزاوية ٤؛ لأن كل زوج متقابل بالرأس.">
+            <button class="angle-select" data-info="الزاوية ١ تساوي الزاوية ٣، والزاوية ٢ تساوي الزاوية ٤؛ لأن كل زوج متقابل بالرأس.">
               اعرف القانون
             </button>
 
@@ -295,34 +282,19 @@
 
           <!-- المتوازيات -->
           <div class="angle-demo">
-            <h4>٦. الزوايا مع المستقيمات المتوازية</h4>
+            <h4>الزوايا مع المستقيمات المتوازية</h4>
 
-            <svg viewBox="0 0 280 205" role="img"
-              aria-label="مستقيمان متوازيان يقطعهما قاطع">
-              <path d="M25 55 H255 M25 155 H255"
-                stroke="#f5c84b" stroke-width="3" fill="none"/>
-              <path d="M75 190 L190 15"
-                stroke="#9ba8bd" stroke-width="3" fill="none"/>
-              <text x="125" y="42" class="angle-label">١</text>
-              <text x="163" y="74" class="angle-label">٢</text>
-              <text x="100" y="130" class="angle-label">٣</text>
-              <text x="145" y="170" class="angle-label">٤</text>
-            </svg>
-
-            <button class="angle-select"
-              data-info="الزوايا المتناظرة متساوية: تكون في الموضع نفسه عند تقاطع القاطع مع المستقيمين.">
+            <svg viewbox="0 0 280 220" role="img" aria-label="مستقيمان متوازيان وقاطع وثماني زوايا"><path d="M20 60H260 M20 160H260" fill="none" stroke="#f5c84b" stroke-width="3"></path><path d="M65 205L205 15" fill="none" stroke="#9ba8bd" stroke-width="3"></path><g class="parallel-angle" data-angle="1"><circle cx="155" cy="40" r="15"></circle><text x="155" y="46" class="angle-label">١</text></g><g class="parallel-angle" data-angle="2"><circle cx="196" cy="40" r="15"></circle><text x="196" y="46" class="angle-label">٢</text></g><g class="parallel-angle" data-angle="3"><circle cx="145" cy="80" r="15"></circle><text x="145" y="86" class="angle-label">٣</text></g><g class="parallel-angle" data-angle="4"><circle cx="185" cy="84" r="15"></circle><text x="185" y="90" class="angle-label">٤</text></g><g class="parallel-angle" data-angle="5"><circle cx="82" cy="140" r="15"></circle><text x="82" y="146" class="angle-label">٥</text></g><g class="parallel-angle" data-angle="6"><circle cx="124" cy="140" r="15"></circle><text x="124" y="146" class="angle-label">٦</text></g><g class="parallel-angle" data-angle="7"><circle cx="78" cy="180" r="15"></circle><text x="78" y="186" class="angle-label">٧</text></g><g class="parallel-angle" data-angle="8"><circle cx="115" cy="180" r="15"></circle><text x="115" y="186" class="angle-label">٨</text></g></svg><button class="angle-select" data-info="الزوايا المتناظرة متساوية: تكون في الموضع نفسه عند تقاطع القاطع مع المستقيمين. مثال: الزاويتان ١ و٥." data-pair="1,5">
               المتناظرة
             </button>
 
-            <button class="angle-select"
-              data-info="الزوايا المتبادلة داخليًا متساوية: تقع بين المستقيمين وعلى جهتين متقابلتين من القاطع.">
+            <button class="angle-select" data-info="الزوايا المتبادلة داخليًا متساوية: تقع بين المستقيمين وعلى جهتين متقابلتين من القاطع. مثال: الزاويتان ٣ و٦." data-pair="3,6">
               المتبادلة داخليًا
             </button>
-            <button class="angle-select" data-info="الزوايا المتبادلة خارجيًا متساوية عندما يكون المستقيمان متوازيين، وتقع خارج المستقيمين على جهتين مختلفتين من القاطع.">المتبادلة خارجيًا</button>
-            <button class="angle-select" data-info="الزاويتان المتحالفتان خارجيًا مجموعهما ١٨٠°؛ تقعان خارج المستقيمين وعلى الجهة نفسها من القاطع.">المتحالفة خارجيًا</button>
+            <button class="angle-select" data-info="الزوايا المتبادلة خارجيًا متساوية عندما يكون المستقيمان متوازيين، وتقع خارج المستقيمين على جهتين مختلفتين من القاطع. مثال: الزاويتان ١ و٨." data-pair="1,8">المتبادلة خارجيًا</button>
+            <button class="angle-select" data-info="الزاويتان المتحالفتان خارجيًا مجموعهما ١٨٠°؛ تقعان خارج المستقيمين وعلى الجهة نفسها من القاطع. مثال: الزاويتان ١ و٧." data-pair="1,7">المتحالفة خارجيًا</button>
 
-            <button class="angle-select"
-              data-info="الزوايا المتحالفة داخليًا مجموعها 180 درجة: تقع بين المستقيمين وعلى جهة واحدة من القاطع.">
+            <button class="angle-select" data-info="الزوايا المتحالفة داخليًا مجموعها ١٨٠ درجة: تقع بين المستقيمين وعلى جهة واحدة من القاطع. مثال: الزاويتان ٣ و٥." data-pair="3,5">
               المتحالفة داخليًا
             </button>
 
@@ -331,57 +303,12 @@
 
 
           <!-- زوايا المثلث -->
-          <div class="angle-demo">
-            <h4>٧. زوايا المثلث</h4>
-            <p>مجموع الزوايا الداخلية للمثلث = 180°.</p>
-
-            <svg viewBox="0 0 260 170" role="img"
-              aria-label="مثلث بزوايا مرقمة">
-              <path d="M35 135 L225 135 L145 25 Z"
-                fill="none" stroke="#f5c84b" stroke-width="3"/>
-              <text x="61" y="123" class="angle-label">١</text>
-              <text x="198" y="123" class="angle-label">٢</text>
-              <text x="145" y="65" class="angle-label">٣</text>
-            </svg>
-
-            <button class="angle-select"
-              data-info="مجموع الزوايا الداخلية الثلاث لأي مثلث يساوي 180 درجة.">
-              اعرف القانون
-            </button>
-
-            <div class="angle-info">اضغط لمعرفة الشرح.</div>
-          </div>
-
-
           <!-- الزاوية الخارجية -->
-          <div class="angle-demo">
-            <h4>٨. الزاوية الخارجية للمثلث</h4>
-            <p>تساوي مجموع الزاويتين الداخليتين البعيدتين.</p>
-
-            <svg viewBox="0 0 260 175" role="img"
-              aria-label="مثلث مع زاوية خارجية">
-              <path d="M35 135 L185 135 L115 30"
-                fill="none" stroke="#f5c84b" stroke-width="3"/>
-              <path d="M185 135 H250"
-                stroke="#9ba8bd" stroke-width="3"/>
-              <text x="73" y="120" class="angle-label">١</text>
-              <text x="118" y="65" class="angle-label">٢</text>
-              <text x="211" y="120" class="angle-label">٣</text>
-            </svg>
-
-            <button class="angle-select"
-              data-info="قياس الزاوية الخارجية يساوي مجموع قياسي الزاويتين الداخليتين البعيدتين عنها.">
-              اعرف القانون
-            </button>
-
-            <div class="angle-info">اضغط لمعرفة الشرح.</div>
-          </div>
-
-        </article>
+          <div class="law-box"><h4>الزاوية المنكسرة بين متوازيين</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="زاوية منكسرة على مستقيمين متوازيين" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M25 30 H275 M25 140 H275 M70 30 L164 85 L70 140"></path><path d="M135 30 l9 -5 -9 -5 M135 140 l9 -5 -9 -5" stroke="#9ba8bd"></path><text x="117" y="48" class="geo-label" stroke="none">أ</text><text x="138" y="86" class="geo-label" stroke="none">ج</text><text x="112" y="130" class="geo-label" stroke="none">ب</text></g></svg></div><p>في الوضع الموضح، الزاوية عند رأس الانكسار تساوي مجموع الزاويتين مع المستقيمين المتوازيين.</p><p class="formula">ج = أ + ب</p><p>الشرط: الزاويتان الموضحتان على الجهة نفسها من الانكسار.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>ارسمي من رأس الزاوية مساعدًا موازيًا للمستقيمين، ثم استخدمي تساوي الزوايا المتبادلة في الوضع المرسوم.</div></div></div><div class="law-box"><h4>المستقيم والقطعة المستقيمة والشعاع</h4><p>المستقيم يمتد بلا نهاية في اتجاهين؛ القطعة المستقيمة لها نقطتا نهاية؛ الشعاع له نقطة بداية ويمتد بلا نهاية في اتجاه واحد.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المستقيم يمتد بلا نهاية في اتجاهين؛ القطعة المستقيمة لها نقطتا نهاية؛ الشعاع له نقطة بداية ويمتد بلا نهاية في اتجاه واحد.</div></div></div><div class="law-box"><h4>أنواع الزوايا</h4><p>الزاوية اتحاد شعاعين لهما نقطة بداية مشتركة، تسمى رأس الزاوية.</p><p>الحادة: أكبر من ٠° وأقل من ٩٠°. القائمة: ٩٠°. المنفرجة: أكبر من ٩٠° وأقل من ١٨٠°. المستقيمة: ١٨٠°. المنعكسة: أكبر من ١٨٠° وأقل من ٣٦٠°.</p><div class="law-interactive"><label for="angleDegrees">قياس الزاوية: <output id="angleInteractiveCount">٦٠°</output></label><input id="angleDegrees" type="range" min="1" max="359" value="60"><svg viewbox="0 0 220 180" aria-label="زاوية متغيرة"><path d="M110 90 H185" stroke="#f5c84b" stroke-width="3"></path><path id="angleRay" stroke="#f5c84b" stroke-width="3"></path><path id="angleArc" fill="none" stroke="#9ba8bd" stroke-width="2"></path></svg><output id="angleInteractiveType" aria-live="polite"></output></div><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>الحادة: أكبر من ٠° وأقل من ٩٠°. القائمة: ٩٠°. المنفرجة: أكبر من ٩٠° وأقل من ١٨٠°. المستقيمة: ١٨٠°. المنعكسة: أكبر من ١٨٠° وأقل من ٣٦٠°.</div></div></div><div class="law-box"><h4>إثبات توازي المستقيمين</h4><p>إذا قطع مستقيم مستقيمين وتساوت زاويتان متناظرتان أو متبادلتان، أو كان مجموع زاويتين متحالفتين ١٨٠°، فإن المستقيمين متوازيان.</p><p>المستقيمان المتوازيان في المستوى لا يلتقيان مهما امتدا. من دلائل التوازي علامتا السهم المتماثلتان، أو كون المستقيمين عموديين على مستقيم ثالث.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا قطع مستقيم مستقيمين وتساوت زاويتان متناظرتان أو متبادلتان، أو كان مجموع زاويتين متحالفتين ١٨٠°، فإن المستقيمين متوازيان. علامات التوازي في الرسم تحدد المستقيمات المتوازية؛ لا نعتمد على شكلها الظاهري وحده.</div></div></div></article>
 
 
 
-        <article class="section-card geometry-card" id="polygonLesson"><span class="card-icon">⬡</span><h3>المضلعات</h3><div class="law-box"><h4>الزوايا الداخلية والخارجية</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="خماسي مقسم بثلاثة مثلثات" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L253 80 L215 145 L85 145 L47 80 Z" fill="rgba(245,200,75,.08)"/><path d="M150 15 L85 145 M150 15 L215 145" stroke="#9ba8bd" stroke-dasharray="5 4"/><text x="150" y="162" class="geo-label" stroke="none">٣ مثلثات</text></g></svg></div><p>إذا كان عدد أضلاع المضلع ن (ن ≥ ٣):</p><p class="formula">مجموع الزوايا الداخلية = (ن − ٢) × ١٨٠°</p><p class="formula">مجموع زاوية خارجية واحدة عند كل رأس = ٣٦٠° للمضلع المحدب.</p><p>مثال: خماسي الأضلاع مجموع زواياه ٥٤٠°.</p></div><div class="law-box"><h4>المضلع المنتظم</h4><p>تتساوى أضلاعه وزواياه الداخلية.</p><p class="formula">قياس الزاوية الداخلية = ((ن − ٢) × ١٨٠°) ÷ ن</p><p class="formula">قياس الزاوية الخارجية = ٣٦٠° ÷ ن</p><p class="formula">ن = ٣٦٠° ÷ قياس الزاوية الخارجية</p><p class="formula">ن = ٣٦٠° ÷ (١٨٠° − الزاوية الداخلية)</p><p class="formula">عدد الأقطار = ن(ن − ٣) ÷ ٢</p><p>عدد الأقطار ينطبق على كل مضلع بسيط، وليس المنتظم فقط.</p></div><div class="law-box"><h4>السداسي المنتظم</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="سداسي منتظم مقسم إلى ستة مثلثات" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L219 55 L219 135 L150 175 L81 135 L81 55 Z" transform="translate(0 -10)" fill="rgba(245,200,75,.08)"/><path d="M150 5 V165 M81 45 L219 125 M81 125 L219 45" stroke="#9ba8bd"/><text x="150" y="87" class="geo-label" stroke="none">م</text></g></svg></div><p>كل زاوية داخلية ١٢٠°، وكل زاوية خارجية ٦٠°، ومجموع الداخلية ٧٢٠°. ينقسم إلى ٦ مثلثات متساوية الأضلاع.</p><p class="formula">المحيط = ٦ × الضلع</p><p class="formula">المساحة = (٣√٣ ÷ ٢) × الضلع²</p><p class="formula">القطر الأكبر = ٢ × الضلع؛ القطر الأقصر = √٣ × الضلع</p><p>فيه ٣ أقطار كبرى و٦ أقطار قصيرة.</p></div><div class="law-box"><h4>قاعدة عدّ الأزواج</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="خمسة أشعة من رأس واحد" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M40 145 H270 M40 145 L245 100 M40 145 L194 50 M40 145 L108 20 M40 145 V15"/><text x="140" y="160" class="geo-label" stroke="none">٥ أشعة</text></g></svg></div><p class="formula">عدد الأزواج المختلفة = ن(ن − ١) ÷ ٢</p><p>تنطبق على عدد القطع بين ن نقاط، وعدد المستقيمات إذا لم تكن ثلاث نقاط على استقامة واحدة، وعدد الزوايا بين ن أشعة من رأس واحد، وعدد المثلثات ذات رأس مشترك إذا قطعت الأشعة قاعدة واحدة.</p><p>إذا كانت جميع الأشعة داخل زاوية قائمة وتشمل ضلعيها، فالزوايا الحادة = عدد الأزواج − ١. للأعداد من ١ إلى ن: الأزواج المتتالية = ن − ١، وغير المتتالية = (ن − ١)(ن − ٢) ÷ ٢.</p></div><div class="law-box"><h4>الزاوية المنكسرة بين متوازيين</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="زاوية منكسرة على مستقيمين متوازيين" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M25 30 H275 M25 140 H275 M70 30 L164 85 L70 140" /><path d="M135 30 l9 -5 -9 -5 M135 140 l9 -5 -9 -5" stroke="#9ba8bd"/><text x="117" y="48" class="geo-label" stroke="none">أ</text><text x="138" y="86" class="geo-label" stroke="none">ج</text><text x="112" y="130" class="geo-label" stroke="none">ب</text></g></svg></div><p>في الوضع الموضح، الزاوية عند رأس الانكسار تساوي مجموع الزاويتين مع المستقيمين المتوازيين.</p><p class="formula">ج = أ + ب</p><p>الشرط: الزاويتان الموضحتان على الجهة نفسها من الانكسار.</p></div></article>
+        <article class="section-card geometry-card" id="polygonLesson"><span class="card-icon">⬡</span><h3>المضلعات</h3><div class="law-box"><h4>الزوايا الداخلية والخارجية</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="خماسي مقسم بثلاثة مثلثات" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L253 80 L215 145 L85 145 L47 80 Z" fill="rgba(245,200,75,.08)"></path><path d="M150 15 L85 145 M150 15 L215 145" stroke="#9ba8bd" stroke-dasharray="5 4"></path><text x="150" y="162" class="geo-label" stroke="none">٣ مثلثات</text></g></svg></div><p>إذا كان عدد أضلاع المضلع ن (ن ≥ ٣):</p><p class="formula">مجموع الزوايا الداخلية = (ن − ٢) × ١٨٠°</p><p class="formula">مجموع زاوية خارجية واحدة عند كل رأس = ٣٦٠° للمضلع المحدب.</p><p>مثال: خماسي الأضلاع مجموع زواياه ٥٤٠°.</p><div class="law-interactive"><label for="polygonSides">عدد الأضلاع: <output id="polygonCount">٥</output></label><input id="polygonSides" type="range" min="3" max="12" value="5" step="1"><svg viewbox="0 0 250 170" aria-label="مضلع منتظم متغير"><polygon id="polygonShape" fill="#f5c84b22" stroke="#f5c84b" stroke-width="2"></polygon></svg><output id="polygonOutput" aria-live="polite"></output></div><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>بتقسيم المضلع البسيط من رأس واحد نحصل على ن − ٢ مثلثات، ومجموع زوايا كل مثلث ١٨٠°. عند أخذ زاوية خارجية واحدة لكل رأس في مضلع محدب، يكون مجموعها ٣٦٠°.</div></div></div><div class="law-box"><h4>المضلع المنتظم</h4><p>المضلع شكل هندسي بسيط مغلق مكوّن من قطع مستقيمة. المضلع المنتظم تتساوى أضلاعه وزواياه الداخلية، وغير المنتظم لا يجتمع فيه الشرطان.</p><p class="formula">قياس الزاوية الداخلية = ((ن − ٢) × ١٨٠°) ÷ ن</p><p class="formula">قياس الزاوية الخارجية = ٣٦٠° ÷ ن</p><p class="formula">ن = ٣٦٠° ÷ قياس الزاوية الخارجية</p><p class="formula">ن = ٣٦٠° ÷ (١٨٠° − الزاوية الداخلية)</p><p class="formula">عدد الأقطار = ن(ن − ٣) ÷ ٢</p><p>عدد الأقطار ينطبق على كل مضلع بسيط، وليس المنتظم فقط.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>في المضلع المنتظم تتساوى الزوايا والأضلاع. احسبي مجموع الداخلية أولًا، ثم اقسميه على عدد الأضلاع لإيجاد قياس الزاوية الداخلية الواحدة.</div></div></div><div class="law-box"><h4>السداسي المنتظم</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="سداسي منتظم مقسم إلى ستة مثلثات" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L219 55 L219 135 L150 175 L81 135 L81 55 Z" transform="translate(0 -10)" fill="rgba(245,200,75,.08)"></path><path d="M150 5 V165 M81 45 L219 125 M81 125 L219 45" stroke="#9ba8bd"></path><text x="150" y="87" class="geo-label" stroke="none">م</text></g></svg></div><p>كل زاوية داخلية ١٢٠°، وكل زاوية خارجية ٦٠°، ومجموع الداخلية ٧٢٠°. ينقسم إلى ٦ مثلثات متساوية الأضلاع.</p><p class="formula">المحيط = ٦ × الضلع</p><p class="formula">المساحة = (٣√٣ ÷ ٢) × الضلع²</p><p class="formula">القطر الأكبر = ٢ × الضلع؛ القطر الأقصر = √٣ × الضلع</p><p>فيه ٣ أقطار كبرى و٦ أقطار قصيرة.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>في المضلع المنتظم تتساوى الزوايا والأضلاع. احسبي مجموع الداخلية أولًا، ثم اقسميه على عدد الأضلاع لإيجاد قياس الزاوية الداخلية الواحدة.</div></div></div><div class="law-box"><h4>قاعدة عدّ الأزواج</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="خمسة أشعة من رأس واحد" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M40 145 H270 M40 145 L245 100 M40 145 L194 50 M40 145 L108 20 M40 145 V15"></path><text x="140" y="160" class="geo-label" stroke="none">٥ أشعة</text></g></svg></div><p class="formula">عدد الأزواج المختلفة = ن(ن − ١) ÷ ٢</p><p>تنطبق على عدد القطع بين ن نقاط، وعدد المستقيمات إذا لم تكن ثلاث نقاط على استقامة واحدة، وعدد الزوايا بين ن أشعة من رأس واحد، وعدد المثلثات ذات رأس مشترك إذا قطعت الأشعة قاعدة واحدة.</p><p>إذا كانت جميع الأشعة داخل زاوية قائمة وتشمل ضلعيها، فالزوايا الحادة = عدد الأزواج − ١. للأعداد من ١ إلى ن: الأزواج المتتالية = ن − ١، وغير المتتالية = (ن − ١)(ن − ٢) ÷ ٢.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>لكل عنصر ن − ١ شريكًا مختلفًا؛ نقسم الناتج على ٢ لأن كل زوج عُدّ مرتين. لا نعدّ المستقيمات المتميزة بهذه القاعدة إذا كانت ثلاث نقاط أو أكثر على مستقيم واحد.</div></div></div><div class="law-box"><h4>عدد الأقطار</h4><p>عدد الأقطار من رأس واحد = ن − ٣. عدد أقطار المضلع = ن(ن − ٣) ÷ ٢، حيث ن عدد الأضلاع.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>من كل رأس نصل إلى كل الرؤوس ما عدا الرأس نفسه والرأسين المجاورين؛ ثم نقسم على ٢ حتى لا نعدّ القطر نفسه مرتين.</div></div></div><div class="law-box"><h4>عدد الأشكال</h4><p>في شبكة مربعة من ن × ن مربعات: مجموع المربعات = ن² + (ن − ١)² + … + ١. في الشبكة المستطيلة من م صفوف ون أعمدة: عدد المستطيلات (بما فيها المربعات) = [م(م + ١) ÷ ٢] × [ن(ن + ١) ÷ ٢].</p><p>إذا نقص مربع صغير واحد من زاوية شبكة مربعة ن × ن، نطرح ن من مجموع مربعات الشبكة الكاملة.</p><p>عند رسم قطري مربع يتكوّن ٨ مثلثات: ٤ مثلثات صغيرة و٤ مثلثات كبيرة.</p><p>إذا قُسّمت قاعدة مثلث إلى ن قطع ورُسمت الأشعة من الرأس إلى نقاط التقسيم وطرفي القاعدة، فإن عدد المثلثات التي رأسها مشترك = ن(ن + ١) ÷ ٢.</p><div class="geometry-drawing"><svg viewbox="0 0 280 160" role="img" aria-label="مربع بقطرين ومثلث بقاعدة مقسمة إلى أربع قطع"><rect x="15" y="25" width="105" height="105" fill="none" stroke="#f5c84b" stroke-width="2.5"></rect><path d="M15 25L120 130 M120 25L15 130" stroke="#f5c84b" stroke-width="2"></path><path d="M147 130L202 25L267 130Z M202 25L177 130 M202 25L207 130 M202 25L237 130" fill="none" stroke="#f5c84b" stroke-width="2"></path><text x="67" y="151" text-anchor="middle" fill="#f5c84b" font-size="12">٨ مثلثات</text><text x="208" y="151" text-anchor="middle" fill="#f5c84b" font-size="12">١٠ مثلثات</text></svg></div><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>نجمع المربعات بحسب أحجامها داخل الشبكة. ولعدّ المستطيلات نختار زوجًا من خطوط الصفوف وزوجًا من خطوط الأعمدة. إذا حُذف مربع صغير من الزاوية فقط، يغيب مربع واحد من كل حجم فنطرح ن. في المثلث ذي الرأس المشترك نختار أي نقطتين من القاعدة لتشكيل مثلث.</div></div></div><div class="law-box"><h4>عدد الأعواد</h4><p>عدد أعواد سلسلة من ن مربعات متجاورة تشترك كل اثنتين في ضلع واحد = ٣ن + ١. سلسلة من ن مثلثات متجاورة يشترك كل مثلث جديد في ضلع واحد = ٢ن + ١.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المربع الأول يحتاج ٤ أعواد؛ وكل مربع جديد يشارك السابق في ضلع واحد يحتاج ٣ أعواد إضافية. المثلث الأول يحتاج ٣ أعواد، وكل مثلث جديد يشارك ضلعًا واحدًا يحتاج عودين إضافيين. لا تطبق القاعدة إذا اشترك الشكل الجديد في أكثر من ضلع.</div></div></div></article>
         <!-- المثلثات -->
         <article class="section-card geometry-card" id="triangleLesson">
           <span class="card-icon">△</span>
@@ -389,18 +316,18 @@
 
           <!-- أنواع المثلثات حسب الأضلاع -->
           <div class="law-box">
-            <h4>أولاً: أنواع المثلثات حسب الأضلاع</h4>
+            <h4>أنواع المثلثات حسب الأضلاع</h4>
 
             <div class="geometry-drawing">
-              <svg viewBox="0 0 320 130" width="100%" role="img" aria-label="أنواع المثلثات حسب الأضلاع">
+              <svg viewbox="0 0 320 130" width="100%" role="img" aria-label="أنواع المثلثات حسب الأضلاع">
                 <g fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5">
-                  <path d="M20 105 L80 105 L50 25 Z"/>
-                  <path d="M120 105 L190 105 L155 25 Z"/>
-                  <path d="M225 105 L305 105 L280 25 Z"/>
+                  <path d="M20 105 L80 105 L50 25 Z"></path>
+                  <path d="M120 105 L190 105 L155 25 Z"></path>
+                  <path d="M225 105 L305 105 L280 25 Z"></path>
                 </g>
                 <g stroke="#9ba8bd" stroke-width="1.5">
-                  <path d="M46 65 L54 65 M46 65 L50 57"/>
-                  <path d="M145 65 L153 65 M157 65 L165 65"/>
+                  <path d="M46 65 L54 65 M46 65 L50 57"></path>
+                  <path d="M145 65 L153 65 M157 65 L165 65"></path>
                 </g>
                 <g fill="currentColor" font-size="10" text-anchor="middle">
                   <text x="50" y="123">متساوي الأضلاع</text>
@@ -413,20 +340,20 @@
             <p><b>متساوي الأضلاع:</b> أضلاعه الثلاثة متساوية، وزواياه ٦٠°.</p>
             <p><b>متساوي الساقين:</b> له ضلعان متساويان، وزاويتا القاعدة متساويتان.</p>
             <p><b>مختلف الأضلاع:</b> جميع أضلاعه مختلفة.</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>متساوي الأضلاع: أضلاعه الثلاثة متساوية، وزواياه ٦٠°. متساوي الساقين: له ضلعان متساويان، وزاويتا القاعدة متساويتان.</div></div></div>
 
           <!-- أنواع المثلثات حسب الزوايا -->
           <div class="law-box">
-            <h4>ثانياً: أنواع المثلثات حسب الزوايا</h4>
+            <h4>أنواع المثلثات حسب الزوايا</h4>
 
             <div class="geometry-drawing">
-              <svg viewBox="0 0 320 135" width="100%" role="img" aria-label="مثلث حاد وقائم ومنفرج الزاوية">
+              <svg viewbox="0 0 320 135" width="100%" role="img" aria-label="مثلث حاد وقائم ومنفرج الزاوية">
                 <g fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5">
-                  <path d="M15 100 L100 100 L55 25 Z"/>
-                  <path d="M120 100 L210 100 L120 25 Z"/>
-                  <path d="M225 100 L310 100 L245 25 Z"/>
+                  <path d="M15 100 L100 100 L55 25 Z"></path>
+                  <path d="M120 100 L210 100 L120 25 Z"></path>
+                  <path d="M225 100 L310 100 L245 25 Z"></path>
                 </g>
-                <path d="M120 85 H135 V100" fill="none" stroke="#9ba8bd" stroke-width="1.5"/>
+                <path d="M120 85 H135 V100" fill="none" stroke="#9ba8bd" stroke-width="1.5"></path>
                 <g fill="currentColor" font-size="11" text-anchor="middle">
                   <text x="58" y="125">حاد الزوايا</text>
                   <text x="165" y="125">قائم الزاوية</text>
@@ -438,71 +365,57 @@
             <p><b>حاد الزوايا:</b> جميع زواياه أقل من ٩٠°.</p>
             <p><b>قائم الزاوية:</b> يحتوي على زاوية قياسها ٩٠°.</p>
             <p><b>منفرج الزاوية:</b> يحتوي على زاوية أكبر من ٩٠°.</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>حاد الزوايا: جميع زواياه أقل من ٩٠°. قائم الزاوية: يحتوي على زاوية قياسها ٩٠°.</div></div></div>
 
           <!-- مجموع الزوايا -->
-          <div class="law-box">
-            <h4>ثالثاً: مجموع زوايا المثلث</h4>
+          <div class="angle-demo">
+            <h4>زوايا المثلث</h4>
+            <p>مجموع الزوايا الداخلية للمثلث = ١٨٠°.</p>
 
-            <div class="geometry-drawing">
-              <svg viewBox="0 0 300 165" width="100%" role="img" aria-label="مثلث يوضح الزوايا الداخلية">
-                <path d="M45 130 L255 130 L145 20 Z"
-                  fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5"/>
-                <g fill="currentColor" font-size="14">
-                  <text x="48" y="119">أ</text>
-                  <text x="242" y="119">ب</text>
-                  <text x="145" y="42" text-anchor="middle">ج</text>
-                </g>
-                <g fill="#f5c84b" font-size="12">
-                  <text x="145" y="157" text-anchor="middle">أ + ب + ج = ١٨٠°</text>
-                </g>
-              </svg>
-            </div>
+            <svg viewbox="0 0 260 170" role="img" aria-label="مثلث بزوايا مرقمة">
+              <path d="M35 135 L225 135 L145 25 Z" fill="none" stroke="#f5c84b" stroke-width="3"></path>
+              <text x="61" y="123" class="angle-label">١</text>
+              <text x="198" y="123" class="angle-label">٢</text>
+              <text x="145" y="65" class="angle-label">٣</text>
+            </svg>
 
-            <p class="formula">الزاوية الأولى + الثانية + الثالثة = ١٨٠°</p>
-            <p>إذا عرفت قياس زاويتين، اطرح مجموعهما من ١٨٠° لإيجاد الثالثة.</p>
+            <button class="angle-select" data-info="مجموع الزوايا الداخلية الثلاث لأي مثلث يساوي ١٨٠ درجة.">
+              اعرف القانون
+            </button>
+
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
           </div>
+
 
           <!-- الزاوية الخارجية -->
-          <div class="law-box">
-            <h4>رابعاً: الزاوية الخارجية للمثلث</h4>
+          <div class="angle-demo">
+            <h4>الزاوية الخارجية للمثلث</h4>
+            <p>تساوي مجموع الزاويتين الداخليتين البعيدتين.</p>
 
-            <div class="geometry-drawing">
-              <svg viewBox="0 0 300 185" width="100%" role="img" aria-label="الزاوية الخارجية تساوي مجموع الزاويتين الداخليتين البعيدتين">
-                <path d="M45 125 L195 125 L125 30 Z"
-                  fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5"/>
-                <path d="M195 125 L280 125"
-                  stroke="#9ba8bd" stroke-width="2.5"/>
-                <path d="M195 125 L225 125"
-                  stroke="#f5c84b" stroke-width="2.5"/>
-                <g fill="currentColor" font-size="12">
-                  <text x="52" y="115">أ</text>
-                  <text x="184" y="115">ب</text>
-                  <text x="125" y="47">ج</text>
-                </g>
-                <text x="242" y="110" fill="#f5c84b" font-size="12">د</text>
-                <path d="M215 125 A20 20 0 0 0 207 109"
-                  fill="none" stroke="#f5c84b" stroke-width="2"/>
-                <text x="150" y="165" fill="#f5c84b" font-size="12" text-anchor="middle">د = أ + ج</text>
-              </svg>
-            </div>
+            <svg viewbox="0 0 260 175" role="img" aria-label="مثلث مع زاوية خارجية">
+              <path d="M35 135 L185 135 L115 30" fill="none" stroke="#f5c84b" stroke-width="3"></path>
+              <path d="M185 135 H250" stroke="#9ba8bd" stroke-width="3"></path>
+              <text x="73" y="120" class="angle-label">١</text>
+              <text x="118" y="65" class="angle-label">٢</text>
+              <text x="211" y="120" class="angle-label">٣</text>
+            </svg>
 
-            <p class="formula">الزاوية الخارجية = مجموع الزاويتين الداخليتين البعيدتين.</p>
-            <p>والزاوية الخارجية مع الزاوية الداخلية المجاورة لها مجموعهما ١٨٠°.</p>
+            <button class="angle-select" data-info="قياس الزاوية الخارجية يساوي مجموع قياسي الزاويتين الداخليتين البعيدتين عنها.">
+              اعرف القانون
+            </button>
+
+            <div class="angle-info">اضغط لمعرفة الشرح.</div>
           </div>
 
-          <!-- القاعدة والارتفاع -->
+        <!-- القاعدة والارتفاع -->
           <div class="law-box">
-            <h4>خامساً: القاعدة والارتفاع</h4>
+            <h4>القاعدة والارتفاع</h4>
 
             <div class="geometry-drawing">
-              <svg viewBox="0 0 300 175" width="100%" role="img" aria-label="مثلث يوضح القاعدة والارتفاع العمودي">
-                <path d="M35 135 L265 135 L175 25 Z"
-                  fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5"/>
-                <path d="M175 25 V135"
-                  stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
-                <path d="M175 120 H190 V135"
-                  fill="none" stroke="#9ba8bd" stroke-width="2"/>
+              <svg viewbox="0 0 300 175" width="100%" role="img" aria-label="مثلث يوضح القاعدة والارتفاع العمودي">
+                <path d="M35 135 L265 135 L175 25 Z" fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5"></path>
+                <path d="M175 25 V135" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></path>
+                <path d="M175 120 H190 V135" fill="none" stroke="#9ba8bd" stroke-width="2"></path>
                 <g fill="currentColor" font-size="12">
                   <text x="145" y="157" text-anchor="middle">القاعدة</text>
                   <text x="185" y="82">الارتفاع</text>
@@ -512,24 +425,19 @@
 
             <p>الارتفاع هو خط عمودي من رأس المثلث على القاعدة أو امتدادها.</p>
             <p class="formula">المساحة = ½ × القاعدة × الارتفاع العمودي</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>الارتفاع هو خط عمودي من رأس المثلث على القاعدة أو امتدادها. اختاري القياسات الواردة في القانون، وعوّضي بها مع توحيد وحدات الطول. الناتج بوحدة مربعة.</div></div></div>
 
           <!-- أجزاء المثلث -->
           <div class="law-box">
-            <h4>سادساً: أجزاء مهمة في المثلث</h4>
+            <h4>أجزاء مهمة في المثلث</h4>
 
             <div class="geometry-drawing">
-              <svg viewBox="0 0 300 180" width="100%" role="img" aria-label="الارتفاع والمتوسط ومنصف الزاوية في مثلث">
-                <path d="M35 145 L265 145 L150 20 Z"
-                  fill="rgba(245,200,75,.07)" stroke="#f5c84b" stroke-width="2.5"/>
-                <path d="M150 20 L150 145"
-                  stroke="#9ba8bd" stroke-width="2" stroke-dasharray="4 3"/>
-                <path d="M150 20 L150 145"
-                  stroke="#f5c84b" stroke-width="1.5"/>
-                <path d="M150 20 L150 145"
-                  stroke="#f5c84b" stroke-width="1.5"/>
-                <path d="M150 20 L150 145"
-                  stroke="#f5c84b" stroke-width="1.5"/>
+              <svg viewbox="0 0 300 180" width="100%" role="img" aria-label="الارتفاع والمتوسط ومنصف الزاوية في مثلث">
+                <path d="M35 145 L265 145 L150 20 Z" fill="rgba(245,200,75,.07)" stroke="#f5c84b" stroke-width="2.5"></path>
+                <path d="M150 20 L150 145" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="4 3"></path>
+                <path d="M150 20 L150 145" stroke="#f5c84b" stroke-width="1.5"></path>
+                <path d="M150 20 L150 145" stroke="#f5c84b" stroke-width="1.5"></path>
+                <path d="M150 20 L150 145" stroke="#f5c84b" stroke-width="1.5"></path>
                 <text x="160" y="90" fill="currentColor" font-size="11">الارتفاع</text>
                 <text x="145" y="166" fill="currentColor" font-size="11" text-anchor="middle">القاعدة</text>
               </svg>
@@ -538,42 +446,38 @@
             <p><b>الارتفاع:</b> عمودي على الضلع المقابل.</p>
             <p><b>المتوسط:</b> يصل رأس المثلث بمنتصف الضلع المقابل.</p>
             <p><b>منصف الزاوية:</b> يقسم الزاوية إلى زاويتين متساويتين.</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>الارتفاع: عمودي على الضلع المقابل. المتوسط: يصل رأس المثلث بمنتصف الضلع المقابل.</div></div></div>
 
           <!-- متساوي الساقين -->
           <div class="law-box">
-            <h4>سابعاً: خصائص المثلث متساوي الساقين</h4>
+            <h4>خصائص المثلث متساوي الساقين</h4>
 
             <div class="geometry-drawing">
-              <svg viewBox="0 0 260 155" width="100%" role="img" aria-label="مثلث متساوي الساقين يوضح تساوي الساقين وزاويتي القاعدة">
-                <path d="M45 125 L215 125 L130 20 Z"
-                  fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5"/>
-                <path d="M85 77 L93 82 M167 82 L175 77"
-                  stroke="#f5c84b" stroke-width="2"/>
+              <svg viewbox="0 0 260 155" width="100%" role="img" aria-label="مثلث متساوي الساقين يوضح تساوي الساقين وزاويتي القاعدة">
+                <path d="M45 125 L215 125 L130 20 Z" fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="2.5"></path>
+                <path d="M85 77 L93 82 M167 82 L175 77" stroke="#f5c84b" stroke-width="2"></path>
                 <text x="130" y="145" fill="currentColor" font-size="11" text-anchor="middle">زاويتا القاعدة متساويتان</text>
               </svg>
             </div>
 
             <p>إذا تساوى ضلعان في المثلث، تساوت الزاويتان المقابلتان لهما.</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا تساوى ضلعان في المثلث، تساوت الزاويتان المقابلتان لهما.</div></div></div>
 
           <!-- التشابه والتطابق -->
           <div class="law-box">
-            <h4>ثامناً: التشابه والتطابق</h4>
+            <h4>التشابه والتطابق</h4>
             <p><b>المثلثات المتشابهة:</b> زواياهما المتناظرة متساوية، وأضلاعهما المتناظرة متناسبة.</p>
             <p><b>المثلثات المتطابقة:</b> متساوية في الشكل والحجم، وأضلاعهما وزواياهما المتناظرة متساوية.</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>قارني العناصر المتناظرة بالترتيب الصحيح. في التطابق تكون الأطوال المتناظرة متساوية، وفي التشابه تكون متناسبة؛ والمساحات تتناسب مع مربع نسبة الأطوال.</div></div></div>
 
           <!-- فيثاغورس -->
           <div class="law-box">
-            <h4>تاسعاً: قانون فيثاغورس</h4>
+            <h4>قانون فيثاغورس</h4>
 
             <div class="geometry-drawing">
-              <svg viewBox="0 0 300 205" width="100%" role="img" aria-label="مثلث قائم الزاوية يوضح الوتر والضلعين القائمين">
-                <path d="M55 165 L245 165 L55 25 Z"
-                  fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="3"/>
-                <path d="M55 145 H75 V165"
-                  fill="none" stroke="#f5c84b" stroke-width="2"/>
+              <svg viewbox="0 0 300 205" width="100%" role="img" aria-label="مثلث قائم الزاوية يوضح الوتر والضلعين القائمين">
+                <path d="M55 165 L245 165 L55 25 Z" fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="3"></path>
+                <path d="M55 145 H75 V165" fill="none" stroke="#f5c84b" stroke-width="2"></path>
                 <text x="135" y="190" class="geo-label">الضلع الأول</text>
                 <text x="20" y="100" class="geo-label">الضلع الثاني</text>
                 <text x="165" y="80" class="geo-label">الوتر</text>
@@ -583,7 +487,7 @@
             <p class="formula">الوتر² = الضلع الأول² + الضلع الثاني²</p>
             <p class="formula">الوتر = √(الضلع الأول² + الضلع الثاني²)</p>
             <p class="formula">الضلع المجهول = √(الوتر² − الضلع المعلوم²)</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>في المثلث القائم فقط، الوتر هو أطول ضلع ويقابل القائمة. مربع الوتر يساوي مجموع مربعي الضلعين القائمين. لإيجاد ضلع قائم نطرح مربع الضلع القائم المعلوم من مربع الوتر ثم نأخذ الجذر.</div></div></div>
 
 
           <!-- ثلاثيات فيثاغورس -->
@@ -615,39 +519,51 @@
                 <strong>٨ - ١٥ - ١٧</strong>
                 <span>√(٦٤ + ٢٢٥) = ١٧</span>
               </div>
-            </div>
-          </div>
+            <div class="pythagoras-item">
+                <strong>٧ - ٢٤ - ٢٥</strong>
+                <span>√(٤٩ + ٥٧٦) = ٢٥</span>
+              </div>
+              <div class="pythagoras-item">
+                <strong>١٠ - ٢٤ - ٢٦</strong>
+                <span>√(١٠٠ + ٥٧٦) = ٢٦</span>
+              </div>
+              <div class="pythagoras-item">
+                <strong>١٥ - ٢٠ - ٢٥</strong>
+                <span>√(٢٢٥ + ٤٠٠) = ٢٥</span>
+              </div>
+              <div class="pythagoras-item">
+                <strong>٩ - ١٢ - ١٥</strong>
+                <span>√(٨١ + ١٤٤) = ١٥</span>
+              </div>
+              </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>في المثلث القائم فقط، الوتر هو أطول ضلع ويقابل القائمة. مربع الوتر يساوي مجموع مربعي الضلعين القائمين. لإيجاد ضلع قائم نطرح مربع الضلع القائم المعلوم من مربع الوتر ثم نأخذ الجذر.</div></div></div>
 
           <!-- المساحة والمحيط -->
-<div class="law-box"><h4>مثلث متساوي الأضلاع</h4><p class="formula">المساحة = (√٣ ÷ ٤) × الضلع²</p><p class="formula">الارتفاع = (√٣ ÷ ٢) × الضلع</p><p>إذا كان مثلث متساوي الساقين وفيه زاوية قياسها ٦٠°، فهو متساوي الأضلاع.</p></div><div class="law-box"><h4>المثلث القائم ٤٥° – ٤٥° – ٩٠°</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="مثلث قائم متساوي الساقين" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M65 140 H185 V20 Z"/><path d="M170 140 V125 H185"/><text x="125" y="157" class="geo-label" stroke="none">س</text><text x="199" y="82" class="geo-label" stroke="none">س</text><text x="117" y="65" class="geo-label" stroke="none">س√٢</text><text x="93" y="130" class="geo-label" stroke="none">٤٥°</text></g></svg></div><p>الضلعان القائمان متساويان.</p><p class="formula">الوتر = الضلع القائم × √٢</p><p class="formula">الضلع القائم = الوتر ÷ √٢</p></div><div class="law-box"><h4>المثلث القائم ٣٠° – ٦٠° – ٩٠°</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="مثلث خاص ٣٠ ٦٠ ٩٠" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M40 143 H245 V25 Z"/><path d="M230 143 V128 H245"/><text x="144" y="160" class="geo-label" stroke="none">س√٣</text><text x="259" y="87" class="geo-label" stroke="none">س</text><text x="135" y="67" class="geo-label" stroke="none">٢س</text><text x="76" y="135" class="geo-label" stroke="none">٣٠°</text><text x="234" y="57" class="geo-label" stroke="none">٦٠°</text></g></svg></div><p class="formula">الضلع المقابل لـ ٣٠° = نصف الوتر</p><p class="formula">الضلع المقابل لـ ٦٠° = (√٣ ÷ ٢) × الوتر</p><p>إذا كان أقصر ضلع = س، فالآخر = س√٣، والوتر = ٢س.</p></div><div class="law-box"><h4>القطعة الواصلة بين منتصفي ضلعين</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="مثلث وقطعة بين المنتصفين" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L35 145 H265 Z"/><path d="M92.5 80 H207.5" stroke="#9ba8bd"/><circle cx="92.5" cy="80" r="3" fill="#f5c84b"/><circle cx="207.5" cy="80" r="3" fill="#f5c84b"/><text x="150" y="70" class="geo-label" stroke="none">½ القاعدة</text><text x="150" y="162" class="geo-label" stroke="none">القاعدة</text></g></svg></div><p>القطعة التي تصل منتصف ضلع بمنتصف ضلع آخر في مثلث توازي الضلع الثالث.</p><p class="formula">طول القطعة المتوسطة = نصف الضلع الثالث</p></div><div class="law-box"><h4>متباينة المثلث</h4><p>لكي تكوّن ثلاثة أطوال موجبة مثلثًا، مجموع أي ضلعين أكبر من الثالث.</p><p class="formula">إذا كان الضلعان أ، ب معلومين: |أ − ب| &lt; س &lt; أ + ب</p><p>مثال: إذا كان الضلعان ٥ و٩، فلا بد أن يكون طول الثالث أكبر من ٤ وأصغر من ١٤.</p></div><div class="law-box"><h4>تحديد نوع المثلث من أطواله</h4><p>بعد التأكد من تحقق متباينة المثلث، سمِّ الأطول ج والآخرين أ، ب.</p><p class="formula">قائم: ج² = أ² + ب²</p><p class="formula">حاد: ج² &lt; أ² + ب²</p><p class="formula">منفرج: ج² &gt; أ² + ب²</p></div><div class="law-box"><h4>مساحات المثلثات وتشابهها</h4><p>عند اشتراك مثلثين في الارتفاع، تتناسب مساحتاهما طرديًا مع طول القاعدتين. وعند تساوي القاعدتين والارتفاعين تتساوى المساحتان.</p><p class="formula">مساحة الأول ÷ مساحة الثاني = قاعدة الأول ÷ قاعدة الثاني (للارتفاع نفسه)</p><p>حالات التشابه: تساوي زاويتين متناظرتين، أو تناسب ضلعين وتساوي الزاوية المحصورة، أو تناسب الأضلاع الثلاثة. إذا كان معامل التشابه ك، فنسبة المحيطين ك ونسبة المساحتين ك².</p></div><div class="law-box"><h4>الزوايا الخارجية</h4><p>مجموع الزوايا الخارجية للمثلث = ٣٦٠°، عند أخذ زاوية خارجية واحدة لكل رأس.</p></div>
+<div class="law-box"><h4>مثلث متساوي الأضلاع</h4><p class="formula">المساحة = (√٣ ÷ ٤) × الضلع²</p><p class="formula">الارتفاع = (√٣ ÷ ٢) × الضلع</p><p>إذا كان مثلث متساوي الساقين وفيه زاوية قياسها ٦٠°، فهو متساوي الأضلاع.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا كان مثلث متساوي الساقين وفيه زاوية قياسها ٦٠°، فهو متساوي الأضلاع.</div></div></div><div class="law-box"><h4>المثلث القائم ٤٥° – ٤٥° – ٩٠°</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="مثلث قائم متساوي الساقين" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M65 140 H185 V20 Z"></path><path d="M170 140 V125 H185"></path><text x="125" y="157" class="geo-label" stroke="none">س</text><text x="199" y="82" class="geo-label" stroke="none">س</text><text x="117" y="65" class="geo-label" stroke="none">س√٢</text><text x="93" y="130" class="geo-label" stroke="none">٤٥°</text></g></svg></div><p>الضلعان القائمان متساويان.</p><p class="formula">الوتر = الضلع القائم × √٢</p><p class="formula">الضلع القائم = الوتر ÷ √٢</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>الضلعان القائمان متساويان.</div></div></div><div class="law-box"><h4>المثلث القائم ٣٠° – ٦٠° – ٩٠°</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="مثلث خاص ٣٠ ٦٠ ٩٠" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M40 143 H245 V25 Z"></path><path d="M230 143 V128 H245"></path><text x="144" y="160" class="geo-label" stroke="none">س√٣</text><text x="259" y="87" class="geo-label" stroke="none">س</text><text x="135" y="67" class="geo-label" stroke="none">٢س</text><text x="76" y="135" class="geo-label" stroke="none">٣٠°</text><text x="234" y="57" class="geo-label" stroke="none">٦٠°</text></g></svg></div><p class="formula">الضلع المقابل لـ ٣٠° = نصف الوتر</p><p class="formula">الضلع المقابل لـ ٦٠° = (√٣ ÷ ٢) × الوتر</p><p>إذا كان أقصر ضلع = س، فالآخر = س√٣، والوتر = ٢س.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>حدّدي أولًا المعطيات والمطلوب في الرسم، ثم اختاري العلاقة المناسبة وتحققي من شروطها قبل التعويض.</div></div></div><div class="law-box"><h4>القطعة الواصلة بين منتصفي ضلعين</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="مثلث وقطعة بين المنتصفين" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L35 145 H265 Z"></path><path d="M92.5 80 H207.5" stroke="#9ba8bd"></path><circle cx="92.5" cy="80" r="3" fill="#f5c84b"></circle><circle cx="207.5" cy="80" r="3" fill="#f5c84b"></circle><text x="150" y="70" class="geo-label" stroke="none">½ القاعدة</text><text x="150" y="162" class="geo-label" stroke="none">القاعدة</text></g></svg></div><p>القطعة التي تصل منتصف ضلع بمنتصف ضلع آخر في مثلث توازي الضلع الثالث.</p><p class="formula">طول القطعة المتوسطة = نصف الضلع الثالث</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>القطعة التي تصل منتصف ضلع بمنتصف ضلع آخر في مثلث توازي الضلع الثالث.</div></div></div><div class="law-box"><h4>متباينة المثلث</h4><p>لكي تكوّن ثلاثة أطوال موجبة مثلثًا، مجموع أي ضلعين أكبر من الثالث.</p><p class="formula">إذا كان الضلعان أ، ب معلومين: |أ − ب| &lt; س &lt; أ + ب</p><p>مثال: إذا كان الضلعان ٥ و٩، فلا بد أن يكون طول الثالث أكبر من ٤ وأصغر من ١٤.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا كان الضلعان أ، ب معلومين: |أ − ب| &lt; س &lt; أ + ب</div></div></div><div class="law-box"><h4>تحديد نوع المثلث من أطواله</h4><p>بعد التأكد من تحقق متباينة المثلث، سمِّ الأطول ج والآخرين أ، ب.</p><p class="formula">قائم: ج² = أ² + ب²</p><p class="formula">حاد: ج² &lt; أ² + ب²</p><p class="formula">منفرج: ج² &gt; أ² + ب²</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>بعد التأكد من تحقق متباينة المثلث، سمِّ الأطول ج والآخرين أ، ب. حاد: ج² &lt; أ² + ب²</div></div></div><div class="law-box"><h4>مساحات المثلثات وتشابهها</h4><p>عند اشتراك مثلثين في الارتفاع، تتناسب مساحتاهما طرديًا مع طول القاعدتين. وعند تساوي القاعدتين والارتفاعين تتساوى المساحتان.</p><p class="formula">مساحة الأول ÷ مساحة الثاني = قاعدة الأول ÷ قاعدة الثاني (للارتفاع نفسه)</p><p>حالات التشابه: تساوي زاويتين متناظرتين، أو تناسب ضلعين وتساوي الزاوية المحصورة، أو تناسب الأضلاع الثلاثة. إذا كان معامل التشابه ك، فنسبة المحيطين ك ونسبة المساحتين ك².</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>قارني العناصر المتناظرة بالترتيب الصحيح. في التطابق تكون الأطوال المتناظرة متساوية، وفي التشابه تكون متناسبة؛ والمساحات تتناسب مع مربع نسبة الأطوال.</div></div></div><div class="law-box"><h4>الزوايا الخارجية</h4><p>مجموع الزوايا الخارجية للمثلث = ٣٦٠°، عند أخذ زاوية خارجية واحدة لكل رأس.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>حدّدي أولًا المعطيات والمطلوب في الرسم، ثم اختاري العلاقة المناسبة وتحققي من شروطها قبل التعويض.</div></div></div>
           <div class="law-box">
             <h4>قوانين عامة للمثلث</h4>
             <p class="formula">المساحة = ½ × القاعدة × الارتفاع العمودي</p>
             <p class="formula">المحيط = مجموع أطوال الأضلاع</p>
             <p class="formula">مجموع الزوايا الداخلية = ١٨٠°</p>
-          </div>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المحيط يقيس الحدود الخارجية بوحدة طول، والمساحة تقيس السطح بوحدة مربعة. اختاري القانون المناسب للمطلوب وعوّضي بالقياسات بعد توحيد وحداتها.</div></div></div>
 
-        </article>
+        <div class="law-box"><h4>خصائص المثلث ومحاور التماثل</h4><p>الضلع الأطول يقابل الزاوية الأكبر. المثلث المتساوي الأضلاع له ٣ محاور تماثل، ومتساوي الساقين غير المتساوي الأضلاع له محور واحد، ومختلف الأضلاع ليس له محور تماثل.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>الضلع الأطول يقابل الزاوية الأكبر. المثلث المتساوي الأضلاع له ٣ محاور تماثل، ومتساوي الساقين غير المتساوي الأضلاع له محور واحد، ومختلف الأضلاع ليس له محور تماثل.</div></div></div><div class="law-box"><h4>حالات تطابق المثلثات</h4><p>يتطابق مثلثان إذا تساوت أضلاعهما الثلاثة المتناظرة (SSS)، أو ضلعان والزاوية المحصورة (SAS)، أو زاويتان والضلع المحصور (ASA)، أو زاويتان وضلع متناظر آخر (AAS).</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>قارني العناصر المتناظرة بالترتيب الصحيح. في التطابق تكون الأطوال المتناظرة متساوية، وفي التشابه تكون متناسبة؛ والمساحات تتناسب مع مربع نسبة الأطوال.</div></div></div><div class="law-box"><h4>حالات تشابه المثلثات</h4><p>يتشابه مثلثان إذا تساوت زاويتان متناظرتان، أو تناسبت الأضلاع الثلاثة، أو تناسب ضلعان وتساوت الزاوية المحصورة. نسبة المحيطين هي نسبة الأضلاع المتناظرة، ونسبة المساحتين هي مربعها.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>قارني العناصر المتناظرة بالترتيب الصحيح. في التطابق تكون الأطوال المتناظرة متساوية، وفي التشابه تكون متناسبة؛ والمساحات تتناسب مع مربع نسبة الأطوال.</div></div></div></article>
 
 
-<article class="section-card geometry-card" id="quadLesson"><span class="card-icon">▱</span><h3>خصائص الأشكال الرباعية</h3><div class="law-box"><h4>مجموع الزوايا الداخلية</h4><p class="formula">مجموع زوايا أي رباعي بسيط = ٣٦٠°</p></div><div class="law-box"><h4>الرباعي الدائري</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="رباعي دائري" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="82" r="67"/><path d="M150 15 L216 70 L177 143 L85 100 Z" fill="rgba(245,200,75,.10)"/><text x="150" y="40" class="geo-label" stroke="none">أ</text><text x="197" y="75" class="geo-label" stroke="none">ب</text><text x="174" y="127" class="geo-label" stroke="none">ج</text><text x="104" y="95" class="geo-label" stroke="none">د</text></g></svg></div><p>رؤوسه الأربعة على محيط دائرة واحدة؛ كل زاويتين متقابلتين مجموعهما ١٨٠°.</p></div><div class="law-box"><h4>الطائرة الورقية</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="طائرة ورقية" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 10 L230 65 L150 155 L70 65 Z" fill="rgba(245,200,75,.08)"/><path d="M150 10 V155 M70 65 H230" stroke="#9ba8bd" stroke-dasharray="5 4"/><path d="M150 55 H160 V65"/></g></svg></div><p>فيها زوجان من الأضلاع المتجاورة المتساوية. يتعامد القطران، وقطر محور التناظر ينصف الآخر.</p><p class="formula">المساحة = (حاصل ضرب القطرين) ÷ ٢</p><p class="formula">المحيط = ٢ × (طول الضلع الأول + طول الضلع الثاني)</p></div></article>
+<article class="section-card geometry-card" id="quadLesson"><span class="card-icon">▱</span><h3>الأشكال الرباعية</h3><div class="law-box"><h4>مجموع الزوايا الداخلية</h4><p class="formula">مجموع زوايا أي رباعي بسيط = ٣٦٠°</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>يمكن تقسيم الرباعي البسيط إلى مثلثين، مجموع زوايا كل منهما ١٨٠°؛ فيكون المجموع ٣٦٠°.</div></div></div><div class="law-box"><h4>الرباعي الدائري</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="رباعي دائري" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="82" r="67"></circle><path d="M150 15 L216 70 L177 143 L85 100 Z" fill="rgba(245,200,75,.10)"></path><text x="150" y="40" class="geo-label" stroke="none">أ</text><text x="197" y="75" class="geo-label" stroke="none">ب</text><text x="174" y="127" class="geo-label" stroke="none">ج</text><text x="104" y="95" class="geo-label" stroke="none">د</text></g></svg></div><p>رؤوسه الأربعة على محيط دائرة واحدة؛ كل زاويتين متقابلتين مجموعهما ١٨٠°.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>رؤوسه الأربعة على محيط دائرة واحدة؛ كل زاويتين متقابلتين مجموعهما ١٨٠°.</div></div></div><div class="law-box"><h4>الطائرة الورقية</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="طائرة ورقية" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 10 L230 65 L150 155 L70 65 Z" fill="rgba(245,200,75,.08)"></path><path d="M150 10 V155 M70 65 H230" stroke="#9ba8bd" stroke-dasharray="5 4"></path><path d="M150 55 H160 V65"></path></g></svg></div><p>فيها زوجان من الأضلاع المتجاورة المتساوية. يتعامد القطران، وقطر محور التناظر ينصف الآخر.</p><p class="formula">المساحة = (حاصل ضرب القطرين) ÷ ٢</p><p class="formula">المحيط = ٢ × (طول الضلع الأول + طول الضلع الثاني)</p><p>الزاويتان المتقابلتان عند الرأسين غير الواقعين على محور التماثل متساويتان. قطر محور التماثل ينصف الزاويتين عند طرفيه.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>فيها زوجان من الأضلاع المتجاورة المتساوية. يتعامد القطران، وقطر محور التناظر ينصف الآخر. اختاري القياسات الواردة في القانون، وعوّضي بها مع توحيد وحدات الطول. الناتج بوحدة مربعة.</div></div></div><div class="law-box"><h4>محاور التماثل</h4><p>المربع: ٤ محاور. المستطيل غير المربع: محوران. المعين غير المربع: محوران على قطريه. الطائرة الورقية غير المعين: محور واحد.</p><p>متوازي الأضلاع العام الذي ليس مستطيلًا ولا معينًا لا يملك محور تماثل انعكاسي.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المربع: ٤ محاور. المستطيل غير المربع: محوران. المعين غير المربع: محوران على قطريه. الطائرة الورقية غير المعين: محور واحد. المتوازي العام له تماثل دوراني حول تقاطع القطرين، لكن هذا لا يعني وجود محور انعكاس.</div></div></div><div class="law-box"><h4>التغطية</h4><p>قسمة مساحة المنطقة على مساحة البلاطة تعطي العدد عندما يغطي التبليط المنطقة تمامًا بلا فجوات أو تداخل.</p><p>عند ترتيب القطع المستطيلة باتجاه واحد، عدد القطع = الجزء الصحيح من (طول المنطقة ÷ طول القطعة) × الجزء الصحيح من (عرض المنطقة ÷ عرض القطعة).</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>لا تحسبي أجزاء البلاطة ضمن العدد. قد يختلف العدد عند السماح بتدوير البلاطات أو المزج بين الاتجاهات.</div></div></div><div class="law-box"><h4>السلم</h4><p>في الدرج الذي يسير في اتجاهين ثابتين، مجموع أطوال درجات المسار يساوي مجموع عرضه وارتفاعه الكليين؛ وإذا كان الحد الباقي ضلعين مستقيمين فمحيط الشكل يساوي محيط مستطيل حدوده.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>استبدلي مجموع الأجزاء الأفقية بالطول الإجمالي والأجزاء الرأسية بالارتفاع الإجمالي، بشرط عدم الرجوع في الاتجاه. المحيط يساوي ٢ × (الطول + العرض) في شكل السلم الموضح.</div></div></div></article>
         <!-- المربع -->
         <article class="section-card geometry-card" id="squareLesson">
           <span class="card-icon">□</span>
           <h3>المربع</h3>
 
-          <svg viewBox="0 0 220 140" width="100%" role="img"
-            aria-label="مربع مع قطريه">
-            <rect x="65" y="15" width="90" height="90"
-              fill="none" stroke="#f5c84b" stroke-width="3"/>
-            <path d="M65 15 L155 105 M155 15 L65 105"
-              stroke="#9ba8bd" stroke-width="1.5"
-              stroke-dasharray="5 4"/>
+          <svg viewbox="0 0 220 140" width="100%" role="img" aria-label="مربع مع قطريه">
+            <rect x="65" y="15" width="90" height="90" fill="none" stroke="#f5c84b" stroke-width="3"></rect>
+            <path d="M65 15 L155 105 M155 15 L65 105" stroke="#9ba8bd" stroke-width="1.5" stroke-dasharray="5 4"></path>
           </svg>
 
           <p>المساحة = الضلع².</p>
-          <p>المحيط = 4 × الضلع.</p>
-          <p>القطر = الضلع × √2.</p><div class="law-box"><h4>علاقات إضافية</h4><p class="formula">المساحة = القطر² ÷ ٢</p><p class="formula">الضلع = المحيط ÷ ٤ = √المساحة = القطر ÷ √٢</p><p>القطران متساويان ومتعامدان، وينصف كل منهما الآخر وزوايا الرؤوس. عند تساوي قطر مربع وقطر مستطيل، مساحة المربع لا تقل عن مساحة المستطيل؛ وتتساويان فقط إذا كان المستطيل مربعًا.</p></div>
+          <p>المحيط = ٤ × الضلع.</p>
+          <p>القطر = الضلع × √٢.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المحيط يقيس الحدود الخارجية بوحدة طول، والمساحة تقيس السطح بوحدة مربعة. اختاري القانون المناسب للمطلوب وعوّضي بالقياسات بعد توحيد وحداتها.</div></div><div class="law-box"><h4>علاقات إضافية</h4><p class="formula">المساحة = القطر² ÷ ٢</p><p class="formula">الضلع = المحيط ÷ ٤ = √المساحة = القطر ÷ √٢</p><p>القطران متساويان ومتعامدان، وينصف كل منهما الآخر وزوايا الرؤوس. عند تساوي قطر مربع وقطر مستطيل، مساحة المربع لا تقل عن مساحة المستطيل؛ وتتساويان فقط إذا كان المستطيل مربعًا.</p><p>جميع أضلاعه متساوية، وزواياه الأربع قائمة، وكل ضلعين متقابلين متوازيان. للمربع ٤ محاور تماثل.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>اختاري القياسات الواردة في القانون، وعوّضي بها مع توحيد وحدات الطول. الناتج بوحدة مربعة. القطران متساويان ومتعامدان، وينصف كل منهما الآخر وزوايا الرؤوس. عند تساوي قطر مربع وقطر مستطيل، مساحة المربع لا تقل عن مساحة المستطيل؛ وتتساويان فقط إذا كان المستطيل مربعًا.</div></div></div>
         </article>
 
 
@@ -656,18 +572,14 @@
           <span class="card-icon">▭</span>
           <h3>المستطيل</h3>
 
-          <svg viewBox="0 0 220 140" width="100%" role="img"
-            aria-label="مستطيل مع قطره">
-            <rect x="30" y="30" width="160" height="75"
-              fill="none" stroke="#f5c84b" stroke-width="3"/>
-            <path d="M30 105 L190 30"
-              stroke="#9ba8bd" stroke-width="2"
-              stroke-dasharray="5 4"/>
+          <svg viewbox="0 0 220 140" width="100%" role="img" aria-label="مستطيل مع قطره">
+            <rect x="30" y="30" width="160" height="75" fill="none" stroke="#f5c84b" stroke-width="3"></rect>
+            <path d="M30 105 L190 30" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></path>
           </svg>
 
           <p>المساحة = الطول × العرض.</p>
-          <p>المحيط = 2 × (الطول + العرض).</p>
-          <p>القطر = √(الطول² + العرض²).</p><div class="law-box"><h4>خواص المستطيل</h4><p>زواياه الأربع قائمة، وقطراه متطابقان وينصف كل منهما الآخر.</p><p class="formula">نصف المحيط = الطول + العرض</p></div>
+          <p>المحيط = ٢ × (الطول + العرض).</p>
+          <p>القطر = √(الطول² + العرض²).</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المحيط يقيس الحدود الخارجية بوحدة طول، والمساحة تقيس السطح بوحدة مربعة. اختاري القانون المناسب للمطلوب وعوّضي بالقياسات بعد توحيد وحداتها.</div></div><div class="law-box"><h4>خواص المستطيل</h4><p>زواياه الأربع قائمة، وقطراه متطابقان وينصف كل منهما الآخر.</p><p class="formula">نصف المحيط = الطول + العرض</p><p>كل ضلعين متقابلين متساويان ومتوازيان؛ المستطيل غير المربع له محوران للتماثل.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>زواياه الأربع قائمة، وقطراه متطابقان وينصف كل منهما الآخر.</div></div></div>
         </article>
 
 
@@ -677,13 +589,10 @@
           <h3>المعين ومتوازي الأضلاع</h3>
 
           <div class="geometry-drawing">
-            <svg viewBox="0 0 300 200" role="img" aria-label="معين موضح فيه القطـران المتعامدان">
-              <path d="M150 20 L250 100 L150 180 L50 100 Z"
-                fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="3"/>
-              <path d="M50 100 H250 M150 20 V180"
-                stroke="#9ba8bd" stroke-width="2" stroke-dasharray="6 5"/>
-              <path d="M150 90 H160 V100"
-                fill="none" stroke="#f5c84b" stroke-width="2"/>
+            <svg viewbox="0 0 300 200" role="img" aria-label="معين موضح فيه القطـران المتعامدان">
+              <path d="M150 20 L250 100 L150 180 L50 100 Z" fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="3"></path>
+              <path d="M50 100 H250 M150 20 V180" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="6 5"></path>
+              <path d="M150 90 H160 V100" fill="none" stroke="#f5c84b" stroke-width="2"></path>
               <text x="160" y="16" class="geo-label">القطر الأول</text>
               <text x="165" y="193" class="geo-label">القطر الثاني</text>
             </svg>
@@ -695,16 +604,15 @@
             <p>المحيط = ٤ × طول الضلع.</p>
             <p>القطران متعامدان وينصف كل منهما الآخر.</p>
             <p>كل الأضلاع متساوية.</p><p>الزاويتان المتقابلتان متساويتان، وكل زاويتين متجاورتين مجموعهما ١٨٠°. يقسمه القطران إلى أربعة مثلثات قائمة متساوية المساحة.</p>
-          </div>
+          <p>ينصف كل قطر الزاويتين عند طرفيه، والأضلاع المتقابلة متوازية.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المحيط يقيس الحدود الخارجية بوحدة طول، والمساحة تقيس السطح بوحدة مربعة. اختاري القانون المناسب للمطلوب وعوّضي بالقياسات بعد توحيد وحداتها.</div></div></div>
 
           <h4 class="sub-heading">متوازي الأضلاع</h4>
 
           <div class="geometry-drawing">
-            <svg viewBox="0 0 300 170" role="img" aria-label="متوازي أضلاع مع ارتفاعه">
-              <path d="M80 35 H250 L210 135 H40 Z"
-                fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="3"/>
-              <path d="M80 35 V135" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
-              <path d="M80 125 H90 V135" fill="none" stroke="#f5c84b" stroke-width="2"/>
+            <svg viewbox="0 0 300 170" role="img" aria-label="متوازي أضلاع مع ارتفاعه">
+              <path d="M80 35 H250 L210 135 H40 Z" fill="rgba(245,200,75,.08)" stroke="#f5c84b" stroke-width="3"></path>
+              <path d="M80 35 V135" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></path>
+              <path d="M80 125 H90 V135" fill="none" stroke="#f5c84b" stroke-width="2"></path>
               <text x="135" y="158" class="geo-label">القاعدة</text>
               <text x="88" y="85" class="geo-label">الارتفاع</text>
             </svg>
@@ -712,7 +620,7 @@
 
           <p>المساحة = القاعدة × الارتفاع العمودي.</p>
           <p>المحيط = ٢ × (طولي ضلعين متجاورين)، وليس القاعدة والارتفاع العمودي.</p><p>الزاويتان المتقابلتان متساويتان، والمتجاورتان مجموعهما ١٨٠°. القطران ينصف كل منهما الآخر.</p>
-        </article>
+        <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>اختاري القياسات الواردة في القانون، وعوّضي بها مع توحيد وحدات الطول. الناتج بوحدة مربعة. نجمع أطوال حدود الشكل الخارجية. المحيط بوحدة طول، وليس بوحدة مربعة.</div></div></article>
 
 
         <!-- شبه المنحرف -->
@@ -720,40 +628,33 @@
           <span class="card-icon">▱</span>
           <h3>شبه المنحرف</h3>
 
-          <svg viewBox="0 0 220 140" width="100%" role="img"
-            aria-label="شبه منحرف مع ارتفاعه">
-            <path d="M65 25 H155 L195 110 H25 Z"
-              fill="none" stroke="#f5c84b" stroke-width="3"/>
-            <path d="M65 25 V110"
-              stroke="#9ba8bd" stroke-width="2"
-              stroke-dasharray="5 4"/>
+          <svg viewbox="0 0 220 140" width="100%" role="img" aria-label="شبه منحرف مع ارتفاعه">
+            <path d="M65 25 H155 L195 110 H25 Z" fill="none" stroke="#f5c84b" stroke-width="3"></path>
+            <path d="M65 25 V110" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></path>
           </svg>
 
           <p>المساحة = ½ × مجموع القاعدتين المتوازيتين × الارتفاع.</p><p>المحيط = مجموع أطوال الأضلاع الأربعة.</p>
-        </article>
+        <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المحيط يقيس الحدود الخارجية بوحدة طول، والمساحة تقيس السطح بوحدة مربعة. اختاري القانون المناسب للمطلوب وعوّضي بالقياسات بعد توحيد وحداتها.</div></div><div class="law-box"><h4>أنواع شبه المنحرف</h4><p>شبه المنحرف له قاعدتان متوازيتان. في متساوي الساقين الساقان متساويتان وزاويتا كل قاعدة متساويتان؛ والقائم له زاويتان قائمتان.</p><p>شبه المنحرف متساوي الساقين غير متوازي الأضلاع: له محور تماثل واحد وقطران متطابقان. شبه المنحرف مختلف الأضلاع والقائم غير المستطيل: لا محور تماثل لهما.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>زاويتا القاعدة متساويتان في متساوي الساقين، أما الزاويتان على ساق واحدة فمجموعهما ١٨٠° لأن القاعدتين متوازيتان.</div></div></div><div class="law-box"><h4>القطعة الواصلة بين منتصفي الساقين</h4><p>طول القطعة المتوسطة = (القاعدة الأولى + القاعدة الثانية) ÷ ٢، وهي موازية للقاعدتين.</p><p>المساحة = طول القطعة المتوسطة × الارتفاع العمودي.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>القطعة بين منتصفي الساقين توازي القاعدتين وطولها متوسطهما الحسابي. اضربي طول القطعة في الارتفاع لإيجاد المساحة.</div></div></div></article>
 
 
-<article class="section-card geometry-card" id="shadedLesson"><span class="card-icon">◧</span><h3>المساحات المظللة</h3><div class="law-box"><h4>طرح الأجزاء غير المظللة</h4><p class="formula">المساحة المظللة = مساحة الشكل الكامل − مساحة الأجزاء غير المظللة</p><p>إذا كانت التقسيمات متساوية المساحة، فإن نسبة المظلل = عدد الأجزاء المظللة ÷ عدد جميع الأجزاء.</p></div><div class="law-box"><h4>مثلث داخل متوازي أضلاع أو مستطيل</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="مثلث رأسه على الضلع المقابل" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><rect x="45" y="35" width="210" height="105"/><path d="M45 140 L160 35 L255 140 Z" fill="#f5c84b55"/><text x="150" y="158" class="geo-label" stroke="none">قاعدة مشتركة</text></g></svg></div><p>عندما تكون قاعدة المثلث أحد أضلاع الشكل ورأسه على الضلع المقابل الموازي، فإن المثلث يساوي نصف مساحة الشكل. وينطبق على المربع والمعين أيضًا بالشروط نفسها.</p></div><div class="law-box"><h4>الربط بين منتصفات الأضلاع</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="مثلث مقسم إلى أربعة مثلثات متساوية" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L40 145 H260 Z"/><path d="M95 80 H205 L150 145 Z" fill="#f5c84b55"/><text x="150" y="105" class="geo-label" stroke="none">¼</text></g></svg></div><p>في مربع، إذا وصلنا منتصفات الأضلاع، يكون المربع الداخلي نصف مساحة المربع الأصلي. في مثلث، توصيل منتصفات الأضلاع الثلاثة يقسم الشكل إلى ٤ مثلثات متساوية المساحة، والمثلث الأوسط ربع المساحة، وليس ثلثها.</p></div><div class="law-box"><h4>أمثلة على الكسور المظللة</h4><p>سداسي منتظم مقسم إلى ٦ مثلثات متطابقة: تظليل اثنين منها = ٢/٦ = ١/٣. ربع دائرة = ١/٤. تظليل مربعين من شبكة ١٢ مربعًا متساويًا = ١/٦.</p></div></article>
+<article class="section-card geometry-card" id="shadedLesson"><span class="card-icon">◧</span><h3>المساحات المظللة</h3><div class="law-box"><h4>طرح الأجزاء غير المظللة</h4><p class="formula">المساحة المظللة = مساحة الشكل الكامل − مساحة الأجزاء غير المظللة</p><p>إذا كانت التقسيمات متساوية المساحة، فإن نسبة المظلل = عدد الأجزاء المظللة ÷ عدد جميع الأجزاء.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>قابلي القياسات المتناظرة أولًا، ثم طبقي النسبة نفسها على الأطوال، ومربعها على المساحات.</div></div></div><div class="law-box"><h4>مثلث داخل متوازي أضلاع أو مستطيل</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="مثلث رأسه على الضلع المقابل" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><rect x="45" y="35" width="210" height="105"></rect><path d="M45 140 L160 35 L255 140 Z" fill="#f5c84b55"></path><text x="150" y="158" class="geo-label" stroke="none">قاعدة مشتركة</text></g></svg></div><p>عندما تكون قاعدة المثلث أحد أضلاع الشكل ورأسه على الضلع المقابل الموازي، فإن المثلث يساوي نصف مساحة الشكل. وينطبق على المربع والمعين أيضًا بالشروط نفسها.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>عندما تكون قاعدة المثلث أحد أضلاع الشكل ورأسه على الضلع المقابل الموازي، فإن المثلث يساوي نصف مساحة الشكل. وينطبق على المربع والمعين أيضًا بالشروط نفسها.</div></div></div><div class="law-box"><h4>الربط بين منتصفات الأضلاع</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="مثلث مقسم إلى أربعة مثلثات متساوية" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><path d="M150 15 L40 145 H260 Z"></path><path d="M95 80 H205 L150 145 Z" fill="#f5c84b55"></path><text x="150" y="105" class="geo-label" stroke="none">¼</text></g></svg></div><p>في مربع، إذا وصلنا منتصفات الأضلاع، يكون المربع الداخلي نصف مساحة المربع الأصلي. في مثلث، توصيل منتصفات الأضلاع الثلاثة يقسم الشكل إلى ٤ مثلثات متساوية المساحة، والمثلث الأوسط ربع المساحة، وليس ثلثها.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>حدّدي أولًا المعطيات والمطلوب في الرسم، ثم اختاري العلاقة المناسبة وتحققي من شروطها قبل التعويض.</div></div></div><div class="law-box"><h4>أمثلة على الكسور المظللة</h4><p>سداسي منتظم مقسم إلى ٦ مثلثات متطابقة: تظليل اثنين منها = ٢/٦ = ١/٣. ربع دائرة = ١/٤. تظليل مربعين من شبكة ١٢ مربعًا متساويًا = ١/٦.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>حدّدي أولًا المعطيات والمطلوب في الرسم، ثم اختاري العلاقة المناسبة وتحققي من شروطها قبل التعويض.</div></div></div></article>
         <!-- الدائرة -->
         <article class="section-card geometry-card" id="circleLesson">
           <span class="card-icon">◯</span>
           <h3>الدائرة</h3>
 
-          <svg viewBox="0 0 220 140" width="100%" role="img"
-            aria-label="دائرة موضح فيها نصف القطر">
-            <circle cx="110" cy="65" r="48"
-              fill="none" stroke="#f5c84b" stroke-width="3"/>
-            <path d="M110 65 H158"
-              stroke="#9ba8bd" stroke-width="2"/>
-            <circle cx="110" cy="65" r="3" fill="#f5c84b"/>
+          <svg viewbox="0 0 220 140" width="100%" role="img" aria-label="دائرة موضح فيها نصف القطر">
+            <circle cx="110" cy="65" r="48" fill="none" stroke="#f5c84b" stroke-width="3"></circle>
+            <path d="M110 65 H158" stroke="#9ba8bd" stroke-width="2"></path>
+            <circle cx="110" cy="65" r="3" fill="#f5c84b"></circle>
             <text x="133" y="55" fill="currentColor">نق</text>
           </svg>
 
-          <p>المساحة = π × نق².</p>
-          <p>المحيط = 2 × π × نق.</p>
-          <p>طول القوس = (زاوية المركز ÷ 360) × 2πنق.</p>
-          <p>π ≈ 3.14 أو ٢٢ ÷ ٧ عند طلب التقريب المناسب.</p><div class="law-box"><h4>الزوايا والأقواس</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="زاوية مركزية ومحيطية على نفس القوس" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="85" r="70"/><path d="M89 120 L150 85 L211 120 M89 120 L150 15 L211 120"/><circle cx="150" cy="85" r="3" fill="#f5c84b"/><path d="M89 120 A70 70 0 0 0 211 120" stroke="#9ba8bd" stroke-width="4"/></g></svg></div><p class="formula">قياس الزاوية المركزية = قياس القوس المقابل لها بالدرجات</p><p class="formula">قياس الزاوية المحيطية = نصف قياس القوس المقابل لها</p><p>زاويتان محيطيتان تقابلان القوس نفسه متساويتان. الزاوية المحيطية التي تقابل قطرًا قائمة.</p></div><div class="law-box"><h4>القوس والقطاع</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="قطاع دائرة زاويته ٩٠ درجة" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="85" r="65"/><path d="M150 85 V20 A65 65 0 0 1 215 85 Z" fill="#f5c84b55"/><text x="170" y="65" class="geo-label" stroke="none">٩٠°</text></g></svg></div><p class="formula">طول القوس = (زاوية المركز ÷ ٣٦٠°) × ٢π × نق</p><p class="formula">مساحة القطاع = (زاوية المركز ÷ ٣٦٠°) × π × نق²</p><p>أنصاف وأرباع الدائرة: ١/٢ = ١٨٠°، ١/٣ = ١٢٠°، ١/٤ = ٩٠°، ١/٦ = ٦٠°، ١/٨ = ٤٥°، ١/١٢ = ٣٠°.</p></div><div class="law-box"><h4>أشكال داخل الدائرة</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="مربع داخل دائرة" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="85" r="70"/><rect x="100.5" y="35.5" width="99" height="99"/><path d="M100.5 35.5 L199.5 134.5" stroke="#9ba8bd" stroke-dasharray="5 4"/></g></svg></div><p>إذا كانت رؤوس المربع أو المستطيل كلها على محيط دائرة، فإن قطر الشكل = قطر الدائرة. ضلع السداسي المنتظم المحاط بدائرة = نصف قطرها. للمثلث في نصف دائرة، إذا كانت قاعدته قطرًا ورأسه على المحيط فزاوية الرأس قائمة.</p></div><div class="law-box"><h4>ثلاث دوائر متساوية متماسة</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="ثلاث دوائر متماسة" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="47" r="37"/><circle cx="113" cy="111.09" r="37"/><circle cx="187" cy="111.09" r="37"/><path d="M131.5 79.04 A37 37 0 0 0 168.5 79.04 A37 37 0 0 0 150 111.09 A37 37 0 0 0 131.5 79.04 Z" fill="#f5c84b55"/></g></svg></div><p>إذا كانت الدوائر الثلاث متماسة زوجيًا، وكانت أنصاف أقطارها نق:</p><p class="formula">محيط الفراغ بينها = π × نق</p><p class="formula">مساحة الفراغ = (√٣ − π ÷ ٢) × نق²</p><p class="formula">المحيط الخارجي للمجموعة = ٥π × نق</p></div><div class="law-box"><h4>أربع دوائر متساوية متماسة</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="أربع دوائر متماسة مرتبة في مربع" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="115" cy="50" r="35"/><circle cx="185" cy="50" r="35"/><circle cx="115" cy="120" r="35"/><circle cx="185" cy="120" r="35"/><path d="M150 50 A35 35 0 0 0 185 85 A35 35 0 0 0 150 120 A35 35 0 0 0 115 85 A35 35 0 0 0 150 50 Z" fill="#f5c84b55"/></g></svg></div><p>عند ترتيب المراكز على رؤوس مربع، طول ضلعه ٢نق:</p><p class="formula">مساحة الفراغ = (٤ − π) × نق²</p><p class="formula">محيط الفراغ = ٢π × نق</p></div><div class="law-box"><h4>الوردة داخل مربع</h4><div class="geometry-drawing"><svg viewBox="0 0 300 170" role="img" aria-label="وردة هندسية داخل مربع" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><rect x="90" y="25" width="120" height="120"/><path d="M90 25 A60 60 0 0 0 150 85 A60 60 0 0 0 90 25 Z M210 25 A60 60 0 0 1 150 85 A60 60 0 0 1 210 25 Z M90 145 A60 60 0 0 1 150 85 A60 60 0 0 1 90 145 Z M210 145 A60 60 0 0 0 150 85 A60 60 0 0 0 210 145 Z" fill="#f5c84b55"/></g></svg></div><p>لأربعة أنصاف دوائر متجهة للداخل، أقطارها أضلاع مربع طول ضلعه ٢نق، مجموع مساحات البتلات الأربع:</p><p class="formula">مساحة الوردة = ٢πنق² − (٢نق)² = (٢π − ٤) × نق²</p></div><div class="law-box"><h4>دوائر داخل دائرة أكبر</h4><p>عند اصطفاف دائرتين متماستين داخل القطر الكبير، نصف قطر الدائرة الكبيرة = مجموع نصفي قطريهما. إذا اصطف ن دوائر متساوية متماسة على القطر من طرف إلى طرف، نق الكبيرة = ن × نق الصغيرة.</p><p class="formula">محيط الصغيرة ÷ محيط الكبيرة = ١ ÷ ن</p><p class="formula">مساحة الصغيرة ÷ مساحة الكبيرة = ١ ÷ ن²</p><p>مثال: إن كان نق الكبيرة ضعف نق الصغيرة، فمساحتها أربعة أضعاف مساحة الصغيرة.</p></div><div class="law-box"><h4>المقارنة عند تساوي المحيط</h4><p>من الأشكال ذات المحيط نفسه تكون مساحة الدائرة أكبر من الجميع. والمربع أكبر مساحة من أي مثلث أو رباعي آخر غير مطابق للمربع. لا يمكن ترتيب مساحة مستطيل ومثلث وشبه منحرف بمجرد معرفة أن محيطها متساوٍ.</p><p>إذا قُسّم سلك إلى قسمين متساويين، فمحيط الشكلين متساوٍ؛ أما المساحة فتتوقف على نوع الشكل وأبعاده. لا تحفظ حرف اختيار ثابتًا؛ قارن القيم حسب المعطيات.</p></div><div class="law-box"><h4>معادلة الدائرة</h4><p class="formula">(س − أ)² + (ص − ب)² = نق²</p><p>المركز (أ، ب). إذا كان المركز نقطة الأصل: س² + ص² = نق².</p></div>
-        </article>
+          <p>المساحة = ط × نق².</p>
+          <p>المحيط = ٢ × ط × نق = ط × القطر.</p>
+          <p>طول القوس = (زاوية المركز ÷ ٣٦٠) × ٢طنق.</p>
+          <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>اختاري القياسات الواردة في القانون، وعوّضي بها مع توحيد وحدات الطول. الناتج بوحدة مربعة. نجمع أطوال حدود الشكل الخارجية. المحيط بوحدة طول، وليس بوحدة مربعة.</div></div><p>ط ≈ ٣٫١٤ أو ٢٢ ÷ ٧ عند طلب التقريب المناسب.</p><div class="law-box"><h4>الزوايا والأقواس</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="زاوية مركزية ومحيطية على نفس القوس" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="85" r="70"></circle><path d="M89 120 L150 85 L211 120 M89 120 L150 15 L211 120"></path><circle cx="150" cy="85" r="3" fill="#f5c84b"></circle><path d="M89 120 A70 70 0 0 0 211 120" stroke="#9ba8bd" stroke-width="4"></path></g></svg></div><p class="formula">قياس الزاوية المركزية = قياس القوس المقابل لها بالدرجات</p><p class="formula">قياس الزاوية المحيطية = نصف قياس القوس المقابل لها</p><p>زاويتان محيطيتان تقابلان القوس نفسه متساويتان. الزاوية المحيطية التي تقابل قطرًا قائمة.</p><p>جميع أنصاف أقطار الدائرة متساوية، وجميع أقطارها متساوية، والقطر ضعف نصف القطر. مجموع الزوايا المركزية حول المركز = ٣٦٠°، وللدائرة عدد غير محدود من محاور التماثل.</p><p>نصف القطر قطعة تصل المركز بنقطة على المحيط، والوتر قطعة تصل نقطتين على المحيط، والقطر وتر يمر بالمركز. الزاوية المركزية رأسها المركز؛ والزاوية المحيطية رأسها على المحيط وضلعاها وتران.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>زاويتان محيطيتان تقابلان القوس نفسه متساويتان. الزاوية المحيطية التي تقابل قطرًا قائمة. كل قطر يمر بالمركز ويقسم الدائرة إلى نصفين متساويين.</div></div></div><div class="law-box"><h4>القوس والقطاع</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="قطاع دائرة زاويته ٩٠ درجة" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="85" r="65"></circle><path d="M150 85 V20 A65 65 0 0 1 215 85 Z" fill="#f5c84b55"></path><text x="170" y="65" class="geo-label" stroke="none">٩٠°</text></g></svg></div><p class="formula">طول القوس = (زاوية المركز ÷ ٣٦٠°) × ٢ط × نق</p><p class="formula">مساحة القطاع = (زاوية المركز ÷ ٣٦٠°) × ط × نق²</p><p>أنصاف وأرباع الدائرة: ١/٢ = ١٨٠°، ١/٣ = ١٢٠°، ١/٤ = ٩٠°، ١/٦ = ٦٠°، ١/٨ = ٤٥°، ١/١٢ = ٣٠°.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>نسبة الزاوية المركزية إلى ٣٦٠° هي نسبة الجزء إلى الدائرة كلها. اضربيها في محيط الدائرة لحساب طول القوس، أو في مساحتها لحساب مساحة القطاع.</div></div></div><div class="law-box"><h4>أشكال داخل الدائرة</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="مربع داخل دائرة" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="85" r="70"></circle><rect x="100.5" y="35.5" width="99" height="99"></rect><path d="M100.5 35.5 L199.5 134.5" stroke="#9ba8bd" stroke-dasharray="5 4"></path></g></svg></div><p>إذا كانت رؤوس المربع أو المستطيل كلها على محيط دائرة، فإن قطر الشكل = قطر الدائرة. ضلع السداسي المنتظم المحاط بدائرة = نصف قطرها. للمثلث في نصف دائرة، إذا كانت قاعدته قطرًا ورأسه على المحيط فزاوية الرأس قائمة.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>قطرا المستطيل والمربع يمران بمركز الدائرة عندما تقع الرؤوس كلها على محيطها، ولذلك يساوي قطر الشكل قطر الدائرة. الزاوية المحيطية المقابلة للقطر قائمة. وفي السداسي المنتظم يقسم المركز الشكل إلى ٦ مثلثات متساوية الأضلاع.</div></div></div><div class="law-box"><h4>ثلاث دوائر متساوية متماسة</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="ثلاث دوائر متماسة" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="150" cy="47" r="37"></circle><circle cx="113" cy="111.09" r="37"></circle><circle cx="187" cy="111.09" r="37"></circle><path d="M131.5 79.04 A37 37 0 0 0 168.5 79.04 A37 37 0 0 0 150 111.09 A37 37 0 0 0 131.5 79.04 Z" fill="#f5c84b55"></path></g></svg></div><p>إذا كانت الدوائر الثلاث متماسة زوجيًا، وكانت أنصاف أقطارها نق:</p><p class="formula">محيط الفراغ بينها = ط × نق</p><p class="formula">مساحة الفراغ = (√٣ − ط ÷ ٢) × نق²</p><p class="formula">المحيط الخارجي للمجموعة = ٥ط × نق</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>مراكز الدوائر تشكل مثلثًا متساوي الأضلاع طول ضلعه ٢نق. اطرحي مساحة ثلاثة قطاعات زاوية كل منها ٦٠° من مساحة المثلث. محيط الفراغ هو مجموع الأقواس الثلاثة، وليس محيط الدوائر كاملة.</div></div></div><div class="law-box"><h4>أربع دوائر متساوية متماسة</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="أربع دوائر متماسة مرتبة في مربع" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><circle cx="115" cy="50" r="35"></circle><circle cx="185" cy="50" r="35"></circle><circle cx="115" cy="120" r="35"></circle><circle cx="185" cy="120" r="35"></circle><path d="M150 50 A35 35 0 0 0 185 85 A35 35 0 0 0 150 120 A35 35 0 0 0 115 85 A35 35 0 0 0 150 50 Z" fill="#f5c84b55"></path></g></svg></div><p>عند ترتيب المراكز على رؤوس مربع، طول ضلعه ٢نق:</p><p class="formula">مساحة الفراغ = (٤ − ط) × نق²</p><p class="formula">محيط الفراغ = ٢ط × نق</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المراكز تشكل مربعًا طول ضلعه ٢نق. الفراغ هو مساحة المربع بعد طرح أربعة أرباع دوائر، ومحيطه يساوي محيط دائرة واحدة.</div></div></div><div class="law-box"><h4>الوردة داخل مربع</h4><div class="geometry-drawing"><svg viewbox="0 0 300 170" role="img" aria-label="وردة هندسية داخل مربع" xmlns="http://www.w3.org/2000/svg"><g fill="none" stroke="#f5c84b" stroke-width="2.5" stroke-linejoin="round"><rect x="90" y="25" width="120" height="120"></rect><path d="M90 25 A60 60 0 0 0 150 85 A60 60 0 0 0 90 25 Z M210 25 A60 60 0 0 1 150 85 A60 60 0 0 1 210 25 Z M90 145 A60 60 0 0 1 150 85 A60 60 0 0 1 90 145 Z M210 145 A60 60 0 0 0 150 85 A60 60 0 0 0 210 145 Z" fill="#f5c84b55"></path></g></svg></div><p>لأربعة أنصاف دوائر متجهة للداخل، أقطارها أضلاع مربع طول ضلعه ٢نق، مجموع مساحات البتلات الأربع:</p><p class="formula">مساحة الوردة = ٢طنق² − (٢نق)² = (٢ط − ٤) × نق²</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>نجمع مناطق التداخل بين أنصاف الدوائر الأربعة؛ بالطرح من مجموع مساحاتها مساحة المربع نحصل على مساحة البتلات.</div></div></div><div class="law-box"><h4>دوائر داخل دائرة أكبر</h4><p>عند اصطفاف دائرتين متماستين داخل القطر الكبير، نصف قطر الدائرة الكبيرة = مجموع نصفي قطريهما. إذا اصطف ن دوائر متساوية متماسة على القطر من طرف إلى طرف، نق الكبيرة = ن × نق الصغيرة.</p><p class="formula">محيط الصغيرة ÷ محيط الكبيرة = ١ ÷ ن</p><p class="formula">مساحة الصغيرة ÷ مساحة الكبيرة = ١ ÷ ن²</p><p>مثال: إن كان نق الكبيرة ضعف نق الصغيرة، فمساحتها أربعة أضعاف مساحة الصغيرة.</p><p>ن دوائر صغيرة متطابقة متماسة تمتد بمحاذاة قطر الدائرة الكبرى: نسبة محيط واحدة صغيرة إلى الكبرى = ١ : ن، ونسبة مساحة واحدة صغيرة إلى الكبرى = ١ : ن².</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>مثال: إن كان نق الكبيرة ضعف نق الصغيرة، فمساحتها أربعة أضعاف مساحة الصغيرة. نسبة الأطوال هي نسبة المحيط، ونسبة المساحات مربع نسبة الأطوال.</div></div></div><div class="law-box"><h4>المقارنة عند تساوي المحيط</h4><p>من الأشكال ذات المحيط نفسه تكون مساحة الدائرة أكبر من الجميع. والمربع أكبر مساحة من أي مثلث أو رباعي آخر غير مطابق للمربع. لا يمكن ترتيب مساحة مستطيل ومثلث وشبه منحرف بمجرد معرفة أن محيطها متساوٍ.</p><p>إذا قُسّم سلك إلى قسمين متساويين، فمحيط الشكلين متساوٍ؛ أما المساحة فتتوقف على نوع الشكل وأبعاده. لا تحفظ حرف اختيار ثابتًا؛ قارن القيم حسب المعطيات.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا قُسّم سلك إلى قسمين متساويين، فمحيط الشكلين متساوٍ؛ أما المساحة فتتوقف على نوع الشكل وأبعاده. لا تحفظ حرف اختيار ثابتًا؛ قارن القيم حسب المعطيات.</div></div></div><div class="law-box"><h4>معادلة الدائرة</h4><p class="formula">(س − أ)² + (ص − ب)² = نق²</p><p>المركز (أ، ب). إذا كان المركز نقطة الأصل: س² + ص² = نق².</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>مربع المسافة بين أي نقطة (س، ص) والمركز (أ، ب) يساوي مربع نصف القطر. قارني المعادلة بهذه الصورة لاستنتاج المركز ونصف القطر.</div></div></div>
+        <div class="law-box"><h4>المماس للدائرة</h4><p>المماس عمودي على نصف القطر عند نقطة التماس. المماسان المرسومان من نقطة خارج الدائرة متساويان. قياس الزاوية بين المماس والوتر نصف قياس القوس المحصور.</p><p>المماس مستقيم يلتقي الدائرة عند نقطة واحدة فقط. الزاوية المماسية بين المماس والوتر تساوي الزاوية المحيطية التي تقابل القوس نفسه.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>عند نقطة التماس، نصف القطر يصنع زاوية قائمة مع المماس. وإذا شكّل المماس والوتر زاوية، فهي تساوي الزاوية المحيطية المقابلة للقوس نفسه.</div></div></div><div class="law-box"><h4>تقسيم الدائرة بالمستقيمات</h4><p>أقصى عدد مناطق عند رسم ن مستقيمات = ١ + ن(ن + ١) ÷ ٢، إذا تقاطع كل زوج داخل الدائرة ولا تجتمع ثلاثة مستقيمات في نقطة. عند مرور ن مستقيمات مختلفة جميعها بالمركز يكون عدد المناطق ٢ن.</p><p>عند انطلاق ن مستقيمات مختلفة من نقطة واحدة على المحيط إلى داخل الدائرة يكون عدد المناطق ن + ١.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>كل قاطع جديد يقسم منطقة واحدة إضافية عندما تكون نقطة التقاطع الوحيدة على المحيط.</div></div></div><div class="law-box"><h4>دائرة داخل مربع وأشكال منتظمة داخل دائرة</h4><p>عندما تمس الدائرة أضلاع المربع الأربعة: ضلع المربع = قطر الدائرة. في السداسي المنتظم المحاط بدائرة يساوي الضلع نصف قطرها. إذا كان للمضلع دائرة تمس كل أضلاعه فإن نصف قطرها = ٢ × مساحة المضلع ÷ محيطه.</p><p>المثلث المتساوي الأضلاع المحاط بدائرة: نصف قطر الدائرة الخارجية = طول الضلع ÷ √٣. نصف قطر الدائرة الداخلية = طول الضلع ÷ (٢√٣).</p><p>في السداسي المنتظم الذي تحيط أضلاعه بدائرة: نصف قطر الدائرة الداخلية = طول ضلع السداسي × √٣ ÷ ٢.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا مست دائرة أضلاع مربع، قطرها يساوي طول ضلعه. في السداسي المنتظم نصف قطر الدائرة الخارجية يساوي الضلع؛ أما الداخلية فطول العمود من المركز على ضلع. في المثلث المتساوي الأضلاع نصف قطر الدائرة الخارجية ضعف الداخلية.</div></div></div><div class="law-box"><h4>المقارنة عند تساوي المساحة</h4><p>الدائرة أقل الأشكال المستوية محيطًا عند ثبات المساحة؛ والمربع أقل الرباعيات محيطًا من بين الرباعيات ذات المساحة نفسها.</p><p>المربع أقل محيطًا من أي مثلث له المساحة نفسها. لا تكفي المعلومة العامة وحدها لترتيب المثلث والمستطيل وشبه المنحرف فيما بينها.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>نقارن عند ثبات المساحة فقط؛ إذا تغيّرت المساحات فلا يصح تطبيق الترتيب.</div></div></div></article>
 
 
         <!-- المجسمات -->
@@ -766,14 +667,12 @@
             <!-- المكعب -->
             <div class="solid-item">
               <h4>المكعب</h4>
-              <svg viewBox="0 0 220 170" role="img" aria-label="رسم مكعب ثلاثي الأبعاد">
+              <svg viewbox="0 0 220 170" role="img" aria-label="رسم مكعب ثلاثي الأبعاد">
                 <path d="M45 55 L125 55 L125 135 L45 135 Z
                          M45 55 L85 20 L165 20 L125 55
                          M125 55 L165 20 L165 100 L125 135
-                         M45 135 L85 100 L165 100"
-                  fill="none" stroke="#f5c84b" stroke-width="3" stroke-linejoin="round"/>
-                <path d="M45 55 L85 20 M85 20 V100 H165"
-                  stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+                         M45 135 L85 100 L165 100" fill="none" stroke="#f5c84b" stroke-width="3" stroke-linejoin="round"></path>
+                <path d="M45 55 L85 20 M85 20 V100 H165" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4" fill="none"></path>
                 <text x="78" y="151" class="geo-label">الضلع</text>
               </svg>
               <p>الحجم = الضلع³.</p>
@@ -781,65 +680,55 @@
               <p>عدد الأوجه = ٦.</p>
               <p>عدد الأحرف = ١٢.</p>
               <p>عدد الرؤوس = ٨.</p>
-            </div>
+            <p>مساحة وجه واحد = الضلع². مجموع أطوال الأحرف = ١٢ × طول الضلع. الأوجه المتقابلة متوازية ومتطابقة.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المكعب يتكون من ٦ مربعات متطابقة؛ اضربي مساحة الوجه في ٦ للمساحة الكلية. لكل حرف طول الضلع، وعدد الأحرف ١٢. الحجم يساوي الضلع في نفسه ثلاث مرات.</div></div></div>
 
             <!-- متوازي المستطيلات -->
             <div class="solid-item">
               <h4>متوازي المستطيلات</h4>
-              <svg viewBox="0 0 220 170" role="img" aria-label="رسم متوازي مستطيلات">
+              <svg viewbox="0 0 220 170" role="img" aria-label="رسم متوازي مستطيلات">
                 <path d="M30 55 H135 V135 H30 Z
                          M30 55 L75 20 H180 L135 55
                          M135 55 L180 20 V100 L135 135
-                         M30 135 L75 100 H180"
-                  fill="none" stroke="#f5c84b" stroke-width="3"/>
-                <path d="M30 55 L75 20 M75 20 V100 H180"
-                  fill="none" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
+                         M30 135 L75 100 H180" fill="none" stroke="#f5c84b" stroke-width="3"></path>
+                <path d="M30 55 L75 20 M75 20 V100 H180" fill="none" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></path>
               </svg>
               <p>الحجم = الطول × العرض × الارتفاع.</p>
               <p>مساحة السطح = ٢ × (الطول×العرض + الطول×الارتفاع + العرض×الارتفاع).</p>
-            </div>
+            <p>فيه ٦ أوجه و١٢ حرفًا و٨ رؤوس؛ كل وجهين متقابلين متوازيان ومتطابقان.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>الأوجه المتقابلة متطابقة؛ نجمع مساحات ثلاثة أوجه متجاورة ونضاعفها للمساحة الكلية. الحجم حاصل ضرب أبعاده الثلاثة.</div></div></div>
 
             <!-- الأسطوانة -->
             <div class="solid-item">
               <h4>الأسطوانة</h4>
-              <svg viewBox="0 0 220 170" role="img" aria-label="رسم أسطوانة">
-                <ellipse cx="110" cy="35" rx="55" ry="18"
-                  fill="none" stroke="#f5c84b" stroke-width="3"/>
-                <path d="M55 35 V130 M165 35 V130"
-                  stroke="#f5c84b" stroke-width="3"/>
-                <path d="M55 130 A55 18 0 0 0 165 130"
-                  fill="none" stroke="#f5c84b" stroke-width="3"/>
-                <path d="M55 130 A55 18 0 0 1 165 130"
-                  fill="none" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
-                <path d="M110 35 V130 M110 35 H155"
-                  stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
+              <svg viewbox="0 0 220 170" role="img" aria-label="رسم أسطوانة">
+                <ellipse cx="110" cy="35" rx="55" ry="18" fill="none" stroke="#f5c84b" stroke-width="3"></ellipse>
+                <path d="M55 35 V130 M165 35 V130" stroke="#f5c84b" stroke-width="3"></path>
+                <path d="M55 130 A55 18 0 0 0 165 130" fill="none" stroke="#f5c84b" stroke-width="3"></path>
+                <path d="M55 130 A55 18 0 0 1 165 130" fill="none" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></path>
+                <path d="M110 35 V130 M110 35 H155" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></path>
                 <text x="118" y="85" class="geo-label">ع</text>
                 <text x="132" y="28" class="geo-label">نق</text>
               </svg>
-              <p>الحجم = π × نق² × الارتفاع.</p>
-              <p>المساحة الجانبية = ٢π × نق × الارتفاع.</p>
-              <p>المساحة الكلية = ٢πنق² + ٢πنق × الارتفاع.</p>
-            </div>
+              <p>الحجم = ط × نق² × الارتفاع.</p>
+              <p>المساحة الجانبية = ٢ط × نق × الارتفاع.</p>
+              <p>المساحة الكلية = ٢طنق² + ٢طنق × الارتفاع.</p>
+            <p>لها قاعدتان دائريتان متطابقتان ووجه جانبي منحني؛ لها وجهان مسطحان، ولا أحرف مستقيمة ولا رؤوس.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>السطح الجانبي عند فرده مستطيل طوله محيط القاعدة وعرضه الارتفاع العمودي. نضيف مساحة القاعدتين للمساحة الكلية، ونضرب مساحة قاعدة واحدة في الارتفاع لإيجاد الحجم.</div></div></div>
 
             <!-- الكرة -->
             <div class="solid-item">
               <h4>الكرة</h4>
-              <svg viewBox="0 0 220 170" role="img" aria-label="رسم كرة">
-                <circle cx="110" cy="85" r="60"
-                  fill="rgba(245,200,75,.07)" stroke="#f5c84b" stroke-width="3"/>
-                <ellipse cx="110" cy="85" rx="60" ry="20"
-                  fill="none" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"/>
-                <path d="M110 85 H170"
-                  stroke="#f5c84b" stroke-width="3"/>
-                <circle cx="110" cy="85" r="3" fill="#f5c84b"/>
+              <svg viewbox="0 0 220 170" role="img" aria-label="رسم كرة">
+                <circle cx="110" cy="85" r="60" fill="rgba(245,200,75,.07)" stroke="#f5c84b" stroke-width="3"></circle>
+                <ellipse cx="110" cy="85" rx="60" ry="20" fill="none" stroke="#9ba8bd" stroke-width="2" stroke-dasharray="5 4"></ellipse>
+                <path d="M110 85 H170" stroke="#f5c84b" stroke-width="3"></path>
+                <circle cx="110" cy="85" r="3" fill="#f5c84b"></circle>
                 <text x="133" y="75" class="geo-label">نق</text>
               </svg>
-              <p>الحجم = ٤⁄٣ × π × نق³.</p>
-              <p>مساحة السطح = ٤ × π × نق².</p>
-            </div>
+              <p>الحجم = ٤⁄٣ × ط × نق³.</p>
+              <p>مساحة السطح = ٤ × ط × نق².</p>
+            <p>جميع أنصاف أقطارها متساوية. ليس لها أوجه مسطحة أو أحرف مستقيمة أو رؤوس، وسطحها منحني.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>نصف القطر هو المسافة من المركز إلى أي نقطة على السطح. نستخدم مربعه في المساحة السطحية ومكعبه في الحجم.</div></div></div>
 
           </div>
-        </article>
+        <div class="law-box"><h4>المساحة الجانبية للمكعب ومتوازي المستطيلات</h4><p>المكعب: المساحة الجانبية = ٤ × الضلع². متوازي المستطيلات: المساحة الجانبية = محيط القاعدة × الارتفاع العمودي.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>المساحة الجانبية هي مجموع مساحات الأوجه الأربعة المحيطة بالقاعدة دون القاعدتين. نضرب محيط القاعدة في الارتفاع العمودي. للمكعب تصبح ٤ × الضلع².</div></div></div><div class="law-box"><h4>المخروط والهرم</h4><p>حجم المخروط = ⅓ × ط × نق² × الارتفاع العمودي. حجم الهرم = ⅓ × مساحة القاعدة × الارتفاع العمودي.</p><p>للمخروط قاعدة دائرية ورأس واحد، وله سطح جانبي منحني. للهرم قاعدة مضلعة واحدة وأوجه جانبية مثلثة؛ نوع القاعدة يحدد نوع الهرم.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>الحجم ثلث حاصل ضرب مساحة القاعدة في الارتفاع العمودي. قاعدة المخروط دائرة، أما قاعدة الهرم فهي مضلع يحدد نوع الهرم.</div></div></div></article>
 
 
 
@@ -852,7 +741,7 @@
 
   <!-- نقطة المنتصف -->
   <div class="law-box">
-    <h4>أولاً: نقطة المنتصف</h4>
+    <h4>نقطة المنتصف</h4>
 
     <p>
       إذا كان لدينا نقطتان:
@@ -864,20 +753,20 @@
     <p class="formula">
       ((س₁ + س₂) ÷ ٢ ، (ص₁ + ص₂) ÷ ٢)
     </p>
-  </div>
+  <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا كان لدينا نقطتان: (س₁ ، ص₁) ، (س₂ ، ص₂)</div></div></div>
 
   <!-- المسافة بين نقطتين -->
   <div class="law-box">
-    <h4>ثانياً: طول القطعة المستقيمة أو المسافة بين نقطتين</h4>
+    <h4>طول القطعة المستقيمة أو المسافة بين نقطتين</h4>
 
     <p class="formula">
       √[(س₂ − س₁)² + (ص₂ − ص₁)²]
     </p>
-  </div>
+  <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>√[(س₂ − س₁)² + (ص₂ − ص₁)²]</div></div></div>
 
   <!-- ميل الخط المستقيم -->
   <div class="law-box">
-    <h4>ثالثاً: ميل الخط المستقيم</h4>
+    <h4>ميل الخط المستقيم</h4>
 
     <p>إذا كانت معادلة الخط المستقيم:</p>
 
@@ -894,11 +783,11 @@
     <p class="formula">
       الجزء المقطوع من محور الصادات = ج ÷ أ (إذا كان أ لا يساوي صفرًا)
     </p>
-  </div>
+  <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>حدّدي أولًا المعطيات والمطلوب في الرسم، ثم اختاري العلاقة المناسبة وتحققي من شروطها قبل التعويض.</div></div></div>
 
   <!-- الميل من نقطتين -->
   <div class="law-box">
-    <h4>رابعاً: الميل من نقطتين</h4>
+    <h4>الميل من نقطتين</h4>
 
     <p>
       إذا كان لدينا نقطتان:
@@ -910,9 +799,9 @@
     <p class="formula">
       (ص₂ − ص₁) ÷ (س₂ − س₁)
     </p><p>إذا كانت س₁ = س₂ والنقطتان مختلفتان، فالمستقيم رأسي وميله غير معرّف. أما الأفقي فميله صفر.</p>
-  </div>
+  <div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>إذا كان لدينا نقطتان: (س₁ ، ص₁) ، (س₂ ، ص₂)</div></div></div>
 
-</article>
+<div class="law-box"><h4>معادلة المستقيم بصورتها العامة</h4><p>إذا كانت المعادلة أ ص + ب س + ج = ٠، وكان أ ≠ ٠، فإن الميل = −ب ÷ أ والمقطع الصادي = −ج ÷ أ. إذا كان أ = ٠ وب ≠ ٠ فالمستقيم رأسي وميله غير معرّف.</p><div class="formula-action"><button class="angle-select formula-toggle" type="button" aria-expanded="false">اعرف القانون</button><div class="angle-info formula-info" hidden>نعزل ص لنحصل على ص = (−ب ÷ أ) س − ج ÷ أ. معامل س هو الميل، والحد الثابت هو المقطع الصادي.</div></div></div></article>
       </div>
     </section>
 
@@ -998,9 +887,8 @@
             <h3>آستر AI</h3>
             <p>مساعدك في الهندسة الرياضية</p>
           </div>
-          <span class="assistant-status">آستر</span>
-          <button id="assistantReset" class="assistant-tool" type="button" aria-label="بدء محادثة جديدة">محادثة جديدة</button>
-        </div>
+          <span class="assistant-status" id="assistantHealth">جارٍ التحقق…</span>
+          </div>
 
         <div class="assistant-messages" id="assistantMessages" role="log" aria-live="polite">
           <div class="assistant-message bot-message">
@@ -1019,26 +907,19 @@
         <div class="assistant-input-area">
           <input id="assistantImage" type="file" accept="image/jpeg,image/png,image/webp" hidden>
           <button id="assistantAttach" class="assistant-tool assistant-attach" type="button" title="إرفاق صورة" aria-label="إرفاق صورة السؤال">
-            <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 4 3 4-6 5 6"/></svg>
+            <svg viewbox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"></rect><circle cx="8" cy="9" r="1.5"></circle><path d="m3 17 5-4 4 3 4-6 5 6"></path></svg>
           </button>
-          <textarea
-            id="assistantInput"
-            placeholder="اكتب سؤالك الهندسي هنا..."
-            rows="2"
-            maxlength="2000"
-            aria-label="اكتب سؤالك للمساعد الهندسي"
-          ></textarea>
+          <textarea id="assistantInput" placeholder="اكتب سؤالك الهندسي هنا..." rows="2" maxlength="2000" aria-label="اكتب سؤالك للمساعد الهندسي"></textarea>
 
           <button id="assistantSend" type="button">
             إرسال ↑
           </button>
         </div>
 
-        <p class="assistant-note">
-          ASTER AI متخصص في الهندسة الرياضية واختبار القدرات. الصور والأسئلة تُرسل إلى خدمة الذكاء الاصطناعي؛ لا ترفق معلومات شخصية. آخر ٦ تبادلات نصية محفوظة في هذا المتصفح دون الصور، ويمكن مسحها ببدء محادثة جديدة. راجع الحل بنفسك.
-        </p>
+        <p class="assistant-note">قد يعرض آستر إجابات خاطئة</p>
 
-      </div>
+      <details class="assistant-privacy"><summary>الخصوصية وسجل المحادثة</summary><p>تُرسل الأسئلة والصور إلى خدمة الذكاء الاصطناعي. يحتفظ هذا المتصفح بآخر ستة تبادلات نصية دون الصور.</p><button id="assistantReset" class="assistant-tool" type="button" aria-label="مسح سجل المحادثة">مسح سجل المحادثة</button>
+        </details></div>
     </section>
 
 
@@ -1047,15 +928,14 @@
       <div class="container">
         <div class="footer-logo">ASTER</div>
         <p>خطوة بخطوة، تصبح الهندسة أوضح.</p>
-        <a class="aster-social" href="https://x.com/ast_er0?s=11" target="_blank" rel="noopener noreferrer" aria-label="حساب آستر على X"><span aria-hidden="true">𝕏</span> تابع آستر <bdi>@ast_er0</bdi></a>
-        <span>© 2026 ASTER</span>
+        <a class="aster-social" href="https://x.com/ast_er0?s=11" target="_blank" rel="noopener noreferrer" aria-label="حساب مؤسسة المنصة على X"><bdi>by: @ast_er0</bdi></a><a class="aster-social" href="https://t.me/ast_er0" target="_blank" rel="noopener noreferrer">تابعنا على تيليجرام</a><span>© 2026 ASTER</span>
       </div>
     </footer>
 
   </main>
 
-  <script src="script.js"></script>
-  <script src="lessons.js"></script>
+  <script src="script.js?v=20270101r2"></script>
+  <script src="lessons.js?v=20270101r2"></script>
 
 </body>
 </html>

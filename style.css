@@ -727,3 +727,26 @@ a {
 #lessons .lesson-feedback{font-size:13px;line-height:1.8;color:var(--white);margin:8px 0;}
 #lessons .lesson-reset{font-size:12px;color:var(--gold);}
 #lessons .lesson-index a:focus-visible,#lessons .lesson-actions summary:focus-visible,#lessons .lesson-choice:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+#lessons .formula-action {margin:8px 0 16px;}
+#lessons .formula-toggle {background:#1c2940;color:#f5c84b;border:1px solid #59677f;border-radius:8px;padding:8px 12px;margin:4px;cursor:pointer;font:inherit;}
+#lessons .formula-toggle:hover,#lessons .formula-toggle:focus-visible,#lessons .formula-toggle.active {background:#35445e;outline:2px solid #f5c84b;}
+#lessons .formula-info {background:#1c2940;border-right:3px solid #f5c84b;padding:10px;border-radius:7px;line-height:1.8;margin-top:10px;}
+#lessons [hidden] {display:none!important;}
+#lessons .parallel-angle circle {fill:transparent;stroke:transparent;}
+#lessons .parallel-angle.highlight circle {fill:#f5c84b;stroke:#f5c84b;}
+#lessons .parallel-angle.highlight text {fill:#111a2d;}
+#lessons .formula-results {display:grid;grid-template-columns:1fr;gap:5px;max-height:260px;overflow:auto;margin-top:10px;}
+#lessons .formula-result {display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px;border-radius:6px;border:1px solid var(--border);color:var(--gold);overflow-wrap:anywhere;}
+#lessons .formula-result small {color:var(--muted);font-size:11px;}
+#lessons .search-highlight{outline:2px solid var(--gold);outline-offset:3px;}
+#lessons .section-card [id]{scroll-margin-top:100px;}
+.assistant-privacy{font-size:12px;color:var(--muted);margin:0 12px 10px;text-align:center;}
+.assistant-privacy summary{cursor:pointer;}
+.assistant-status[data-ok="true"]{color:#71d499;}
+.assistant-status[data-ok="false"]{color:var(--muted);}
+.drawing-note{font-size:11px;color:var(--muted);}
+[data-theme="light"] #lessons .formula-toggle,[data-theme="light"] #lessons .formula-info{background:#f1eadb;color:#543708;border-color:#b59b63;}
+.law-interactive{display:grid;gap:8px;margin:12px 0;padding:10px;border:1px solid var(--border);border-radius:10px;}
+.law-interactive input{width:100%;accent-color:var(--gold);}
+.law-interactive output{font-size:13px;color:var(--gold);}
+.law-interactive svg{width:100%;max-height:165px;}
