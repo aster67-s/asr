@@ -98,3 +98,106 @@ body.bank-open main > :not(#bankPrototype){display:none!important}
  #bankPrototype .q-actions{flex-wrap:wrap}
 }
 @media(max-width:360px){#bankPrototype .bank-filter{grid-template-columns:1fr}#bankPrototype .bank-grid{grid-template-columns:1fr}#bankPrototype .q-actions{gap:6px}#bankPrototype .q-actions button{padding:9px 10px;font-size:12px}#bankPrototype .q-option{font-size:14px}}
+
+/* ASTER: idea-based practice and local mistake insights. Scoped to bank only. */
+#bankPrototype .bank-ideas {margin-bottom:16px}
+#bankPrototype .bank-idea-panel{padding:20px;display:grid;gap:14px}
+#bankPrototype .bank-idea-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#bankPrototype .bank-idea-head h3{font-size:19px}
+#bankPrototype .bank-idea-chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#bankPrototype .bank-idea-chip{padding:9px 13px;border-radius:10px;border:1px solid var(--border);color:var(--white);background:var(--bank-panel);font-size:13px;font-weight:600}
+#bankPrototype .bank-idea-chip:hover:not(:disabled),#bankPrototype .bank-idea-chip.active{border-color:var(--gold);color:var(--gold);background:var(--bank-shade)}
+#bankPrototype .bank-idea-actions{display:flex;align-items:end;justify-content:space-between;gap:12px;border-top:1px solid var(--border);padding-top:14px}
+#bankPrototype .bank-idea-actions label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+#bankPrototype .bank-idea-actions select{font:inherit;color:var(--white);background:var(--bank-panel);border:1px solid var(--border);border-radius:9px;padding:8px 10px;min-width:168px}
+#bankPrototype .bank-error-lesson{margin:13px 0;padding:17px;display:grid;gap:12px}
+#bankPrototype .bank-error-group{padding:13px;border:1px solid var(--border);background:var(--bank-panel);border-radius:12px}
+#bankPrototype .bank-error-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+#bankPrototype .bank-error-head h4{font-size:15px}
+#bankPrototype .bank-error-actions{display:flex;flex-wrap:wrap;gap:7px}
+#bankPrototype .bank-error-actions a,#bankPrototype .bank-error-actions button{font-size:12px;padding:7px 11px}
+#bankPrototype .bank-error-details{margin-top:11px}
+#bankPrototype .bank-error-details>summary{color:var(--gold);cursor:pointer;font-size:13px}
+#bankPrototype .bank-error-details .review-list{margin-top:10px}
+#bankPrototype .bank-feedback .bank-law-link,#bankPrototype .review-item .bank-law-link{margin-top:10px;font-size:12px;padding:7px 11px}
+#bankPrototype .bank-danger{color:var(--bank-negative)}
+#bankPrototype .bank-mistake-stats .result-stat:nth-child(1) strong{color:var(--bank-negative)}
+#bankPrototype .bank-mistake-stats .result-stat:nth-child(2) strong{color:var(--gold)}
+#bankPrototype .bank-mistake-stats .result-stat:nth-child(3) strong{color:var(--bank-positive)}
+#bankPrototype .q-nav{max-height:350px;overflow:auto;padding:2px}
+#bankPrototype .bank-tile .tile-link{font-family:inherit;font-size:12px;white-space:normal;max-width:45%;text-align:left}
+#bankPrototype .bank-tile p{padding-inline-end:84px}
+#bankPrototype .q-diagram svg{max-width:420px;height:auto;max-height:238px;min-height:160px}
+#bankPrototype .q-diagram .geom-outline{stroke:var(--gold);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#bankPrototype .q-diagram .geom-mark{stroke:var(--bank-line);stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#bankPrototype .q-diagram .geom-guide{stroke:var(--bank-line);stroke-width:1.4;stroke-dasharray:5 4;stroke-linejoin:round;fill:none}
+#bankPrototype .q-diagram .geom-shade{fill:rgba(245,200,75,.36);stroke:var(--gold);stroke-width:1.5;stroke-linejoin:round}
+#bankPrototype .q-diagram .geom-label{fill:var(--white);font-size:14px;font-weight:700;paint-order:stroke;stroke:var(--bank-panel);stroke-width:2px;stroke-linejoin:round;stroke-linecap:round;direction:ltr;unicode-bidi:plaintext}
+html[data-theme="light"] #bankPrototype .q-diagram .geom-shade{fill:#B7D7F6;stroke:#1A4E87}
+html[data-theme="light"] #bankPrototype .bank-idea-chip.active{background:#D8EAFC;color:#1A4E87;border-color:#1A4E87}
+@media(max-width:750px){
+ #bankPrototype .bank-idea-panel,#bankPrototype .bank-error-lesson{padding:14px}
+ #bankPrototype .bank-idea-head,#bankPrototype .bank-error-head{align-items:flex-start;flex-direction:column}
+ #bankPrototype .bank-idea-actions{align-items:flex-start;flex-wrap:wrap}
+ #bankPrototype .bank-idea-chip{padding:8px 10px;font-size:12px}
+ #bankPrototype .bank-tile p{padding-inline-end:0;padding-bottom:22px}
+ #bankPrototype .bank-tile .tile-link{max-width:none}
+ #bankPrototype .q-diagram svg{height:auto;max-height:210px;min-height:140px}
+ #bankPrototype .bank-error-actions a,#bankPrototype .bank-error-actions button{padding:8px 9px}
+ #bankPrototype .bank-mistake-stats{grid-template-columns:1fr}
+ #bankPrototype .bank-mistake-stats .result-stat{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px}
+ #bankPrototype .bank-mistake-stats .result-stat strong{grid-column:2;grid-row:1/3;font-size:25px}
+}
+#bankPrototype .bank-validation-warning{padding:12px 15px;background:var(--surface);border:1px solid var(--bank-negative);border-radius:12px;margin:12px 0}
+#bankPrototype .bank-validation-warning strong{color:var(--bank-negative);font-size:13px}
+#bankPrototype .bank-validation-warning p{font-size:12px;color:var(--muted)}
+#bankPrototype .bank-feedback-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+#bankPrototype .bank-feedback-actions .bank-law-link{margin-top:0}
+#bankPrototype .bank-feedback-actions .bank-same-idea{font-size:12px;padding:8px 12px}
+#bankPrototype .bank-no-sibling{font-size:12px!important;color:var(--muted)!important}
+#bankPrototype .bank-error-limit{margin:0 0 14px;align-items:flex-end}
+
+/* Native math notation keeps Arabic numerals, roots, fractions and exponents distinct. */
+#bankPrototype .bank-math{font-size:1.06em;vertical-align:middle;margin-inline:.08em;unicode-bidi:isolate;direction:ltr}
+#bankPrototype .bank-unit-power{font-size:.72em;line-height:0;vertical-align:super}
+
+/* Smart diagnostic path: bank-scoped, uses existing theme tokens. */
+#bankPrototype .bank-diagnostic-card{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:20px;margin:16px 0;border-inline-start:3px solid var(--gold)}
+#bankPrototype .bank-diagnostic-copy{min-width:0;max-width:760px}
+#bankPrototype .bank-diagnostic-copy h2{font-size:21px;margin:5px 0}
+#bankPrototype .bank-diagnostic-copy p{margin-top:5px}
+#bankPrototype .diag-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#bankPrototype .diag-actions>*{max-width:100%;white-space:normal}
+#bankPrototype .diag-lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#bankPrototype .diag-lesson{padding:15px;display:grid;gap:9px;align-content:start;min-width:0}
+#bankPrototype .diag-lesson button{justify-self:start;max-width:100%;white-space:normal}
+#bankPrototype .diag-state{font-size:12px;font-weight:700;border:1px solid currentColor;padding:5px 9px;border-radius:8px;justify-self:start}
+#bankPrototype .diag-needs-review{color:var(--bank-negative)}
+#bankPrototype .diag-unknown{color:var(--muted)}
+#bankPrototype .diag-positive{color:var(--bank-positive)}
+#bankPrototype .diag-topic{padding:9px;border:1px solid var(--border);border-radius:9px;display:grid;gap:6px;min-width:0}
+#bankPrototype .diag-topic .bank-secondary{font-size:12px}
+#bankPrototype .diag-review{padding:15px;margin-top:14px}
+#bankPrototype .diag-review summary{cursor:pointer;color:var(--gold);font-weight:700}
+#bankPrototype .diag-review .review-list{margin-top:12px}
+#bankPrototype .q-nav .diag-answered:not(.current){border-color:var(--bank-line);color:var(--white);background:var(--bank-shade)}
+#bankPrototype .diag-priority{margin-top:15px}
+@media(max-width:750px){
+ #bankPrototype .bank-diagnostic-card{align-items:flex-start;flex-direction:column;padding:15px;gap:12px}
+ #bankPrototype .diag-lesson-grid{grid-template-columns:1fr}
+ #bankPrototype .diag-result-stats{grid-template-columns:1fr}
+ #bankPrototype .diag-result-stats .result-stat{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px}
+ #bankPrototype .diag-result-stats .result-stat strong{grid-column:2;grid-row:1/3;font-size:25px}
+}
+/* Feedback and math answers must not force the grid beyond narrow screens. */
+#bankPrototype .question,#bankPrototype .q-aside,#bankPrototype .q-options,#bankPrototype .q-option{min-width:0}
+#bankPrototype .q-option b,#bankPrototype .q-option .option-mark{min-width:0;overflow-wrap:anywhere}
+@media(max-width:750px){
+ #bankPrototype .solve-grid{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:360px){
+ #bankPrototype .q-options{grid-template-columns:minmax(0,1fr)}
+}
+#bankPrototype .diag-result-stats .result-stat:nth-child(1) strong{color:var(--bank-positive)}
+#bankPrototype .diag-result-stats .result-stat:nth-child(2) strong{color:var(--bank-negative)}
+#bankPrototype .diag-result-stats .result-stat:nth-child(3) strong{color:var(--muted)}

@@ -12,38 +12,86 @@
     ["solidsLesson","المجسمات والحجوم","▧"],["coordinateLesson","الهندسة الإحداثية","⊕"]
   ];
   const lessonNames = new Map(LESSONS.map(([id,name]) => [id,name]));
-  const difficultyNames = {easy:"سهل",medium:"متوسط",hard:"متقدم"};
+  const difficultyNames = {easy:"سهل",medium:"متوسط",hard:"صعب"};
   const arab = n => String(n).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
   const letters = ["أ","ب","ج","د","هـ","و"];
   const storageKey = "aster.bank.private.v1";
   let data = {verified:[],demo:[]}, ready = false, pending = null, loadError = false;
   let mode = "verified", view = "landing", session = null;
-  let filters = {query:"",difficulty:"all",kind:"lesson"};
-  let saved = {verified:{mistakes:{}},demo:{mistakes:{}}};
+  const rejected={verified:[],demo:[]};
+  let filters = {query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"20"};
+  let saved = {verified:{mistakes:{},stats:{}},demo:{mistakes:{},stats:{}}};
   try {
     const old = JSON.parse(localStorage.getItem(storageKey)||"null");
     if (old && typeof old === "object") for(const name of ["verified","demo"]) {
       if(old[name] && old[name].mistakes && typeof old[name].mistakes === "object") {
         saved[name].mistakes = Object.fromEntries(Object.entries(old[name].mistakes).filter(([k,v]) => /^[a-z0-9-]+$/.test(k) && typeof v==="string"));
+        if(old[name].stats && typeof old[name].stats==="object") saved[name].stats=Object.fromEntries(Object.entries(old[name].stats).filter(([id,v])=>/^[a-z0-9-]+$/.test(id)&&v&&Number.isSafeInteger(v.attempts)&&Number.isSafeInteger(v.correct)&&v.attempts>0&&v.correct>=0&&v.correct<=v.attempts));
       }
     }
   } catch (_) {}
   const persist = () => { try{localStorage.setItem(storageKey,JSON.stringify(saved));}catch(_){} };
   const normalize = s => String(s).normalize("NFKC").replace(/[\u064B-\u065F\u0640]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").trim().toLowerCase();
+  const GEOM_ROLES=new Set(["outline","mark","guide","shade","label"]);
+  const GEOM_FIELDS={line:["x1","y1","x2","y2"],polygon:["points"],circle:["cx","cy","r"],rect:["x","y","width","height"],arc:["cx","cy","r","start","end"],sector:["cx","cy","r","start","end"],text:["x","y","text"]};
+  const finite=(v,low,high)=>typeof v==="number"&&Number.isFinite(v)&&v>=low&&v<=high;
+  const inX=v=>finite(v,0,300), inY=v=>finite(v,0,180);
+  const radius=v=>finite(v,0.01,300);
+  const positive=n=>typeof n==="number"&&Number.isFinite(n)&&n>0;
+  const primitiveKind=p=>p.kind??p.type;
+  const mod360=x=>((x%360)+360)%360;
+  const sweep=(start,end)=>Math.abs(end-start)===360?360:mod360(end-start);
+  const pointAt=(p,a)=>[p.cx+p.r*Math.cos(a*Math.PI/180),p.cy-p.r*Math.sin(a*Math.PI/180)];
+  function arcFits(p){
+    if(!finite(p.start,-720,720)||!finite(p.end,-720,720)||Math.abs(p.end-p.start)>360||p.start===p.end)return false;
+    const delta=sweep(p.start,p.end);
+    const angles=[p.start,p.start+delta,...[0,90,180,270].filter(a=>mod360(a-p.start)<=delta)];
+    return angles.every(a=>{const [x,y]=pointAt(p,a);return x>=-0.0001&&x<=300.0001&&y>=-0.0001&&y<=180.0001;});
+  }
+  function validPrimitive(p){
+    if(!p||typeof p!=="object"||Array.isArray(p)||!GEOM_ROLES.has(p.role))return false;
+    if(p.kind!==undefined&&p.type!==undefined&&p.kind!==p.type)return false;
+    const kind=primitiveKind(p);
+    if(!Object.hasOwn(GEOM_FIELDS,kind))return false;
+    const allowed=new Set(["kind","type","role",...GEOM_FIELDS[kind],...(kind==="text"?["anchor"]:[])]);
+    if(Object.keys(p).some(k=>!allowed.has(k)))return false;
+    switch(kind){
+      case "line":return inX(p.x1)&&inY(p.y1)&&inX(p.x2)&&inY(p.y2)&&(p.x1!==p.x2||p.y1!==p.y2);
+      case "polygon":return Array.isArray(p.points)&&p.points.length>=3&&p.points.length<=30&&p.points.every(q=>Array.isArray(q)&&q.length===2&&inX(q[0])&&inY(q[1]))&&Math.abs(p.points.reduce((a,q,i)=>{const next=p.points[(i+1)%p.points.length];return a+q[0]*next[1]-next[0]*q[1];},0))>.001;
+      case "circle":return inX(p.cx)&&inY(p.cy)&&radius(p.r)&&p.cx-p.r>=0&&p.cx+p.r<=300&&p.cy-p.r>=0&&p.cy+p.r<=180;
+      case "rect":return inX(p.x)&&inY(p.y)&&finite(p.width,.01,300)&&finite(p.height,.01,180)&&p.x+p.width<=300&&p.y+p.height<=180;
+      case "arc":case "sector":return inX(p.cx)&&inY(p.cy)&&radius(p.r)&&arcFits(p);
+      case "text":return inX(p.x)&&inY(p.y)&&typeof p.text==="string"&&p.text.trim().length>0&&p.text.length<=70&&(p.anchor===undefined||["start","middle","end"].includes(p.anchor));
+      default:return false;
+    }
+  }
+  function validGeometry(d){
+    if(!d||typeof d!=="object"||Array.isArray(d)||Object.keys(d).some(k=>!["type","viewBox","primitives"].includes(k)))return false;
+    const box=d.viewBox;
+    if(box!==undefined&&box!=="0 0 300 180"&&!(Array.isArray(box)&&box.length===4&&box.every((v,i)=>v===[0,0,300,180][i])))return false;
+    return Array.isArray(d.primitives)&&d.primitives.length>=1&&d.primitives.length<=60&&d.primitives.every(validPrimitive);
+  }
   function checkedData(raw,expected) {
     if(!raw || raw.schemaVersion!==1 || raw.dataset!==expected || !Array.isArray(raw.questions)) throw Error("Invalid dataset");
     const ids = new Set(), valid = [];
-    for(const q of raw.questions) {
+    rejected[expected]=[];
+    for(const [index,q] of raw.questions.entries()) {
+      try {
       if(!q||typeof q.id!=="string"||! /^[a-z0-9-]+$/.test(q.id)||ids.has(q.id)||!lessonNames.has(q.lessonId)||!Object.hasOwn(difficultyNames,q.difficulty)) throw Error("Invalid question identity");
       if(typeof q.prompt!=="string"||!q.prompt.trim()||typeof q.topic!=="string"||!q.topic.trim()||typeof q.explanation!=="string"||!q.explanation.trim()) throw Error("Missing question text");
       if(!Array.isArray(q.choices)||q.choices.length<2||q.choices.length>6||q.choices.some(c=>!c||typeof c.id!=="string"||typeof c.text!=="string"||!c.text.trim())||new Set(q.choices.map(c=>c.id)).size!==q.choices.length||!q.choices.some(c=>c.id===q.correctChoiceId)) throw Error("Invalid choices");
       if(!q.source||typeof q.source.label!=="string"||!q.source.label.trim()||typeof q.source.kind!=="string"||(expected==="demo" ? q.source.kind!=="original-demo" : !["original-reviewed","licensed","public-domain","user-provided"].includes(q.source.kind))) throw Error("Invalid source metadata");
+      if(q.ideaId!==undefined&&(typeof q.ideaId!=="string"||! /^[a-z0-9-]{1,100}$/.test(q.ideaId)))throw Error("Invalid idea ID");
+      if(q.lawKey!==undefined&&(typeof q.lawKey!=="string"||!q.lawKey.trim()||q.lawKey.length>120))throw Error("Invalid law key");
+      if(q.lawAnchor!==undefined&&(typeof q.lawAnchor!=="string"||!lessonNames.has(q.lawAnchor.split("-law-")[0])||! /^[A-Za-z]+Lesson-law-[1-9][0-9]{0,3}$/.test(q.lawAnchor)))throw Error("Invalid law anchor");
       if(q.diagram) {
-        const d=q.diagram,positive=n=>Number.isFinite(n)&&n>0;
-        if(!((d.type==="rightTriangle"&&positive(d.vertical)&&positive(d.horizontal)&&typeof d.hypotenuseLabel==="string")||(d.type==="radiusCircle"&&positive(d.radius))))throw Error("Unknown diagram");
+        const d=q.diagram;
+        if(!((d.type==="rightTriangle"&&positive(d.vertical)&&positive(d.horizontal)&&typeof d.hypotenuseLabel==="string"&&Object.keys(d).every(k=>["type","vertical","horizontal","hypotenuseLabel"].includes(k)))||(d.type==="radiusCircle"&&positive(d.radius)&&Object.keys(d).every(k=>["type","radius"].includes(k)))||(d.type==="geometry"&&validGeometry(d))))throw Error("Invalid diagram "+q.id);
       }
       ids.add(q.id);valid.push(q);
+      } catch(err){rejected[expected].push({index,id:typeof q?.id==="string"?q.id:"",reason:String(err?.message||"Invalid item")});}
     }
+    if(rejected[expected].length)console.warn("ASTER bank: rejected "+rejected[expected].length+" invalid "+expected+" item(s)",rejected[expected]);
     return valid;
   }
   async function load() {
@@ -52,13 +100,15 @@
     pending = (async()=>{
       try {
         for(const [file,kind] of [["bank-data.json","verified"],["bank-demo.json","demo"]]){
+          try{
           const embedded=document.getElementById("bank-data-"+kind);
           if(embedded){data[kind]=checkedData(JSON.parse(embedded.textContent),kind);continue;}
-          const res=await fetch(file+"?v=20270101r6",{cache:"no-store"});
+          const res=await fetch(file+"?v=20270101r8",{cache:"no-store"});
           if(!res.ok)throw Error("Dataset unavailable");
           data[kind]=checkedData(await res.json(),kind);
+          }catch(err){data[kind]=[];rejected[kind].push({index:-1,id:"",reason:String(err?.message||"Dataset unavailable")});if(kind==="verified")loadError=true;console.warn("ASTER bank: "+kind+" dataset unavailable",err);}
         }
-        ready=true;
+        ready=true;diagRead();
       } catch(_) { loadError=true; data={verified:[],demo:[]}; ready=true; }
     })();
     return pending;
@@ -68,6 +118,39 @@
     for(const [key,value] of Object.entries(attrs)) n.setAttribute(key,String(value));
     return n;
   };
+  // Render mathematical fragments as native MathML nodes, not user-supplied HTML.
+  // Arabic-Indic digits stay visible; fractions, roots and powers retain their structure.
+  function mathText(tag,cls,content,attrs={}){
+    const node=el(tag,cls,null,attrs), text=String(content);
+    const ns="http://www.w3.org/1998/Math/MathML", m=(name,value)=>{const e=document.createElementNS(ns,name);if(value!==undefined)e.textContent=value;return e;};
+    const math=(inner)=>{const e=m("math");e.setAttribute("dir","ltr");e.setAttribute("class","bank-math");e.append(inner);return e;};
+    const row=(expr)=>{
+      const e=m("mrow");
+      const re=/([٠-٩]+)(?:\^([٠-٩]+)|([²³]))?|[^٠-٩]+/gu;
+      for(const match of expr.matchAll(re)){
+        if(match[1]){if(match[2]||match[3]){const pow=m("msup");pow.append(m("mn",match[1]),m("mn",match[2]||(match[3]==="²"?"٢":"٣")));e.append(pow);}else e.append(m("mn",match[1]));}else if(match[0].trim())e.append(m("mo",match[0].trim()));
+      }
+      return e;
+    };
+    const re=/([٠-٩]+)?√(?:\(([^()]+)\)|([٠-٩]+))|([٠-٩]+)\s*[/⁄]\s*([٠-٩]+)|([٠-٩]+|[سصع]|نق|سم|م)(?:\^([٠-٩]+)|([²³]))|\(\s*([−-]?(?:[٠-٩]+(?:[٫/][٠-٩]+)?|[كسص]))\s*،\s*([−-]?(?:[٠-٩]+(?:[٫/][٠-٩]+)?|[كسص]))\s*\)/gu;
+    let pos=0;
+    for(const x of text.matchAll(re)){
+      node.append(document.createTextNode(text.slice(pos,x.index)));
+      if(x[9]&&x[10]){
+        const tuple=m("mrow");tuple.append(m("mo","("));for(const [i,part] of [x[9],x[10]].entries()){if(i)tuple.append(m("mo","،"));if(part.includes("/")){const frac=m("mfrac"),parts=part.split("/");frac.append(m("mn",parts[0]),m("mn",parts[1]));tuple.append(frac);}else tuple.append(m(/^[−-]?[٠-٩]/.test(part)?"mn":"mi",part));}tuple.append(m("mo",")"));node.append(math(tuple));
+      }else if(x[2]||x[3]){
+        const r=m("mrow"), sqrt=m("msqrt"); if(x[1])r.append(m("mn",x[1]));sqrt.append(row(x[2]||x[3]));r.append(sqrt);node.append(math(r));
+      }else if(x[4]&&x[5]){
+        const f=m("mfrac");f.setAttribute("displaystyle","true");f.append(m("mn",x[4]),m("mn",x[5]));node.append(math(f));
+      }else{
+        const exponent=x[7]||(x[8]==="²"?"٢":"٣");
+        if(x[6]==="سم"||x[6]==="م"){node.append(document.createTextNode(x[6]),el("sup","bank-unit-power",exponent));}
+        else{const e=m("msup");e.append(m(/^[٠-٩]+$/.test(x[6])?"mn":"mi",x[6]),m("mn",exponent));node.append(math(e));}
+      }
+      pos=x.index+x[0].length;
+    }
+    node.append(document.createTextNode(text.slice(pos)));return node;
+  }
   const add=(parent,...nodes)=>{parent.append(...nodes);return parent;};
   const button=(text,cls,fn,disabled=false,attrs={})=>{
     const n=el("button",cls,text,{type:"button",...attrs});n.disabled=disabled;n.addEventListener("click",fn);return n;
@@ -81,23 +164,62 @@
   function scrollTop(){window.scrollTo({top:0,behavior:"instant"});}
   function transition(next){view=next;render();scrollTop();focusHeading();}
   function setMode(next){
-    mode=next;session=null;filters={query:"",difficulty:"all",kind:"lesson"};transition(location.hash==="#mistakes"?"mistakes":"landing");
+    mode=next;session=null;filters={query:"",difficulty:"all",kind:"lesson",lesson:"all",idea:"all",limit:"20"};transition(location.hash==="#mistakes"?"mistakes":"landing");
   }
   function crumb(){
-    return add(el("div","bank-crumb"),document.documentElement.dataset.bankStandalone==="true"?button("بنك الأسئلة","bank-heading-link",()=>transition("landing")):link("الرئيسية","#home"),el("span","","‹"),button("التدريب","bank-heading-link",()=>{if(location.hash!=="#practice")location.hash="practice";else transition("landing");}),el("span","sample-tag",mode==="demo"?"معاينة تجريبية • أسئلة أصلية محدودة":"بنك الأسئلة • قيد الإعداد"));
+    return add(el("div","bank-crumb"),document.documentElement.dataset.bankStandalone==="true"?button("بنك الأسئلة","bank-heading-link",()=>transition("landing")):link("الرئيسية","#home"),el("span","","‹"),button("التدريب","bank-heading-link",()=>{if(location.hash!=="#practice")location.hash="practice";else transition("landing");}),el("span","sample-tag",mode==="demo"?"معاينة تجريبية • أسئلة أصلية محدودة":data.verified.length?"تدريب هندسي":"بنك الأسئلة • قيد الإعداد"));
   }
   function hero(title,description,kicker,action){
     const text=add(el("div",""),el("span","bank-kicker",kicker),heading(title),el("p","",description));
     const h=add(el("div","bank-hero"),text);if(action)h.append(action);return h;
   }
-  function matching(){
+  const ideaKey=q=>q.ideaId||"topic:"+normalize(q.topic);
+  const groupedIdeaId=q=>q.lessonId+"::"+ideaKey(q);
+  function matching({ignoreIdea=false,ignoreLesson=false}={}){
     const query=normalize(filters.query);
     const errors=saved[mode].mistakes;
     return currentQuestions().filter(q=>(filters.difficulty==="all"||q.difficulty===filters.difficulty)&&
+      (ignoreLesson||filters.lesson==="all"||q.lessonId===filters.lesson)&&
+      (ignoreIdea||filters.idea==="all"||ideaKey(q)===filters.idea)&&
       (!query||normalize(lessonNames.get(q.lessonId)).includes(query)||normalize(q.topic).includes(query)||normalize(q.prompt).includes(query))&&
       (filters.kind!=="mistakes"||Object.hasOwn(errors,q.id)));
   }
+  function groupByIdea(qs){
+    const groups=new Map();
+    qs.forEach(q=>{const key=groupedIdeaId(q);if(!groups.has(key))groups.set(key,{key,lessonId:q.lessonId,idea:ideaKey(q),title:q.topic,questions:[]});groups.get(key).questions.push(q);});
+    return [...groups.values()];
+  }
+  function localStats(qs){
+    return qs.reduce((t,q)=>{const v=saved[mode].stats[q.id];if(v){t.attempts+=v.attempts;t.correct+=v.correct;}return t;},{attempts:0,correct:0});
+  }
+  function accuracy(qs){const t=localStats(qs);return t.attempts?arab(Math.round(100*t.correct/t.attempts))+"٪":"—";}
+  // Deterministic round-robin across ideas avoids entire 240-question mixed sessions by default.
+  function mixedSet(qs,requested=filters.limit){
+    const byLesson=new Map(),out=[],limit=[10,20,40].includes(Number(requested))?Number(requested):20;
+    for(const group of groupByIdea(qs)){
+      if(!byLesson.has(group.lessonId))byLesson.set(group.lessonId,{groups:[],cursor:0});
+      byLesson.get(group.lessonId).groups.push(group.questions.slice());
+    }
+    const lessons=[...byLesson.values()];
+    while(out.length<limit&&lessons.some(l=>l.groups.some(g=>g.length))){
+      for(const l of lessons){
+        if(out.length>=limit)break;
+        for(let i=0;i<l.groups.length;i++){
+          const pos=(l.cursor+i)%l.groups.length,g=l.groups[pos];
+          if(g.length){out.push(g.shift());l.cursor=(pos+1)%l.groups.length;break;}
+        }
+      }
+    }
+    return out;
+  }
+  const practiceLength=()=>makeSelect("عدد الأسئلة",[["10","١٠ أسئلة كحد أقصى"],["20","٢٠ سؤالًا كحد أقصى"],["40","٤٠ سؤالًا كحد أقصى"]],filters.limit,v=>{filters.limit=v;drawLessonGrid();},"bankLimit");
+  function lawLink(q,text="راجع القانون"){
+    const lesson=document.getElementById(q.lessonId);
+    const specific=[q.lawAnchor,q.lawKey].find(key=>typeof key==="string"&&lessonNames.has(key.split("-law-")[0])&&document.getElementById(key.split("-law-")[0])?.contains(document.getElementById(key)));
+    return link(specific?text:"راجع الدرس","#"+(specific||q.lessonId),"bank-secondary bank-law-link");
+  }
   function demoBanner() {
+    if(mode==="verified"&&data.verified.length)return null;
     const t=add(el("div",""),el("h3","",mode==="demo"?"وضع المعاينة التجريبية":"يتم تجهيز بنك الأسئلة"),el("p","",mode==="demo"?"الأسئلة أمثلة أصلية محدودة لتجربة الواجهة فقط. نتائجها منفصلة عن البنك الفعلي.":"يمكن معاينة سير التدريب بأمثلة أصلية قليلة، دون إضافة بنك أسئلة فعلي."));
     return add(el("div","bank-demo-banner"),t,button(mode==="demo"?"العودة إلى البنك":"تشغيل المعاينة التجريبية","bank-secondary",()=>setMode(mode==="demo"?"verified":"demo"),mode!=="demo"&&!data.demo.length));
   }
@@ -112,73 +234,289 @@
     inp.addEventListener("input",()=>{filters.query=inp.value;drawLessonGrid();});
     bar.append(add(box,el("label","","ابحث عن درس",{for:"bankSearch"}),inp));
     bar.append(makeSelect("مستوى الصعوبة",[["all","جميع المستويات"],...Object.entries(difficultyNames)],filters.difficulty,v=>{filters.difficulty=v;drawLessonGrid();},"bankDifficulty"));
-    bar.append(makeSelect("نوع التدريب",[["lesson","حسب الدرس"],["mixed","اختبار مختلط"],["mistakes","مراجعة الأخطاء"]],filters.kind,v=>{filters.kind=v;drawLessonGrid();},"bankKind"));
+    bar.append(makeSelect("نوع التدريب",[["lesson","حسب الدرس"],["mixed","اختبار مختلط"],["mistakes","مراجعة الأخطاء"]],filters.kind,v=>{filters.kind=v;filters.lesson="all";filters.idea="all";drawLessonGrid();},"bankKind"));
     return bar;
   }
+  function chooseLesson(id){
+    filters.lesson=id;filters.idea="all";filters.kind="lesson";root.querySelector("#bankKind").value="lesson";drawLessonGrid();
+    requestAnimationFrame(()=>root.querySelector("#bankIdeaHeading")?.focus({preventScroll:true}));
+  }
   function drawLessonGrid(){
-    const host=root.querySelector("#bankLessonGrid"),sub=root.querySelector("#bankMatches");if(!host||!sub)return;
-    host.replaceChildren();
-    let match=matching(), search=normalize(filters.query);
-    sub.textContent=match.length?arab(match.length)+" سؤال"+(mode==="demo"?" تجريبي":""):"لا توجد أسئلة متاحة بهذه الخيارات";
-    const selected=LESSONS.filter(([id,name])=>!search||normalize(name).includes(search)||match.some(q=>q.lessonId===id));
-    const mixed=root.querySelector("#bankMixed");if(mixed)mixed.disabled=!match.length;
-    if(filters.kind==="mixed"||filters.kind==="mistakes"){
-      const message=filters.kind==="mistakes"?"مراجعة الأسئلة الخاطئة وفق الخيارات الحالية.":"مجموعة تجمع الأسئلة المتاحة وفق مستوى الصعوبة والبحث.";
-      host.append(add(el("div","bank-panel bank-tile"),el("div","glyph",filters.kind==="mistakes"?"↻":"✦"),el("h3","",filters.kind==="mistakes"?"مراجعة الأخطاء":"اختبار مختلط"),el("p","",message),button(match.length?"ابدأ ←":"غير متاح","tile-link",()=>start(match,filters.kind==="mistakes"?"مراجعة الأخطاء":"اختبار مختلط"),!match.length)));
-      return;
+    const host=root.querySelector("#bankLessonGrid"),sub=root.querySelector("#bankMatches"),ideaHost=root.querySelector("#bankIdeas");if(!host||!sub||!ideaHost)return;
+    host.replaceChildren();ideaHost.replaceChildren();ideaHost.hidden=true;
+    const match=matching(),search=normalize(filters.query),mixed=root.querySelector("#bankMixed");
+    sub.textContent=match.length?(mode==="demo"?"الأسئلة التجريبية المطابقة: ":"الأسئلة المطابقة: ")+arab(match.length):"لا توجد أسئلة متاحة بهذه الخيارات";
+    if(mixed)mixed.disabled=!matching({ignoreLesson:true,ignoreIdea:true}).length;
+    if(filters.kind==="mixed"){
+      ideaHost.hidden=false;
+      const summary=add(el("div","bank-panel bank-idea-panel"),el("h3","","اختبار مختلط حسب الخيارات"),el("p","bank-count","توزيع الأسئلة بين الأفكار المختلفة."));
+      const size=practiceLength();
+      const picked=mixedSet(match);
+      summary.append(add(el("div","bank-idea-actions"),size,button("ابدأ الاختبار • "+arab(picked.length),"bank-action",()=>start(picked,"اختبار مختلط"),!picked.length)));
+      ideaHost.append(summary);return;
     }
+    if(filters.kind==="mistakes"){
+      ideaHost.hidden=false;const groups=groupByIdea(match);
+      const panel=add(el("div","bank-panel bank-idea-panel"),el("h3","","مراجعة الأخطاء حسب الفكرة"),el("p","bank-count","الأسئلة الخاطئة فقط، وفق البحث والصعوبة."));
+      if(!groups.length)panel.append(el("p","bank-count","لا توجد أخطاء مطابقة للخيارات الحالية."));
+      else{
+        const chips=el("div","bank-idea-chips");
+        for(const g of groups)chips.append(button(lessonNames.get(g.lessonId)+" • "+g.title+" ("+arab(g.questions.length)+")","bank-idea-chip",()=>start(g.questions,"مراجعة "+g.title)));
+        panel.append(chips,add(el("div","bank-idea-actions"),practiceLength(),button("مراجعة الأخطاء المطابقة • "+arab(mixedSet(match).length),"bank-action",()=>start(match,"مراجعة الأخطاء"))));
+      }
+      ideaHost.append(panel);return;
+    }
+    if(filters.lesson!=="all"){
+      ideaHost.hidden=false;
+      const qs=matching({ignoreIdea:true}),groups=groupByIdea(qs),selected=groups.find(g=>g.idea===filters.idea);
+      if(filters.idea!=="all"&&!selected){filters.idea="all";return drawLessonGrid();}
+      const panel=el("div","bank-panel bank-idea-panel");
+      const info=add(el("div",""),el("h3","",lessonNames.get(filters.lesson),{id:"bankIdeaHeading",tabindex:"-1"}),el("p","bank-count","التدريب حسب فكرة محددة أو كل أفكار الدرس."));
+      panel.append(add(el("div","bank-idea-head"),info,button("كل الدروس","bank-secondary",()=>{filters.lesson="all";filters.idea="all";drawLessonGrid();})));
+      const chips=el("div","bank-idea-chips",null,{role:"group","aria-label":"أفكار الدرس"});
+      const chip=(id,title,n)=>button(title+" ("+arab(n)+")","bank-idea-chip"+(filters.idea===id?" active":""),()=>{filters.idea=id;drawLessonGrid();requestAnimationFrame(()=>root.querySelector(".bank-idea-chip.active")?.focus({preventScroll:true}));},!n,{"aria-pressed":filters.idea===id});
+      chips.append(chip("all","كل الأفكار",qs.length));for(const g of groups)chips.append(chip(g.idea,g.title,g.questions.length));panel.append(chips);
+      const chosen=matching(),picked=mixedSet(chosen),title=selected?lessonNames.get(filters.lesson)+" • "+selected.title:lessonNames.get(filters.lesson);
+      panel.append(add(el("div","bank-idea-actions"),practiceLength(),el("p","bank-count",chosen.length?"الأسئلة المطابقة: "+arab(chosen.length):"لا توجد أسئلة لهذه الخيارات"),button("ابدأ التدريب • "+arab(picked.length),"bank-action",()=>start(picked,title),!picked.length,{id:"bankStartIdea"})));
+      ideaHost.append(panel);return;
+    }
+    const selected=LESSONS.filter(([id,name])=>!search||normalize(name).includes(search)||match.some(q=>q.lessonId===id));
     for(const [id,name,glyph] of selected){
-      const qs=match.filter(q=>q.lessonId===id);
-      const tile=add(el("article","bank-panel bank-tile"),el("div","glyph",glyph,{"aria-hidden":"true"}),el("h3","",name),el("p","",qs.length?arab(qs.length)+" سؤال"+(mode==="demo"?" تجريبي":""):"لا توجد أسئلة متاحة"));
-      tile.append(button(qs.length?"ابدأ ←":"غير متاح","tile-link",()=>start(qs,name),!qs.length,{"aria-label":qs.length?"ابدأ تدريب "+name:"لا توجد أسئلة متاحة في "+name}));host.append(tile);
+      const qs=match.filter(q=>q.lessonId===id),count=groupByIdea(qs).length;
+      const tile=add(el("article","bank-panel bank-tile"),el("div","glyph",glyph,{"aria-hidden":"true"}),el("h3","",name),el("p","",qs.length?"الأسئلة: "+arab(qs.length)+" • الأفكار: "+arab(count):"لا توجد أسئلة متاحة"));
+      tile.append(button(qs.length?"اختيار الفكرة ←":"غير متاح","tile-link",()=>chooseLesson(id),!qs.length,{"aria-label":qs.length?"اختيار أفكار "+name:"لا توجد أسئلة متاحة في "+name}));host.append(tile);
     }
     if(!selected.length)host.append(add(el("div","bank-panel"),el("p","","لم نجد درسًا مطابقًا للبحث."),button("مسح البحث","bank-secondary",()=>{filters.query="";root.querySelector("#bankSearch").value="";drawLessonGrid();})));
   }
   function landing(){
-    const mixed=button("✦ اختبار مختلط","bank-action",()=>start(matching(),"اختبار مختلط"),false,{id:"bankMixed"});
-    root.append(hero("بنك الأسئلة الهندسية","التدريب حسب الدرس ومستوى الصعوبة، أو من خلال اختبار مختلط.","ASTER • QUESTION BANK",mixed),demoBanner());
+    const mixed=button("✦ اختبار مختلط","bank-action",()=>{filters.kind="mixed";filters.lesson="all";filters.idea="all";root.querySelector("#bankKind").value="mixed";drawLessonGrid();},false,{id:"bankMixed"});
+    root.append(hero("بنك الأسئلة الهندسية","التدريب حسب الدرس والفكرة ومستوى الصعوبة، أو من خلال اختبار مختلط.","ASTER • QUESTION BANK",mixed));
+    const banner=demoBanner();if(banner)root.append(banner);
+    diagnosticLanding();
     if(session&&session.mode===mode&&!session.finished){
       root.append(add(el("div","bank-empty"),add(el("div",""),el("h3","","تدريب غير مكتمل"),el("p","",session.title+" • "+arab(checkedCount())+" من "+arab(session.ids.length)+" تمت الإجابة")),button("متابعة التدريب","bank-action",()=>transition("solve"))));
     }
-    root.append(filterBar(),add(el("div","bank-row"),el("h2","","التدريب حسب الدرس"),el("span","bank-row-sub","",{"id":"bankMatches",role:"status"})),el("div","bank-grid",null,{id:"bankLessonGrid"}));
+    root.append(filterBar(),add(el("div","bank-row"),el("h2","","التدريب حسب الدرس"),el("span","bank-row-sub","",{"id":"bankMatches",role:"status"})),el("div","bank-ideas",null,{id:"bankIdeas",hidden:""}),el("div","bank-grid",null,{id:"bankLessonGrid"}));
     drawLessonGrid();
-    root.append(el("p","bank-tip","يُحفظ سجل الأخطاء في هذا المتصفح فقط. لا توجد حسابات أو رسوم."));
+    root.append(el("p","bank-tip","يُحفظ سجل الأخطاء وإحصاءات المحاولات في هذا المتصفح فقط. لا توجد حسابات أو رسوم."));
   }
-  function start(qs,title){
-    if(!qs.length)return;
-    session={mode,ids:qs.map(q=>q.id),title,index:0,answers:{},selected:{},finished:false};
+  function start(qs,title,opts={}){
+    const bounded=opts.single?qs.slice(0,1):mixedSet(qs);
+    if(!bounded.length)return;
+    const previous=opts.returnToPrevious?session:null;
+    session={mode,ids:bounded.map(q=>q.id),title,index:0,answers:{},selected:{},finished:false,previous};
     if(location.hash!=="#practice") {history.replaceState(null,"","#practice");updateNav();}
     transition("solve");
+  }
+  // Diagnostic samples two different idea families per lesson when available.
+  // Answers are checked only at the end. Diagnostic evidence remains separate
+  // from ordinary practice statistics and is saved exclusively in this browser.
+  const diagKey="aster.bank.diagnostic.v1";
+  let diag=null;
+  const diagPersist=()=>{
+    try{if(diag)localStorage.setItem(diagKey,JSON.stringify(diag));else localStorage.removeItem(diagKey);}catch(_){}
+  };
+  function diagRead(){
+    try{
+      const d=JSON.parse(localStorage.getItem(diagKey)||"null");
+      if(!d||d.version!==1||!Array.isArray(d.ids)||d.ids.length<12||d.ids.length>24||new Set(d.ids).size!==d.ids.length||!Number.isInteger(d.index)||d.index<0||d.index>=d.ids.length||typeof d.done!=="boolean"||!d.answers||typeof d.answers!=="object")return;
+      const qs=d.ids.map(id=>data.verified.find(q=>q.id===id));
+      if(qs.some(q=>!q)||new Set(qs.map(q=>q.lessonId)).size!==12)return;
+      const counts=new Map();
+      for(const q of qs){counts.set(q.lessonId,(counts.get(q.lessonId)||0)+1);if(counts.get(q.lessonId)>2)return;}
+      if(new Set(qs.map(groupedIdeaId)).size!==qs.length)return;
+      const answers={};
+      for(const q of qs){const a=d.answers[q.id];if(q.choices.some(c=>c.id===a))answers[q.id]=a;}
+      diag={version:1,ids:d.ids.slice(),index:d.index,answers,done:d.done};
+    }catch(_){}
+  }
+  const verifiedDiagAvailable=()=>mode==="verified"&&LESSONS.every(([id])=>data.verified.some(q=>q.lessonId===id));
+  const diagQuestions=()=>diag?.ids.map(id=>data.verified.find(q=>q.id===id)).filter(Boolean)||[];
+  const diagAnswered=()=>diag?Object.keys(diag.answers).length:0;
+  function diagnosticSet(previous=[]){
+    const previousIds=new Set(previous), picked=[], second=[];
+    const byRank=(q)=>Number(previousIds.has(q.id))*4+Number(Object.hasOwn(saved.verified.stats,q.id))*2;
+    function candidate(qs,difficulties){
+      return qs.slice().sort((a,b)=>byRank(a)-byRank(b)||difficulties.indexOf(a.difficulty)-difficulties.indexOf(b.difficulty)||a.id.localeCompare(b.id))[0];
+    }
+    for(const [id] of LESSONS){
+      const qs=data.verified.filter(q=>q.lessonId===id);
+      const first=candidate(qs,["easy","medium","hard"]); if(!first)continue;
+      picked.push(first);
+      const next=candidate(qs.filter(q=>groupedIdeaId(q)!==groupedIdeaId(first)),["medium","hard","easy"]);
+      if(next)second.push(next);
+    }
+    return [...picked,...second];
+  }
+  function launchDiagnostic(replace=false){
+    if(!verifiedDiagAvailable())return;
+    if(diag&&!replace){transition(diag.done?"diagnostic-result":"diagnostic-solve");return;}
+    if(diag&&replace&&!window.confirm("هل تريد بدء تشخيص جديد؟ سيحل محل نتيجة التشخيص السابقة في هذا المتصفح."))return;
+    const questions=diagnosticSet(diag?.ids||[]);
+    if(questions.length<12)return;
+    diag={version:1,ids:questions.map(q=>q.id),index:0,answers:{},done:false};diagPersist();
+    transition("diagnostic-solve");
+  }
+  function diagnosticLanding(){
+    if(mode!=="verified")return;
+    const available=verifiedDiagAvailable(), count=available?diagnosticSet().length:0;
+    const info=add(el("div","bank-diagnostic-copy"),el("span","bank-kicker","ASTER • LEVEL CHECK"),el("h2","","تحديد المستوى"),el("p","","اختبار تشخيصي قصير يختار أفكارًا مختلفة من الدروس، ثم يقترح تدريبًا مناسبًا للإجابات. لا يحتاج إلى حساب أو ذكاء اصطناعي مدفوع."));
+    info.append(el("p","bank-count",available?(arab(count)+" سؤالًا • جميع الدروس الـ"+arab(12)+" • لا توقيت إجباري"):"يتاح التشخيص بعد توفر أسئلة مراجعة في جميع الدروس."));
+    if(diag)info.append(el("p","bank-count",diag.done?"توجد نتيجة تشخيص محفوظة في هذا المتصفح.":"تمت الإجابة عن "+arab(diagAnswered())+" من "+arab(diag.ids.length)+" سؤالًا."));
+    const actions=add(el("div","diag-actions"),button(diag?(diag.done?"عرض نتيجة تحديد المستوى":"متابعة التشخيص"):"ابدأ التشخيص","bank-action",()=>launchDiagnostic(),!available,{id:"bankDiagnosticStart"}));
+    if(diag?.done)actions.append(button("تشخيص جديد","bank-secondary",()=>launchDiagnostic(true)));
+    root.append(add(el("section","bank-panel bank-diagnostic-card"),info,actions));
+  }
+  function jumpDiag(i){if(!diag||i<0||i>=diag.ids.length)return;diag.index=i;diagPersist();transition("diagnostic-solve");}
+  function finishDiag(){
+    if(!diag)return;
+    const missing=diag.ids.length-diagAnswered();
+    if(missing&&!window.confirm("تبقّى "+arab(missing)+" سؤالًا بلا إجابة. هل تريد عرض نتيجة جزئية؟"))return;
+    diag.done=true;diagPersist();transition("diagnostic-result");
+  }
+  function diagnosticSolve(focusId){
+    if(!diag||diag.done||mode!=="verified"){view="landing";landing();return;}
+    const q=diagQuestions()[diag.index];if(!q){view="landing";landing();return;}
+    const total=diag.ids.length, count=diagAnswered(), chosen=diag.answers[q.id];
+    const info=add(el("div",""),heading("اختبار تحديد المستوى"),el("p","","السؤال "+arab(diag.index+1)+" من "+arab(total)+" • الإجابات المسجلة: "+arab(count)));
+    const progress=el("div","bank-progress",null,{role:"progressbar","aria-valuemin":0,"aria-valuemax":total,"aria-valuenow":count,"aria-label":"تقدم التشخيص"}), bar=el("i","");bar.style.width=count/total*100+"%";progress.append(bar);info.append(progress);
+    root.append(add(el("div","bank-qheader"),info,button("حفظ والعودة إلى البنك","bank-secondary",()=>transition("landing"))));
+    const card=add(el("article","bank-panel question"),el("div","q-meta",lessonNames.get(q.lessonId)+" • "+difficultyNames[q.difficulty]),mathText("h2","q-title",q.prompt));
+    const figure=diagram(q);if(figure)card.append(figure);
+    const opts=el("div","q-options",null,{role:"group","aria-label":"خيارات الإجابة"});
+    q.choices.forEach((c,i)=>{
+      const selected=chosen===c.id;
+      const b=button("","q-option"+(selected?" selected":""),()=>{diag.answers[q.id]=c.id;diagPersist();render("diag-choice-"+i);},false,{id:"diag-choice-"+i,"aria-pressed":selected,"aria-label":letters[i]+": "+c.text});
+      b.append(el("span","letter",letters[i]),mathText("b","",c.text));opts.append(b);
+    });
+    card.append(opts,el("p","bank-tip","يمكن تغيير الاختيار قبل إنهاء التشخيص. يظهر التصحيح عند عرض النتيجة."));
+    const last=diag.index===total-1;
+    card.append(add(el("div","q-actions"),
+      button("‹ السابق","bank-secondary",()=>jumpDiag(diag.index-1),diag.index===0),
+      button("ترك دون إجابة","bank-secondary",()=>{delete diag.answers[q.id];diagPersist();if(last)finishDiag();else jumpDiag(diag.index+1);}),
+      button(last?"عرض النتيجة ←":"التالي ←","bank-action",()=>last?finishDiag():jumpDiag(diag.index+1),!chosen,{id:"diagNext"})));
+    const aside=add(el("aside","bank-panel q-aside"),el("h3","","أسئلة التشخيص"),el("p","","انتقل إلى أي سؤال لتعديل الإجابة."));
+    const nav=el("div","q-nav");
+    diag.ids.forEach((id,i)=>{
+      const current=diag.index===i, answered=Object.hasOwn(diag.answers,id);
+      nav.append(button(arab(i+1)+(answered?" •":""),(answered?"diag-answered ":"")+(current?"current":""),()=>jumpDiag(i),false,{"aria-current":current?"step":"false","aria-label":"السؤال "+arab(i+1)+(answered?"، تمت الإجابة":"، لم تتم الإجابة")}));
+    });
+    aside.append(nav,el("p","bank-count","النقطة تعني أن الإجابة مسجلة، ولا تدل على صحتها."),button("إنهاء وعرض النتيجة","bank-secondary",finishDiag,false,{id:"diagFinish"}));
+    root.append(add(el("div","solve-grid"),card,aside));
+    if(focusId)requestAnimationFrame(()=>document.getElementById(focusId)?.focus({preventScroll:true}));
+  }
+  function diagPractice(qs,title,allowRepeat=false){
+    const unique=[...new Map(qs.map(q=>[q.id,q])).values()], testIds=new Set(diag?.ids||[]);
+    let fresh=unique.filter(q=>!testIds.has(q.id)&&!Object.hasOwn(saved.verified.stats,q.id));
+    if(!fresh.length)fresh=unique.filter(q=>!testIds.has(q.id));
+    if(!fresh.length&&allowRepeat)fresh=unique;
+    if(!fresh.length)return;
+    filters.limit="10";start(fresh,title);
+  }
+  function diagnosticResult(){
+    if(!diag?.done||mode!=="verified"){view="landing";landing();return;}
+    const qs=diagQuestions(), correct=qs.filter(q=>diag.answers[q.id]===q.correctChoiceId), wrong=qs.filter(q=>Object.hasOwn(diag.answers,q.id)&&diag.answers[q.id]!==q.correctChoiceId), skipped=qs.filter(q=>!Object.hasOwn(diag.answers,q.id));
+    root.append(hero("نتيجة تحديد المستوى","نتيجة عينة من الأسئلة فقط، وليست حكمًا على إتقان الدرس أو الأفكار التي لم تُختبر.","ASTER • LEVEL CHECK",button("تشخيص جديد","bank-action",()=>launchDiagnostic(true))));
+    root.append(add(el("div","result-top diag-result-stats"),stats("إجابات صحيحة",arab(correct.length),"من "+arab(qs.length)+" سؤالًا"),stats("تحتاج مراجعة",arab(wrong.length),"إجابات غير صحيحة"),stats("بلا إجابة",arab(skipped.length),"لم تُحسب ضمن الإجابات")));
+    const missed=wrong.map(groupedIdeaId), related=data.verified.filter(q=>missed.includes(groupedIdeaId(q))&&!diag.ids.includes(q.id));
+    if(wrong.length)root.append(add(el("section","bank-empty diag-priority"),add(el("div",""),el("h3","","الأولوية الآن"),el("p","",related.length?"التدرّب على الأفكار التي ظهرت فيها أخطاء، بأسئلة أخرى إن توفرت.":"مراجعة الأسئلة غير الصحيحة قبل الانتقال إلى أفكار أخرى.")),button(related.length?"ابدأ تدريب الأولويات":"أعد الأسئلة غير الصحيحة","bank-action",()=>diagPractice(related.length?related:wrong,"تدريب الأولويات",!related.length))));
+    else if(skipped.length)root.append(add(el("section","bank-empty diag-priority"),add(el("div",""),el("h3","","استكمل العينة"),el("p","","لم تظهر أخطاء في الإجابات المسجلة، لكن بعض الأسئلة بقيت بلا إجابة.")),button("تدريب الأفكار غير المجاب عنها","bank-action",()=>diagPractice(data.verified.filter(q=>skipped.some(s=>groupedIdeaId(s)===groupedIdeaId(q))),"تدريب الأفكار غير المجاب عنها",true))));
+    else root.append(add(el("section","bank-empty diag-priority"),add(el("div",""),el("h3","","أداء جيد في العينة"),el("p","","جميع إجابات هذه العينة صحيحة. استمر في أفكار أخرى لم يشملها التشخيص.")),button("تدريب أفكار أخرى","bank-action",()=>diagPractice(data.verified.filter(q=>!qs.some(s=>groupedIdeaId(s)===groupedIdeaId(q))),"تدريب أفكار أخرى"),!data.verified.some(q=>!qs.some(s=>groupedIdeaId(s)===groupedIdeaId(q))))));
+    root.append(add(el("div","bank-row"),el("h2","","التوصيات حسب الدرس"),el("span","bank-count","الأولوية للأخطاء ثم الأسئلة بلا إجابة")));
+    const rows=LESSONS.map(([id,name])=>{
+      const sample=qs.filter(q=>q.lessonId===id), errors=wrong.filter(q=>q.lessonId===id), absent=skipped.filter(q=>q.lessonId===id), goods=correct.filter(q=>q.lessonId===id);
+      return {id,name,sample,errors,absent,goods};
+    }).sort((a,b)=>b.errors.length-a.errors.length||b.absent.length-a.absent.length);
+    const host=el("div","diag-lesson-grid");
+    for(const d of rows){
+      const row=add(el("article","bank-panel diag-lesson"),el("h3","",d.name),
+        el("p","bank-count",arab(d.goods.length)+" صحيحة • "+arab(d.errors.length)+" تحتاج مراجعة • "+arab(d.absent.length)+" بلا إجابة"));
+      const flag=d.errors.length?"أفكار تحتاج مراجعة":d.absent.length?"العينة غير مكتملة":"صحيحة في العينة فقط";
+      row.append(el("span","diag-state "+(d.errors.length?"diag-needs-review":d.absent.length?"diag-unknown":"diag-positive"),flag));
+      for(const q of [...d.errors,...d.absent]){
+        const hasError=d.errors.includes(q), siblings=data.verified.filter(x=>groupedIdeaId(x)===groupedIdeaId(q)&&x.id!==q.id);
+        const item=add(el("div","diag-topic"),el("p","",q.topic+" • "+(hasError?"إجابة غير صحيحة":"بلا إجابة")),add(el("div","diag-actions"),lawLink(q),button(siblings.length?"تدريب الفكرة":"إعادة سؤال العينة","bank-secondary",()=>diagPractice(siblings.length?siblings:[q],"تدريب "+q.topic,!siblings.length))));
+        row.append(item);
+      }
+      const other=data.verified.filter(q=>q.lessonId===d.id&&!d.sample.some(s=>groupedIdeaId(s)===groupedIdeaId(q)));
+      const untested=groupByIdea(other).length;
+      row.append(el("p","bank-count",untested?"لم يشمل التشخيص "+arab(untested)+" من أفكار هذا الدرس.": "لم تتوفر أفكار إضافية خارج العينة حاليًا."));
+      if(untested)row.append(button("تدريب أفكار لم تُختبر","bank-secondary",()=>diagPractice(other,"تدريب "+d.name)));
+      host.append(row);
+    }
+    root.append(host);
+    const details=add(el("details","bank-panel diag-review"),el("summary","","عرض إجابات التشخيص وحلولها"));
+    const list=el("div","review-list");[...wrong,...skipped,...correct].forEach(q=>{
+      // Do not expose a nested session action that assumes ordinary practice.
+      const item=reviewItem(q,diag.answers[q.id],diag.ids.indexOf(q.id)+1);
+      item.querySelectorAll(".bank-same-idea,.bank-no-sibling").forEach(n=>n.remove());
+      list.append(item);
+    });details.append(list);root.append(details);
+    root.append(add(el("div","bank-footer-actions"),button("العودة إلى البنك","bank-secondary",()=>transition("landing")),button("مسح نتيجة التشخيص","bank-secondary bank-danger",()=>{
+      if(!window.confirm("هل تريد حذف نتيجة التشخيص المحلي؟ لن تُمسح محاولات التدريب العادي."))return;diag=null;diagPersist();transition("landing");
+    })),el("p","bank-tip","تُحفظ معرّفات أسئلة التشخيص واختياراتها والتقدم محليًا في متصفح الجهاز. لا تُرسل إلى خادم، ولا تعني هذه العينة قياسًا شاملاً للإتقان."));
   }
   const svgNS="http://www.w3.org/2000/svg";
   function svgNode(tag,attrs,text){
     const n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));if(text!=null)n.textContent=text;return n;
   }
+  function primitiveNode(p){
+    const kind=primitiveKind(p),cls="geom-"+p.role;
+    const attrs={class:cls};
+    if(kind==="line")return svgNode("line",{...attrs,x1:p.x1,y1:p.y1,x2:p.x2,y2:p.y2});
+    if(kind==="polygon")return svgNode("polygon",{...attrs,points:p.points.map(pt=>pt.join(",")).join(" ")});
+    if(kind==="circle")return svgNode("circle",{...attrs,cx:p.cx,cy:p.cy,r:p.r});
+    if(kind==="rect")return svgNode("rect",{...attrs,x:p.x,y:p.y,width:p.width,height:p.height});
+    if(kind==="text")return svgNode("text",{class:"geom-label",x:p.x,y:p.y,"text-anchor":p.anchor||"middle"},arab(p.text));
+    const delta=sweep(p.start,p.end),[x0,y0]=pointAt(p,p.start),[x1,y1]=pointAt(p,p.start+delta);
+    if(delta===360&&kind==="sector")return svgNode("circle",{...attrs,cx:p.cx,cy:p.cy,r:p.r});
+    let path=(kind==="sector"?"M"+p.cx+" "+p.cy+" L":"M")+x0+" "+y0;
+    if(delta===360){
+      const [xm,ym]=pointAt(p,p.start+180);
+      path+=" A"+p.r+" "+p.r+" 0 0 0 "+xm+" "+ym+" A"+p.r+" "+p.r+" 0 0 0 "+x0+" "+y0;
+    }else path+=" A"+p.r+" "+p.r+" 0 "+(delta>180?1:0)+" 0 "+x1+" "+y1;
+    if(kind==="sector")path+=" Z";
+    return svgNode("path",{...attrs,d:path});
+  }
   function diagram(q){
     if(!q.diagram)return null;
-    const d=q.diagram, svg=svgNode("svg",{viewBox:"0 0 300 180",role:"img","aria-label":q.prompt});
+    const d=q.diagram, svg=svgNode("svg",{viewBox:"-8 -8 316 196",role:"img","aria-label":q.prompt});
     const text=(x,y,t,anchor="middle")=>svgNode("text",{x,y,"text-anchor":anchor},t);
     if(d.type==="rightTriangle"){
       const scale=Math.min(145/d.horizontal,108/d.vertical),v=d.vertical*scale,h=d.horizontal*scale;
       const x=150-h/2,y=144,top=y-v,right=x+h,m=Math.min(15,v*.25,h*.25);
       svg.append(svgNode("path",{class:"outline",d:"M"+x+" "+y+" L"+x+" "+top+" L"+right+" "+y+" Z"}),svgNode("path",{class:"mark",d:"M"+x+" "+(y-m)+" H"+(x+m)+" V"+y}),text(x-10,top+v/2,arab(d.vertical),"end"),text(x+h/2,y+22,arab(d.horizontal)),text(x+h*.53+5,top+v*.53-9,d.hypotenuseLabel));
-    }else {
+    }else if(d.type==="radiusCircle"){
       const x=150,y=90,r=67;
       svg.append(svgNode("circle",{class:"outline",cx:x,cy:y,r}),svgNode("line",{class:"mark",x1:x,y1:y,x2:x+r,y2:y}),svgNode("circle",{cx:x,cy:y,r:3,fill:"currentColor"}),text(x+r*.52,y-9,arab(d.radius)));
-    }
+    }else if(d.type==="geometry")svg.append(...d.primitives.map(primitiveNode));
     return add(el("div","q-diagram"),svg);
+  }
+  function sameIdeaAction(q){
+    const sibling=currentQuestions().find(candidate=>candidate.id!==q.id&&groupedIdeaId(candidate)===groupedIdeaId(q)&&!Object.hasOwn(saved[mode].stats,candidate.id)&&!Object.hasOwn(saved[mode].mistakes,candidate.id)&&(!session||!Object.hasOwn(session.answers,candidate.id)));
+    if(!sibling)return el("p","bank-count bank-no-sibling","لا يوجد سؤال جديد غير مُجاب عنه من هذه الفكرة حاليًا.");
+    return button("تدرّب على نفس الفكرة","bank-action bank-same-idea",()=>{
+      if(session&&session.ids.includes(sibling.id)&&!session.finished){go(session.ids.indexOf(sibling.id));return;}
+      start([sibling],"تدريب "+q.topic,{single:true,returnToPrevious:!!session});
+    });
+  }
+  function previousSessionAction(){
+    if(!session?.previous)return null;
+    return button("العودة إلى التدريب السابق","bank-secondary",()=>{
+      session=session.previous;transition(session.finished?"result":"solve");
+    });
   }
   function checkedCount(){return session?Object.keys(session.answers).length:0;}
   function solve(focusId){
     if(!session||session.mode!==mode||!session.ids.length){view="landing";landing();return;}
     const q=findQuestion(session.ids[session.index]);if(!q){session=null;view="landing";landing();return;}
     const checked=Object.hasOwn(session.answers,q.id), selected=session.selected[q.id], total=session.ids.length;
-    const header=el("div","bank-qheader"), title=add(el("div",""),heading(session.title),el("p","","السؤال "+arab(session.index+1)+" من "+arab(total)+" • "+arab(checkedCount())+" تمت الإجابة"));
+    const header=el("div","bank-qheader"), title=add(el("div",""),heading(session.title),el("p","","السؤال "+arab(session.index+1)+" من "+arab(total)+" • تمت الإجابة: "+arab(checkedCount())));
     title.style.flex="1";
     const progress=el("div","bank-progress",null,{role:"progressbar","aria-valuemin":"0","aria-valuemax":total,"aria-valuenow":checkedCount(),"aria-label":"تقدم التدريب"});
-    const bar=el("i","");bar.style.width=(checkedCount()/total*100)+"%";progress.append(bar);title.append(progress);header.append(title,button("العودة إلى البنك","bank-secondary",()=>transition("landing")));
+    const bar=el("i","");bar.style.width=(checkedCount()/total*100)+"%";progress.append(bar);title.append(progress);header.append(title,previousSessionAction()||button("العودة إلى البنك","bank-secondary",()=>transition("landing")));
     root.append(header);
-    const question=add(el("article","bank-panel question"),add(el("div","q-meta"),el("span","q-pill",difficultyNames[q.difficulty]),el("span","",q.topic)),el("h2","q-title",q.prompt));
+    const question=add(el("article","bank-panel question"),add(el("div","q-meta"),el("span","q-pill",difficultyNames[q.difficulty]),el("span","",lessonNames.get(q.lessonId)+" • "+q.topic)),mathText("h2","q-title",q.prompt));
     const figure=diagram(q);if(figure)question.append(figure);
     const options=el("div","q-options",null,{role:"group","aria-label":"خيارات الإجابة"});
     q.choices.forEach((c,i)=>{
@@ -186,14 +524,15 @@
       const b=button("", "q-option"+(isSelected?" selected":"")+(correct?" correct":"")+(wrong?" incorrect":""),()=>{
         session.selected[q.id]=c.id;render("choice-"+c.id);
       },checked,{"aria-pressed":isSelected,id:"choice-"+c.id,"aria-label":letters[i]+": "+c.text});
-      b.append(el("span","letter",letters[i]),el("b","",c.text));
+      b.append(el("span","letter",letters[i]),mathText("b","",c.text));
       if(correct||wrong)b.append(el("small","option-mark",correct?"✓ صحيحة":"× غير صحيحة"));
       options.append(b);
     });
     question.append(options);
     if(checked){
       const good=session.answers[q.id]===q.correctChoiceId;
-      question.append(add(el("div","bank-feedback"+(good?"":" bad"),null,{role:"status",tabindex:"-1",id:"bankFeedback"}),el("strong","",good?"إجابة صحيحة":"إجابة غير صحيحة"),el("p","",q.explanation)));
+      const feedback=add(el("div","bank-feedback"+(good?"":" bad"),null,{role:"status",tabindex:"-1",id:"bankFeedback"}),el("strong","",good?"إجابة صحيحة":"إجابة غير صحيحة"),mathText("p","",q.explanation));
+      const feedbackActions=add(el("div","bank-feedback-actions"),lawLink(q));if(!good)feedbackActions.append(sameIdeaAction(q));feedback.append(feedbackActions);question.append(feedback);
     }
     const actions=el("div","q-actions");
     actions.append(button("‹ السابق","bank-secondary",()=>go(session.index-1),session.index===0));
@@ -201,6 +540,7 @@
     if(!checked)actions.append(button("تحقق من الإجابة","bank-action",()=>{
       if(!selected)return;
       session.answers[q.id]=selected;
+      const stat=saved[mode].stats[q.id]||{attempts:0,correct:0};stat.attempts++;if(selected===q.correctChoiceId)stat.correct++;saved[mode].stats[q.id]=stat;
       if(selected!==q.correctChoiceId)saved[mode].mistakes[q.id]=selected;else delete saved[mode].mistakes[q.id];
       persist();render("bankFeedback");
     },!selected,{id:"bankCheck"}));
@@ -224,9 +564,10 @@
     const good=answer===q.correctChoiceId, pending=answer===undefined;
     const desc=pending?"لم تتم الإجابة":"إجابتك: "+choiceText(q,answer)+" • الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId);
     const item=add(el("article","bank-panel review-item"),el("span","checkmark"+(!good&&!pending?" bad":""),pending?"–":good?"✓":"×"),add(el("div",""),el("h3","",(number?"السؤال "+arab(number)+" • ":"")+q.topic),el("p","",desc)),el("span","review-link",pending?"لم يُحل":good?"صحيح":"يحتاج مراجعة"));
-    const detail=add(el("details",""),el("summary","","عرض السؤال والحل"),el("p","",q.prompt));
+    const detail=add(el("details",""),el("summary","","عرض السؤال والحل"),mathText("p","",q.prompt));
     const fig=diagram(q);if(fig)detail.append(fig);
-    detail.append(el("p","","الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId)),el("p","",q.explanation));item.append(detail);
+    const detailActions=add(el("div","bank-feedback-actions"),lawLink(q));if(!good&&!pending)detailActions.append(sameIdeaAction(q));
+    detail.append(mathText("p","","الإجابة الصحيحة: "+choiceText(q,q.correctChoiceId)),mathText("p","",q.explanation),detailActions);item.append(detail);
     return item;
   }
   function result(){
@@ -239,14 +580,39 @@
     const ordered=[...wrong,...all.filter(q=>session.answers[q.id]===undefined),...correct], list=el("div","review-list");
     ordered.forEach(q=>list.append(reviewItem(q,session.answers[q.id],session.ids.indexOf(q.id)+1)));root.append(list);
     if(wrong.length)root.append(add(el("div","bank-empty"),add(el("div",""),el("h3","","تدريب الأخطاء"),el("p","","إعادة محاولة الأسئلة التي تحتاج إلى مراجعة.")),button("تدريب الأخطاء","bank-action",()=>start(wrong,"مراجعة الأخطاء"))));
-    root.append(add(el("div","bank-footer-actions"),button("العودة إلى البنك","bank-secondary",()=>transition("landing")),link("فتح سجل الأخطاء","#mistakes","bank-secondary")));
+    const footer=add(el("div","bank-footer-actions"),button("العودة إلى البنك","bank-secondary",()=>transition("landing")),link("فتح سجل الأخطاء","#mistakes","bank-secondary"));const previous=previousSessionAction();if(previous)footer.prepend(previous);root.append(footer);
   }
   function mistakes(){
     const qs=currentQuestions().filter(q=>Object.hasOwn(saved[mode].mistakes,q.id));
-    root.append(hero("سجل الأخطاء","مراجعة الأسئلة التي تحتاج إلى مزيد من التركيز. يُحفظ هذا السجل في متصفحك فقط.","ASTER • REVIEW",button("تدريب الأخطاء","bank-action",()=>start(qs,"مراجعة الأخطاء"),!qs.length)),demoBanner());
-    if(!qs.length){root.append(add(el("div","bank-empty"),add(el("div",""),el("h3","","لا توجد أخطاء مسجلة"),el("p","",mode==="demo"?"سيظهر الخطأ هنا عند التحقق من إجابة غير صحيحة في المعاينة.":"سيظهر الخطأ هنا عند توفر أسئلة والتدرب عليها.")),link("العودة إلى التدريب","#practice","bank-secondary")));return;}
-    const list=el("div","review-list");qs.forEach(q=>list.append(reviewItem(q,saved[mode].mistakes[q.id])));root.append(list,add(el("div","bank-footer-actions"),link("العودة إلى التدريب","#practice","bank-secondary")));
-    root.append(el("p","bank-tip","يزال السؤال من سجل الأخطاء عند التحقق من الإجابة الصحيحة في محاولة لاحقة."));
+    const totals=localStats(currentQuestions()), groups=groupByIdea(qs);
+    root.append(hero("سجل الأخطاء","مراجعة الأخطاء حسب الدرس والفكرة. تُحفظ النتائج في هذا المتصفح فقط.","ASTER • REVIEW",button("تدريب الأخطاء • "+arab(mixedSet(qs).length),"bank-action",()=>start(qs,"مراجعة الأخطاء"),!qs.length)));
+    const banner=demoBanner();if(banner)root.append(banner);
+    root.append(add(el("div","result-top bank-mistake-stats"),stats("أخطاء تحتاج مراجعة",arab(qs.length),"الأفكار: "+arab(groups.length)),stats("المحاولات المسجلة",arab(totals.attempts),"من الإجابات التي تم التحقق منها"),stats("دقة المحاولات",accuracy(currentQuestions()),totals.attempts?"نسبة الصحيحة إلى جميع المحاولات":"لا توجد محاولات بعد")));
+    if(!qs.length){
+      root.append(add(el("div","bank-empty"),add(el("div",""),el("h3","","لا توجد أخطاء مسجلة"),el("p","",mode==="demo"?"سيظهر الخطأ هنا عند التحقق من إجابة غير صحيحة في المعاينة.":"سيظهر الخطأ هنا عند التحقق من إجابة غير صحيحة.")),link("العودة إلى التدريب","#practice","bank-secondary")));
+    }else{
+      root.append(add(el("div","bank-panel bank-idea-actions bank-error-limit"),el("p","bank-count","عدد أسئلة المراجعة في كل محاولة"),makeSelect("الحد الأقصى",[["10","١٠ أسئلة"],["20","٢٠ سؤالًا"],["40","٤٠ سؤالًا"]],filters.limit,v=>{filters.limit=v;render();},"bankErrorLimit")));
+      const lessons=new Map();for(const g of groups){if(!lessons.has(g.lessonId))lessons.set(g.lessonId,[]);lessons.get(g.lessonId).push(g);}
+      root.append(add(el("div","bank-row"),el("h2","","الأخطاء حسب الدرس والفكرة"),el("span","bank-count","الدروس: "+arab(lessons.size))));
+      for(const [lessonId,ideaGroups] of lessons){
+        const lessonQs=ideaGroups.flatMap(g=>g.questions),lessonAll=currentQuestions().filter(q=>q.lessonId===lessonId);
+        const panel=el("section","bank-panel bank-error-lesson");
+        panel.append(add(el("div","bank-idea-head"),add(el("div",""),el("h3","",lessonNames.get(lessonId)),el("p","bank-count","الأخطاء: "+arab(lessonQs.length)+" • دقة المحاولات: "+accuracy(lessonAll))),button("مراجعة أخطاء الدرس","bank-secondary",()=>start(lessonQs,"مراجعة "+lessonNames.get(lessonId)))));
+        for(const g of ideaGroups){
+          const all=currentQuestions().filter(q=>groupedIdeaId(q)===g.key),group=el("div","bank-error-group");
+          group.append(add(el("div","bank-error-head"),add(el("div",""),el("h4","",g.title),el("p","bank-count","الأخطاء: "+arab(g.questions.length)+" • دقة المحاولات: "+accuracy(all))),add(el("div","bank-error-actions"),lawLink(g.questions[0]),button("تدريب أخطاء الفكرة","bank-action",()=>start(g.questions,"مراجعة "+g.title)))));
+          const details=add(el("details","bank-error-details"),el("summary","","عرض الأسئلة الخاطئة ("+arab(g.questions.length)+")"));
+          const list=el("div","review-list");g.questions.forEach(q=>list.append(reviewItem(q,saved[mode].mistakes[q.id])));details.append(list);group.append(details);panel.append(group);
+        }
+        root.append(panel);
+      }
+    }
+    const footer=add(el("div","bank-footer-actions"),link("العودة إلى التدريب","#practice","bank-secondary"));
+    if(qs.length||totals.attempts)footer.append(button("مسح سجل الأخطاء والمحاولات","bank-secondary bank-danger",()=>{
+      if(!window.confirm("هل تريد مسح سجل الأخطاء والمحاولات المحفوظ في هذا المتصفح؟ لا يمكن التراجع عن المسح."))return;
+      saved[mode]={mistakes:{},stats:{}};persist();transition("mistakes");
+    }));
+    root.append(footer,el("p","bank-tip","يزال السؤال من سجل الأخطاء عند التحقق من الإجابة الصحيحة في محاولة لاحقة. الدقة تُحسب من المحاولات المسجلة فقط."));
   }
   function updateNav(){
     document.querySelectorAll(".navigation a").forEach(a=>{
@@ -259,7 +625,8 @@
     root.replaceChildren(crumb());
     if(!ready){root.append(el("h1","","جارٍ تحميل بنك الأسئلة…",{role:"status"}));return;}
     if(loadError){root.append(add(el("div","bank-empty"),el("p","","تعذر قراءة ملفات الأسئلة. لا توجد أسئلة متاحة."),button("إعادة تحميل الصفحة","bank-secondary",()=>location.reload())));return;}
-    if(view==="solve")solve(focusId);else if(view==="result")result();else if(view==="mistakes")mistakes();else landing();
+    if(rejected[mode].length)root.append(add(el("div","bank-validation-warning",null,{role:"status"}),el("strong","","أسئلة غير متاحة"),el("p","","تم استبعاد "+arab(rejected[mode].length)+" من الأسئلة التي لم تجتز التحقق من الصيغة. الأسئلة السليمة ما زالت متاحة.")));
+    if(view==="diagnostic-solve")diagnosticSolve(focusId);else if(view==="diagnostic-result")diagnosticResult();else if(view==="solve")solve(focusId);else if(view==="result")result();else if(view==="mistakes")mistakes();else landing();
   }
   async function route(){
     const bank=["#practice","#mistakes"].includes(location.hash);
