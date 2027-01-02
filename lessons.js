@@ -1,6 +1,35 @@
 document.addEventListener("DOMContentLoaded",()=>{
  const search=document.getElementById("lessonSearch"), status=document.getElementById("lessonSearchStatus");
- const norm=x=>String(x).replace(/[\u064B-\u065F\u0670]/g,"").replace(/[أإآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").trim().toLowerCase();
+ // توحيد نص البحث والفهرس دون تغيير النص المعروض.
+ const norm=x=>String(x).normalize("NFC")
+   .replace(/[\u064B-\u065F\u0670\u0640]/g,"")
+   .replace(/[\u061C\u200C-\u200F\u202A-\u202E\u2066-\u2069]/g,"")
+   .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه")
+   .replace(/[٠-٩۰-۹]/g,d=>String(d.charCodeAt(0)-(d<="٩"?0x660:0x6F0)))
+   .replace(/\p{P}/gu,(ch,i,s)=>(
+     /[.٫]/.test(ch)&&/\d/.test(s[i-1]||"")&&/\d/.test(s[i+1]||"")?".":" "
+   ))
+   .replace(/\s+/g," ").trim().toLowerCase();
+
+ // مرادفات مرتبطة بالقانون نفسه، لا بعنوان الدرس كاملاً.
+ const lawAliases=new Map([
+   ["polygonLesson","عدد الأشكال",[
+     "عدّ الأشكال","حساب عدد الأشكال","حساب الأشكال","إحصاء الأشكال",
+     "عدّ المربعات","عدّ المستطيلات","عدّ المثلثات"
+   ]],
+   ["polygonLesson","قاعدة عدّ الأزواج",["عدد الأزواج","حساب عدد الأزواج"]],
+   ["polygonLesson","عدد الأقطار",["عدّ الأقطار","حساب عدد الأقطار"]],
+   ["polygonLesson","عدد الأعواد",["عدّ الأعواد","حساب عدد الأعواد","عيدان الثقاب"]],
+   ["triangleLesson","قانون فيثاغورس",[
+     "نظرية فيثاغورس","مبرهنة فيثاغورس","فيثاغورث","فيتاغورس",
+     "نظرية فيثاغورث","نظرية فيتاغورس"
+   ]],
+   ["triangleLesson","ثلاثيات فيثاغورس",[
+     "ثلاثيات فيثاغورث","ثلاثيات فيتاغورس","الثلاثيات الفيثاغورية"
+   ]]
+ ].map(([lesson,title,words])=>[
+   lesson+":"+norm(title),words.map(norm)
+ ]));
  const ar=x=>String(x).replace(/[0-9]/g,d=>"٠١٢٣٤٥٦٧٨٩"[Number(d)]);
  const results=document.createElement("div"); results.className="formula-results";results.hidden=true;status.after(results);
  const records=[];
@@ -10,13 +39,21 @@ document.addEventListener("DOMContentLoaded",()=>{
    items.forEach(el=>{
      if(!el.id)el.id=card.id+"-law-"+(++n);
      const heading=el.querySelector("h4,h5")?.textContent.trim()||el.previousElementSibling?.textContent.trim()||card.querySelector("h3").textContent;
-     records.push({el,heading,lesson:card.querySelector("h3").textContent,terms:norm(heading+" "+el.textContent+" "+card.querySelector("h3").textContent)});
+     const lesson=card.querySelector("h3").textContent;
+     const headingKey=norm(heading);
+     const aliases=lawAliases.get(card.id+":"+headingKey)||[];
+     const terms=norm([heading,el.textContent,lesson,...aliases].join(" "));
+     records.push({el,heading,lesson,headingKey,aliases,terms});
    });
  });
  function refresh(){
    const q=norm(search.value);results.replaceChildren();results.hidden=!q;status.hidden=!q;
    if(!q)return;
-   const matches=records.filter(r=>q.split(/\s+/).every(term=>r.terms.includes(term)));
+   const words=q.split(" ");
+   const priority=r=>(r.headingKey===q||r.aliases.includes(q))?0:1;
+   const matches=records
+     .filter(r=>words.every(term=>r.terms.includes(term)))
+     .sort((a,b)=>priority(a)-priority(b));
    status.textContent=matches.length?"القوانين المطابقة: "+ar(matches.length):"ما لقينا قانونًا بهذا البحث.";
    matches.forEach(r=>{
      const a=document.createElement("a");a.href="#"+r.el.id;a.className="formula-result";
